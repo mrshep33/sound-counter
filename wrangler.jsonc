@@ -1,0 +1,8 @@
+{
+  // Publishes this repo as a plain static site (no server code).
+  "name": "sound-counter",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./"
+  }
+}
