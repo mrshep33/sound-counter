@@ -434,7 +434,7 @@ function groupLayout(W,H){
   return{D,pos,tit}}
 function sizeBalls(){
   const F=$('field'),W=F.clientWidth,H=F.clientHeight;F.querySelectorAll('.glab').forEach(e=>e.remove());
-  const sb=balls.filter(b=>!b.menu),mb=Math.max(66,Math.min(92,W*.085+30)),MS={practice:mb,sort:mb*.84,by:Math.max(34,mb*.5),bump:Math.max(54,mb*.78)};balls.filter(b=>b.menu).forEach(b=>{const d=MS[b.menu];b.r=d/2;b.tx=null;b.el.style.width=b.el.style.height=d+'px';b.el.style.setProperty('--d',d+'px')});
+  const sb=balls.filter(b=>!b.menu),mb=Math.max(66,Math.min(92,W*.085+30)),MS={practice:mb,sort:mb*.84,by:Math.max(34,mb*.5),bump:Math.max(66,mb*.98)};balls.filter(b=>b.menu).forEach(b=>{const d=MS[b.menu];b.r=d/2;b.tx=null;b.el.style.width=b.el.style.height=d+'px';b.el.style.setProperty('--d',d+'px')});
   if(grouped){const L=groupLayout(W,H-148);L.pos.forEach(p=>p[1]+=56);L.tit.forEach(t=>t.y+=56);sb.forEach((b,i)=>{b.r=L.D/2;b.tx=L.pos[i][0];b.ty=L.pos[i][1];b.el.style.width=b.el.style.height=L.D+'px';b.el.style.setProperty('--d',L.D+'px')});
     L.tit.forEach(t=>{const d=document.createElement('div');d.className='glab';d.textContent=GRP[t.gi][0];d.style.left=t.x+'px';d.style.top=t.y+'px';F.append(d)})}
   else sb.forEach((b,i)=>{b.r=free[i]/2;b.tx=null;b.el.style.width=b.el.style.height=free[i]+'px';b.el.style.setProperty('--d',free[i]+'px')})}
@@ -446,20 +446,49 @@ function drawField(){
   const lay=c=>ORDER.map((k,i)=>{const r=c*Math.sqrt(i+.5),a=i*2.39996;return[r*Math.cos(a),r*Math.sin(a)]});
   const p=lay(1),x0=Math.min(...p.map(q=>q[0])),x1=Math.max(...p.map(q=>q[0])),y0=Math.min(...p.map(q=>q[1])),y1=Math.max(...p.map(q=>q[1]));
   F.innerHTML=ORDER.map((k,i)=>`<button class="bub" data-k="${k}" style="--ps:${PICSCALE[k]||1}${k=='long_u'?';--cr:16%':k=='short_u'?';--cr:0%':''}" aria-label="${lab(k)}, ${SP[k].n}"><img src="${IMG[k]}" alt=""><b>${lab(k)}</b></button>`).join('');
-  F.insertAdjacentHTML('beforeend',`<button class="bub mb" data-menu="sort"><b>${grouped?'Unsort':'Sort'}</b></button><button class="bub mb" data-menu="practice"><b>Practice</b></button><button class="bub mb" data-menu="by" aria-label="by Mr. Shep, credits"><b>by Mr. Shep</b></button><button class="bub mb" data-menu="bump" aria-pressed="${!gOff}" aria-label="Bump sounds"><b>${gOff?'Bumps off':'Bumps on'}</b></button>`);
+  F.insertAdjacentHTML('beforeend',`<button class="bub mb" data-menu="sort"><b>${grouped?'Unsort':'Sort'}</b></button><button class="bub mb" data-menu="practice"><b>Practice</b></button><button class="bub mb" data-menu="by" aria-label="by Mr. Shep, credits"><b>by Mr. Shep</b></button><button class="bub mb" data-menu="bump" aria-pressed="${!gOff}" aria-label="Bump sounds"><b>${gOff?'Bump Sounds Off':'Bump Sounds On'}</b></button>`);
   const els=[...F.children];
-  balls=ORDER.map((k,i)=>({el:els[i],r:free[i]/2,x:free[i]/2+(p[i][0]-x0)/(x1-x0)*(W-free[i]),y:free[i]/2+(p[i][1]-y0)/(y1-y0)*(H-free[i]),vx:0,vy:0}));
+  balls=ORDER.map((k,i)=>({el:els[i],k,kind:KIND[k],r:free[i]/2,x:free[i]/2+(p[i][0]-x0)/(x1-x0)*(W-free[i]),y:free[i]/2+(p[i][1]-y0)/(y1-y0)*(H-free[i]),vx:0,vy:0})).map(b=>(b.hx=b.x,b.hy=b.y,b));
   const mk=(i,m,g,mass,x,y)=>({el:els[i],menu:m,g,mass,r:20,x,y,vx:0,vy:0});balls.push(mk(19,'sort',-.32,.4,W/2,H*.2),mk(20,'practice',.38,5,W*.3,H*.8),mk(21,'by',.5,40,W*.7,H*.85),mk(22,'bump',.34,3,W*.55,H*.7));
   sizeBalls();render();startPhysics();
 }
 const render=()=>{for(const b of balls)b.el.style.translate=`${b.x-b.r}px ${b.y-b.r}px`};
+/* Personalities (unsorted view only): each family has a gentle habit, and only some bubbles act at any moment. */
+const KIND={short_a:'s',short_e:'e',short_i:'s',short_o:'s',short_u:'s',long_a:'l',long_e:'l',long_i:'l',long_o:'l',long_u:'l',aw:'o',oi:'o',oolong:'o',ooshort:'o',ow:'o',ar:'r',er:'r',or:'r',schwa:'z'};
+const PERS={ /* idle = seconds between tries, p = chance a try happens, f = push strength, home = pull back toward its own spot */
+  s:{idle:[4,10],p:.35,f:.007,home:.00012},z:{idle:[5,12],p:.25,f:.005,home:.00012},
+  l:{idle:[2.5,6],p:.6,f:.02,home:.00003},o:{idle:[2.5,6],p:.6,f:.013,home:.0001},
+  r:{idle:[2.5,6],p:.6,f:.016,home:.0001},e:{idle:[.6,2],p:.9,f:.017,home:.0001}};
+const MAXACT=5,rnd=(a,b)=>a+Math.random()*(b-a);
+function persStart(b,now,bs){
+  const P=PERS[b.kind],R=Math.random,pick=a=>a[Math.floor(R()*a.length)];
+  b.pr={t0:now,segs:[],seg:0,at:now,tgt:null,kind:b.kind};
+  if(b.kind==='s'||b.kind==='z'){b.pr.segs=[[Math.PI/2+(R()-.5)*.8,rnd(1.5,2.5)]]}                /* sink */
+  else if(b.kind==='l'){const side=R()<.5?-1:1;b.pr.segs=[[-Math.PI/2+side*.55,1.2],[-Math.PI/2-side*.55,1.2],[side>0?0:Math.PI,.9]]} /* rise, zig back, then sweep across */
+  else if(b.kind==='o'){b.pr.curl=R()<.5;b.pr.a0=R()*6.28;b.pr.dur=rnd(2,3.2);b.pr.w=(R()<.5?-1:1)*rnd(2.2,3.4)}            /* zig-zag or curlicue */
+  else if(b.kind==='r'){const d1=pick([[0,-1],[0,1],[1,0],[-1,0]]),turn=R()<.5?1:-1,d2=[-d1[1]*turn,d1[0]*turn]; b.pr.segs=[[Math.atan2(d1[1],d1[0]),rnd(.9,1.4)],[Math.atan2(d2[1],d2[0]),rnd(.6,.9)]]} /* post route / knight */
+  else if(b.kind==='e'){const c=bs.filter(x=>!x.menu&&x!==b&&(x.kind==='s'||x.kind==='l'));b.pr.tgt=pick(c);b.pr.dur=rnd(1.6,2.6)}       /* hurry toward a short or long vowel */
+}
+function persPush(b,now){const p=b.pr;if(!p)return 0;const P=PERS[b.kind],t=(now-p.t0)/1000;let a=null,k=1;
+  if(b.kind==='o'){if(t>p.dur){b.pr=null;return 0}a=p.curl?p.a0+t*p.w:p.a0+(Math.floor(t/.45)%2?1:-1)*1.05;k=Math.min(1,t*2,(p.dur-t)*2)}
+  else if(b.kind==='e'){if(t>p.dur||!p.tgt){b.pr=null;return 0}a=Math.atan2(p.tgt.y-b.y,p.tgt.x-b.x);k=Math.min(1,t*3,(p.dur-t)*2)}
+  else{let acc=0,i=0;for(;i<p.segs.length;i++){if(t<acc+p.segs[i][1])break;acc+=p.segs[i][1]}if(i>=p.segs.length){b.pr=null;return 0}a=p.segs[i][0];const lt=t-acc;k=Math.min(1,lt*3,(p.segs[i][1]-lt)*3)}
+  b.vx+=Math.cos(a)*P.f*k;b.vy+=Math.sin(a)*P.f*k;return 1}
+function persTick(b,now,bs,H,dt){
+  const P=PERS[b.kind];if(!P)return;
+  b.vx+=(b.hx-b.x)*P.home*dt;b.vy+=(b.hy-b.y)*P.home*dt;
+  /* the top and bottom edges belong to the menu bubbles */
+  const lo=H*.11,hi=H-H*.11,top=b.y-b.r,bot=b.y+b.r;if(top<lo)b.vy+=(lo-top)*.008*dt;if(bot>hi)b.vy-=(bot-hi)*.008*dt;
+  if(b.pr){persPush(b,now);return}
+  if(!b.nx)b.nx=now+rnd(0,P.idle[1])*1000;
+  if(now>=b.nx){b.nx=now+rnd(P.idle[0],P.idle[1])*1000;if(Math.random()<P.p&&bs.filter(x=>x.pr).length<MAXACT)persStart(b,now,bs)}}
 function startPhysics(){
   cancelAnimationFrame(raf);let last=performance.now();const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const step=now=>{
     if(!sview||cur||$('field').hidden){raf=0;return}
     const dt=Math.min(2,(now-last)/16.67);last=now;const F=$('field'),W=F.clientWidth,H=F.clientHeight,D=drag&&drag.b;
     for(const b of balls){if(b===D)continue;
-      if(!rm&&b.tx==null){b.vx+=(Math.random()-.5)*.03*dt;b.vy+=(Math.random()-.5)*.03*dt}
+      if(!rm&&b.tx==null){b.vx+=(Math.random()-.5)*.03*dt;b.vy+=(Math.random()-.5)*.03*dt;if(!b.menu)persTick(b,now,balls,H,dt)}
       if(b.tx!=null){b.vx+=(b.tx-b.x)*.006*dt;b.vy+=(b.ty-b.y)*.006*dt;const f2=Math.pow(.955,dt);b.vx*=f2;b.vy*=f2}
       if(b.menu){b.vy+=b.g*dt;if(b.menu==='sort')b.vx+=(W/2-b.x)*.003*dt}const f=Math.pow(.992,dt);b.vx*=f;b.vy*=f;const sp=Math.hypot(b.vx,b.vy);if(sp>28){b.vx*=28/sp;b.vy*=28/sp}
       b.x+=b.vx*dt;b.y+=b.vy*dt;
@@ -481,7 +510,7 @@ $('field').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)re
   if(drag.h.length>1){const f=drag.h[0],l=drag.h[drag.h.length-1],dt=Math.max(8,l[2]-f[2])/16.67;b.vx=(l[0]-f[0])/dt;b.vy=(l[1]-f[1])/dt}});
 const endDrag=e=>{if(!drag||e.pointerId!==drag.id)return;const b=drag.b,t=performance.now(),h=drag.h;
   if(moved&&h.length>1&&t-h[h.length-1][2]<80){const f=h[0],l=h[h.length-1],dt=Math.max(8,l[2]-f[2])/16.67;b.vx=(l[0]-f[0])/dt;b.vy=(l[1]-f[1])/dt}else{b.vx=b.vy=0}
-  const sp=Math.hypot(b.vx,b.vy);if(sp>28){b.vx*=28/sp;b.vy*=28/sp}drag=null};
+  const sp=Math.hypot(b.vx,b.vy);if(sp>28){b.vx*=28/sp;b.vy*=28/sp}if(!b.menu){b.hx=b.x;b.hy=b.y;b.pr=null}drag=null};
 $('field').addEventListener('pointerup',endDrag);$('field').addEventListener('pointercancel',endDrag);
 const noteTxt=k=>`${lab(k)} as in ${SP[k].n}. `+(pct?'Bigger bubbles are used more often.':'Tap % to see how often each spelling is used.');
 function setPct(on,anim){
@@ -573,7 +602,7 @@ function grunt(a,c,v){
   src.connect(g);g.connect(GM);src.start(n,0,dur);
   DG.played++;DG.last=t;b.gt=t;lastG=t;voices.push({src,g,end:t+dur/rate*1000+60})}
 const gb=()=>document.querySelector('.bub.mb[data-menu=bump]');
-function setGrunts(on){gOff=!on;try{localStorage.setItem('soundcounter.grunts',on?'on':'off')}catch(_){}const e=gb();if(e){e.setAttribute('aria-pressed',on);e.firstChild.textContent=on?'Bumps on':'Bumps off'}if(!on)stopGrunts(0)}
+function setGrunts(on){gOff=!on;try{localStorage.setItem('soundcounter.grunts',on?'on':'off')}catch(_){}const e=gb();if(e){e.setAttribute('aria-pressed',on);e.firstChild.textContent=on?'Bump Sounds On':'Bump Sounds Off'}if(!on)stopGrunts(0)}
 /* Hidden diagnostic: press and hold the Bumps bubble for a second */
 let LP=0;
 (()=>{let tm=0,box=null,x0=0,y0=0;
