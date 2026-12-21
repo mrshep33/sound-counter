@@ -441,6 +441,7 @@ const pctOf=(d,x)=>{if(x[3]==='p')return x[2];if(x[3]!=='')return null;const t=d
 const pctTxt=p=>p==null?'Very rare':p<1?'Less than 1%':Math.round(p)+'%';
 const desc=(d,x)=>{const p=pctOf(d,x);return p==null?'very rare':p<1?'used less than 1% of the time':'used '+Math.round(p)+'% of the time'};
 const sp=g=>g;
+const ex1=w=>String(w).split(',')[0].trim();
 let pct=false;
 let balls=[],raf=0,drag=null,moved=false,grouped=false;
 const GRP=[['Short vowels',['short_a','short_e','short_i','short_o','short_u']],['Long vowels',['long_a','long_e','long_i','long_o','long_u']],['Diphthongs & misfits',['ooshort','oolong','aw','ow','oi']],['R-controlled',['ar','er','or']],['Schwa',['schwa']]];
@@ -589,10 +590,10 @@ function openSound(k){
   $('orbit').classList.toggle('pct',pct);$('pbtn').setAttribute('aria-pressed',pct);
   $('orbit').innerHTML=`<button id="hub" aria-label="Hear the sound"><img src="${IMG[k]}" alt=""><b>${lab(k)}</b></button>`+list.map((x,i)=>{
     const dd=pct?dp[i]:du[i],sl=pct?i:perm[i],top=i===0&&sh[0]!=null,up=upj(sl),tip=top?`Used ${Math.round(sh[0])}% of the time`:pctTxt(sh[i]);
-    return`<button class="sp ${up?'up':'dn'}${top?' top':''}" aria-pressed="false" data-i="${i}" data-lu="${lp(perm[i]).toFixed(2)}" data-tu="${tp(perm[i]).toFixed(2)}" data-lp="${lp(i).toFixed(2)}" data-tp="${tp(i).toFixed(2)}" data-cu="${upj(perm[i])?1:0}" data-cp="${upj(i)?1:0}" data-du="${(du[i]/L*100).toFixed(2)}" data-dp="${(dp[i]/L*100).toFixed(2)}" data-fu="${fs(du[i]).toFixed(1)}" data-fp="${fs(dp[i]).toFixed(1)}" style="left:${lp(sl)}%;top:${tp(sl)}%;width:${dd/L*100}%;aspect-ratio:1;font-size:${fs(dd)}px;--i:${(i*.04).toFixed(2)}s;--f:${12+Math.round(30*(sh[i]??0)/mx)}%" aria-label="${sp(x[0])}, ${x[1]}, ${desc(d,x)}"><b>${sp(x[0])}</b><small>${x[1]}</small><span class="tip" aria-hidden="true">${tip}</span></button>`}).join('');
+    return`<button class="sp ${up?'up':'dn'}${top?' top':''}" aria-pressed="false" data-i="${i}" data-lu="${lp(perm[i]).toFixed(2)}" data-tu="${tp(perm[i]).toFixed(2)}" data-lp="${lp(i).toFixed(2)}" data-tp="${tp(i).toFixed(2)}" data-cu="${upj(perm[i])?1:0}" data-cp="${upj(i)?1:0}" data-du="${(du[i]/L*100).toFixed(2)}" data-dp="${(dp[i]/L*100).toFixed(2)}" data-fu="${fs(du[i]).toFixed(1)}" data-fp="${fs(dp[i]).toFixed(1)}" style="left:${lp(sl)}%;top:${tp(sl)}%;width:${dd/L*100}%;aspect-ratio:1;font-size:${fs(dd)}px;--i:${(i*.04).toFixed(2)}s;--f:${12+Math.round(30*(sh[i]??0)/mx)}%" aria-label="${sp(x[0])}, ${ex1(x[1])}, ${desc(d,x)}"><b>${sp(x[0])}</b><small>${ex1(x[1])}</small><span class="tip" aria-hidden="true">${tip}</span></button>`}).join('');
   $('orbit').querySelectorAll('.sp').forEach(b=>b.addEventListener('click',()=>{
     $('orbit').querySelectorAll('.sp').forEach(o=>o.setAttribute('aria-pressed',o===b));
-    const x=list[+b.dataset.i];$('detail').textContent=`${sp(x[0])} as in ${x[1]}: ${desc(d,x)}.`}));
+    const x=list[+b.dataset.i];$('detail').textContent=`${sp(x[0])} as in ${ex1(x[1])}: ${desc(d,x)}.`}));
   $('hub').addEventListener('click',()=>{sayIt(k);const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!rm&&$('hub').animate)$('hub').animate([{scale:1},{scale:1.1},{scale:1}],{duration:260,easing:'ease-out'})});
   $('hub').focus({preventScroll:true});
 }
