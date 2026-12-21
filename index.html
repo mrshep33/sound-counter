@@ -497,7 +497,7 @@ function setSounds(on){sview=on;document.body.classList.toggle('chart',on);$('sb
 $('field').addEventListener('click',e=>{if(moved){moved=false;return}const b=e.target.closest('.bub');if(!b)return;if(b.dataset.menu){menuAct(b)}else tapSound(b,e)});
 /* Single tap = say the sound once. Double tap (or Enter/Space on the keyboard) = open its spellings.
    Recordings live in sounds/<key>.m4a; list a key in HAVE once its file is added. */
-const HAVE=new Set(['oolong', 'short_a', 'short_e', 'short_i', 'short_o', 'long_a', 'long_e', 'long_i', 'long_o', 'long_u', 'aw', 'oi', 'ar', 'er', 'or', 'schwa']);
+const HAVE=new Set(['oolong', 'short_a', 'short_e', 'short_i', 'short_o', 'long_a', 'long_e', 'long_i', 'long_o', 'long_u', 'aw', 'oi', 'ar', 'er', 'or', 'schwa','ooshort','ow']);
 let tapT=0,tapK=null;
 const SRC=k=>'sounds/'+k+'.m4a';
 const sayIt=k=>{if(!HAVE.has(k))return;stopGrunts(1500);try{const a=new Audio(SRC(k));a.play().catch(()=>{})}catch(_){}};
