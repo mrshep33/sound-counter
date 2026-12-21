@@ -232,6 +232,8 @@ html,body{height:auto}
 .bub.pop{animation:popout .35s ease-in forwards;pointer-events:none}
 @keyframes popout{35%{scale:1.2}100%{scale:0;opacity:0}}
 @media(prefers-reduced-motion:reduce){.bub.pop{animation:none!important;opacity:0;scale:0}}
+.bub.mb[data-menu=all]{background:var(--ink);color:var(--bg)}
+.bub.mb[data-menu=all] b{color:var(--bg);background:none;text-shadow:none;font-weight:600}
 </style>
 </head>
 <body>
@@ -468,9 +470,10 @@ function groupLayout(W,H){
   return{D,pos,tit}}
 function sizeBalls(){
   const F=$('field'),W=F.clientWidth,H=F.clientHeight;F.querySelectorAll('.glab').forEach(e=>e.remove());
-  const sb=balls.filter(b=>!b.menu),mb=Math.max(66,Math.min(92,W*.085+30)),MS={practice:mb,sort:mb*.84,by:Math.max(34,mb*.5),bump:Math.max(66,mb*.98),theme:Math.max(60,mb*.9)};balls.filter(b=>b.menu).forEach(b=>{const d=MS[b.menu];b.r=d/2;b.tx=null;b.el.style.width=b.el.style.height=d+'px';b.el.style.setProperty('--d',d+'px')});
+  const sb=balls.filter(b=>!b.menu),mb=Math.max(66,Math.min(92,W*.085+30)),MS={practice:mb,sort:mb*.84,by:Math.max(34,mb*.5),bump:Math.max(66,mb*.98),all:Math.max(62,mb*.92)};balls.filter(b=>b.menu).forEach(b=>{const d=MS[b.menu];b.r=d/2;b.tx=null;b.el.style.width=b.el.style.height=d+'px';b.el.style.setProperty('--d',d+'px')});
   if(grouped){
     const gOf=k=>GRP.findIndex(g=>g[1].includes(k));
+    const ab=balls.find(b=>b.menu==='all');if(ab){const out=focusG==null;if(out!==!!ab.out){ab.out=out;ab.el.classList.toggle('pop',out);if(!out){ab.x=Math.max(ab.r,Math.min(W-ab.r,W*.18));ab.y=ab.r+8;ab.vx=ab.vy=0}}}
     sb.forEach(b=>{const out=focusG!=null&&gOf(b.k)!==focusG;if(out!==!!b.out){b.out=out;b.el.classList.toggle('pop',out)}});
     if(focusG!=null){
       const mem=sb.filter(b=>!b.out),n=mem.length,gp=.1,TH=34,AH=H-148;let best=null;
@@ -479,14 +482,15 @@ function sizeBalls(){
       mem.forEach((b,j)=>{const r=Math.floor(j/c),col=j%c,items=Math.min(c,n-r*c),off=(c-items)*D*(1+gp)/2,x0=(W-(c+(c-1)*gp)*D)/2;
         b.r=D/2;b.tx=x0+off+col*D*(1+gp)+D/2;b.ty=top+TH+10+r*D*(1+gp)+D/2;b.el.style.width=b.el.style.height=D+'px';b.el.style.setProperty('--d',D+'px')});
       sb.filter(b=>b.out).forEach(b=>{b.tx=b.x;b.ty=b.y});
-      const d=document.createElement('button');d.className='glab btn';d.dataset.gi=focusG;d.textContent=GRP[focusG][0]+' · show all';d.style.left=W/2+'px';d.style.top=top+TH/2+'px';d.setAttribute('aria-label','Showing '+GRP[focusG][0]+'. Tap to show all sounds.');F.append(d)}
+      const d=document.createElement('div');d.className='glab';d.textContent=GRP[focusG][0];d.style.left=W/2+'px';d.style.top=top+TH/2+'px';F.append(d)}
     else{const L=groupLayout(W,H-148);L.pos.forEach(p=>p[1]+=56);L.tit.forEach(t=>t.y+=56);sb.forEach((b,i)=>{b.r=L.D/2;b.tx=L.pos[i][0];b.ty=L.pos[i][1];b.el.style.width=b.el.style.height=L.D+'px';b.el.style.setProperty('--d',L.D+'px')});
       L.tit.forEach(t=>{const d=document.createElement('button');d.className='glab btn';d.dataset.gi=t.gi;d.textContent=GRP[t.gi][0];d.setAttribute('aria-label','Show only '+GRP[t.gi][0]);d.style.left=t.x+'px';d.style.top=t.y+'px';F.append(d)})}}
-  else sb.forEach((b,i)=>{if(b.out){b.out=false;b.el.classList.remove('pop')}b.r=free[i]/2;b.tx=null;b.el.style.width=b.el.style.height=free[i]+'px';b.el.style.setProperty('--d',free[i]+'px')})}
+  else{const ab=balls.find(b=>b.menu==='all');if(ab&&!ab.out){ab.out=true;ab.el.classList.add('pop')}}
+  if(!grouped)sb.forEach((b,i)=>{if(b.out){b.out=false;b.el.classList.remove('pop')}b.r=free[i]/2;b.tx=null;b.el.style.width=b.el.style.height=free[i]+'px';b.el.style.setProperty('--d',free[i]+'px')})}
 let focusG=null;
 function setGroups(on){grouped=on;if(!on)focusG=null;$('gbtn').setAttribute('aria-pressed',on);const sbl=balls.find(b=>b.menu==='sort');if(sbl)sbl.el.firstChild.textContent=on?'Unsort':'Sort';$('field').style.height=availH()+'px';sizeBalls();startPhysics()}
 $('gbtn').addEventListener('click',()=>setGroups(!grouped));
-$('field').addEventListener('click',e=>{const h=e.target.closest('.glab.btn');if(!h||!grouped)return;const g=+h.dataset.gi;focusG=focusG===g?null:g;sizeBalls();startPhysics()});
+$('field').addEventListener('click',e=>{const h=e.target.closest('.glab.btn');if(!h||!grouped)return;focusG=+h.dataset.gi;sizeBalls();startPhysics()});
 const CR={"ow":32,"schwa":39,"long_e":37,"long_u":36,"long_i":35,"ooshort":35,"short_e":42,"short_a":42,"short_u":26,"oolong":33};
 function drawField(){
   const F=$('field');F.style.height=availH()+'px';const W=F.clientWidth||360,H=F.clientHeight,n=ORDER.length;
@@ -494,10 +498,10 @@ function drawField(){
   const lay=c=>ORDER.map((k,i)=>{const r=c*Math.sqrt(i+.5),a=i*2.39996;return[r*Math.cos(a),r*Math.sin(a)]});
   const p=lay(1),x0=Math.min(...p.map(q=>q[0])),x1=Math.max(...p.map(q=>q[0])),y0=Math.min(...p.map(q=>q[1])),y1=Math.max(...p.map(q=>q[1]));
   F.innerHTML=ORDER.map((k,i)=>`<button class="bub" data-k="${k}" data-g="${GRP.findIndex(g=>g[1].includes(k))}" style="--ps:${PICSCALE[k]||1}${CR[k]!=null?';--cr:'+CR[k]+'%':''}" aria-label="${lab(k)}, ${SP[k].n}"><img src="${IMG[k]}" alt=""><b>${lab(k)}</b></button>`).join('');
-  F.insertAdjacentHTML('beforeend',`<button class="bub mb" data-menu="sort"><b>${grouped?'Unsort':'Sort'}</b></button><button class="bub mb" data-menu="practice"><b>Practice</b></button><button class="bub mb" data-menu="by" aria-label="by Mr. Shep, credits"><b>by Mr. Shep</b></button><button class="bub mb" data-menu="bump" aria-pressed="${!gOff}" aria-label="Bump sounds"><b>${gOff?'Bump Sounds Off':'Bump Sounds On'}</b></button>`);
+  F.insertAdjacentHTML('beforeend',`<button class="bub mb" data-menu="sort"><b>${grouped?'Unsort':'Sort'}</b></button><button class="bub mb" data-menu="practice"><b>Practice</b></button><button class="bub mb" data-menu="by" aria-label="by Mr. Shep, credits"><b>by Mr. Shep</b></button><button class="bub mb" data-menu="bump" aria-pressed="${!gOff}" aria-label="Bump sounds"><b>${gOff?'Bump Sounds Off':'Bump Sounds On'}</b></button><button class="bub mb pop" data-menu="all" aria-label="Show all vowels"><b>All Vowels</b></button>`);
   const els=[...F.children];
   balls=ORDER.map((k,i)=>({el:els[i],k,kind:KIND[k],r:free[i]/2,x:free[i]/2+(p[i][0]-x0)/(x1-x0)*(W-free[i]),y:free[i]/2+(p[i][1]-y0)/(y1-y0)*(H-free[i]),vx:0,vy:0})).map(b=>(b.hx=b.x,b.hy=b.y,b));
-  const mk=(i,m,g,mass,x,y)=>({el:els[i],menu:m,g,mass,r:20,x,y,vx:0,vy:0});balls.push(mk(19,'sort',-.32,.4,W/2,H*.2),mk(20,'practice',.38,5,W*.3,H*.8),mk(21,'by',.5,40,W*.7,H*.85),mk(22,'bump',.34,3,W*.55,H*.7));
+  const mk=(i,m,g,mass,x,y)=>({el:els[i],menu:m,g,mass,r:20,x,y,vx:0,vy:0});balls.push(mk(19,'sort',-.32,.4,W/2,H*.2),mk(20,'practice',.38,5,W*.3,H*.8),mk(21,'by',.5,40,W*.7,H*.85),mk(22,'bump',.34,3,W*.55,H*.7),Object.assign(mk(23,'all',-.12,3,W*.2,H*.12),{out:true}));
   sizeBalls();render();startPhysics();
 }
 const render=()=>{for(const b of balls)b.el.style.translate=`${b.x-b.r}px ${b.y-b.r}px`};
@@ -679,6 +683,7 @@ document.documentElement.dataset.theme='dark';
 function menuAct(b){const m=b.dataset.menu;
   if(LP){LP=0;return}
   if(m==='theme'){const o=['auto','light','dark'];setTheme(o[(o.indexOf(themeNow())+1)%3]);b.firstChild.textContent=THL[themeNow()];if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&b.animate)b.animate([{scale:1},{scale:.85,offset:.25},{scale:1.2,offset:.55},{scale:1}],{duration:340,easing:'ease-out'});return}
+  if(m==='all'){focusG=null;sizeBalls();startPhysics();return}
   if(m==='bump'){setGrunts(gOff);if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&b.animate)b.animate([{scale:1},{scale:.85,offset:.25},{scale:1.2,offset:.55},{scale:1}],{duration:340,easing:'ease-out'});return}
   if(m==='sort'){const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!rm&&b.animate){b.animate([{scale:1},{scale:.82,offset:.18},{scale:1.32,offset:.45},{scale:.94,offset:.7},{scale:1}],{duration:420,easing:'ease-out'});b.animate([{boxShadow:'0 0 0 0 rgba(139,92,246,.75)'},{boxShadow:'0 0 0 22px rgba(139,92,246,0)'}],{duration:480,delay:120,easing:'ease-out'})}
     setGroups(!grouped)}
