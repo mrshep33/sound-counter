@@ -28,7 +28,7 @@ nav button:disabled{cursor:default;opacity:.55}
 main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:clamp(28px,11vh,110px) 16px 32px;gap:20px;text-align:center}
 #bar{width:min(420px,100%);height:6px;background:var(--line);border-radius:3px;overflow:hidden}
 #fill{height:100%;width:0;background:var(--acc);transition:width .25s}
-#word{font-size:clamp(64px,16vw,128px);font-weight:600;line-height:1.05;letter-spacing:-.01em;margin:8px 0 0}
+#word{white-space:nowrap;font-size:clamp(64px,16vw,128px);font-weight:600;line-height:1.05;letter-spacing:-.01em;margin:8px 0 0}
 #reveal{min-height:190px;display:flex;flex-direction:column;align-items:center;gap:10px}
 #boxes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .g{display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -42,8 +42,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 #why{font:inherit;font-size:15px;font-weight:600;border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;padding:8px 16px;min-height:40px;cursor:pointer}
 #note{margin:0;max-width:440px;font-size:16px}
 #q{margin:0;color:var(--soft);font-size:17px}
-#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(280px,72vw,40vh)}
-#opts button{font:inherit;font-size:clamp(34px,9vw,48px);font-weight:600;aspect-ratio:1;border:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--ink) 14%,var(--btn)),var(--btn) 62%,color-mix(in srgb,#000 24%,var(--btn)));box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;color:var(--ink);cursor:pointer;animation:bob var(--bd,7s) ease-in-out var(--bl,0s) infinite;--bx:3px;--by:-4px;transition:transform .2s}
+#opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(440px,100%)}
+#opts button{font:inherit;font-size:clamp(28px,8vw,40px);font-weight:600;aspect-ratio:1;border:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--ink) 14%,var(--btn)),var(--btn) 62%,color-mix(in srgb,#000 24%,var(--btn)));box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;color:var(--ink);cursor:pointer;animation:bob var(--bd,7s) ease-in-out var(--bl,0s) infinite;--bx:3px;--by:-4px;transition:transform .2s}
 #opts button:hover:not(:disabled){transform:scale(1.05)}
 #opts button.ok{background:var(--ok);color:#fff}
 #opts button.no{background:none;border:3px dashed var(--no);box-shadow:none;color:var(--no);text-decoration:line-through}
@@ -85,13 +85,15 @@ nav{flex-wrap:wrap}
 .gap.no::before{background:none;border-left:4px dashed var(--no);animation:wig .4s ease-in-out 2;border-radius:0}
 .gap:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 #pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(380px,100%)}
-#pick[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr));width:min(270px,100%)}
-#pick button{font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:3px solid var(--line);border-radius:16px;background:var(--btn);color:var(--ink);cursor:pointer}
-#pick img{width:100%;max-width:84px;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px}
-#pick span{font-size:18px;font-weight:600}
-#pick button[aria-pressed=true]{border-color:var(--acc);background:var(--bg)}
-#pick button.ok{border:3px solid var(--ok);background:var(--ok);color:#fff;animation:pulse .5s ease-in-out 6}
-#pick button.no{border:3px dashed var(--no);background:none;color:var(--no);animation:wig .4s ease-in-out 2}
+#pick[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr));width:min(270px,72vw,40vh)}
+#pick button{font:inherit;position:relative;aspect-ratio:1;overflow:hidden;padding:0;border:0;border-radius:50%;background:var(--tint,var(--btn));box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;color:var(--ink);cursor:pointer;animation:bob var(--bd,7s) ease-in-out var(--bl,0s) infinite;--bx:3px;--by:-4px;transition:transform .2s}
+#pick button[data-g="4"]{border:2px solid #996666}
+#pick button:hover:not(:disabled){transform:scale(1.05)}
+#pick img{position:absolute;left:50%;top:42%;width:76%;height:76%;object-fit:contain;transform:translate(-50%,-50%);clip-path:inset(0 round var(--cr,50%));pointer-events:none}
+#pick span{position:absolute;left:50%;bottom:5%;translate:-50% 0;font-size:clamp(13px,3.6vw,18px);font-weight:700;line-height:1.15;padding:1px .55em;border-radius:999px;background:color-mix(in srgb,var(--bg) 78%,transparent);white-space:nowrap}
+#pick button[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
+#pick button.ok{background:var(--ok);color:#fff;animation:pulse .5s ease-in-out 6}
+#pick button.no{border:3px dashed var(--no);background:none;box-shadow:none;color:var(--no);animation:wig .4s ease-in-out 2}
 #pick button:disabled{cursor:default}
 #check{font:inherit;font-size:17px;font-weight:600;border:0;border-radius:12px;background:var(--acc);color:#fff;padding:12px 32px;min-height:48px;cursor:pointer}
 #check:disabled{opacity:.35;cursor:default}
@@ -332,12 +334,17 @@ function draw(){
   $('word').hidden=m==='split';$('sw').hidden=m!=='split';$('opts').hidden=!c1;$('pick').hidden=m!=='id';$('check').hidden=c1;
   $('next').style.visibility='hidden';$('check').disabled=false;
   answered=false;shownAt=Date.now();picked=new Set();
-  $('word').textContent=show(W.w);
+  $('word').textContent=show(W.w);fitWord();
   if(c1)$('opts').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" aria-label="${n}" style="--bd:${(6.2+n*.9).toFixed(1)}s;--bl:-${(n*1.7).toFixed(1)}s">${n}</button>`).join('');
   if(m==='split'){const ch=[...show(W.w)];$('sw').setAttribute('aria-label',W.w);$('sw').innerHTML=ch.map((c,i)=>`<span class="L" aria-hidden="true">${c}</span>`+(i<ch.length-1?`<button class="gap" data-i="${i+1}" aria-pressed="false" aria-label="Split after ${ch.slice(0,i+1).join('')}"></button>`:'')).join('')}
   if(m==='id')buildPick(W);
 }
-function buildPick(W){const alts=[...new Set(Object.values(W.alt).flat())].filter(k=>!W.set.includes(k)),own=[...W.set,...alts];const opts=shuffle([...own,...shuffle(Object.keys(LAB).filter(k=>!own.includes(k))).slice(0,Math.max((W.set.length>=4?6:4)-own.length,1))]);$('pick').dataset.n=opts.length;$('pick').innerHTML=opts.map(k=>`<button data-k="${k}" aria-pressed="false"><img src="${IMG[k]}" alt=""><span>${lab(k)}</span></button>`).join('')}
+const PTINT=['color-mix(in srgb,#66CCCC 42%,var(--bg))','color-mix(in srgb,#CC9999 42%,var(--bg))','color-mix(in srgb,#FFFF99 60%,var(--bg))','color-mix(in srgb,#996666 38%,var(--bg))','var(--bg)'];
+function fitWord(){const w=$('word');if(!w||w.hidden)return;w.style.fontSize='';
+  const avail=(document.querySelector('main').clientWidth||innerWidth)-32,need=w.scrollWidth;
+  if(need>avail&&avail>0){const cur=parseFloat(getComputedStyle(w).fontSize);w.style.fontSize=Math.max(20,Math.floor(cur*avail/need*.98))+'px'}}
+addEventListener('resize',()=>fitWord());
+function buildPick(W){const alts=[...new Set(Object.values(W.alt).flat())].filter(k=>!W.set.includes(k)),own=[...W.set,...alts];const opts=shuffle([...own,...shuffle(Object.keys(LAB).filter(k=>!own.includes(k))).slice(0,Math.max((W.set.length>=4?6:4)-own.length,1))]);$('pick').dataset.n=opts.length;$('pick').innerHTML=opts.map((k,i)=>`<button data-k="${k}" data-g="${GRP.findIndex(g=>g[1].includes(k))}" aria-pressed="false" style="--tint:${PTINT[GRP.findIndex(g=>g[1].includes(k))]};--bd:${(6+i*.8).toFixed(1)}s;--bl:-${(i*1.6).toFixed(1)}s${CR[k]!=null?';--cr:'+CR[k]+'%':''}"><img src="${IMG[k]}" alt=""><span>${lab(k)}</span></button>`).join('')}
 function finish(good,ans,extra){
   answered=true;const W=WORDS[S.order[S.i]];
   log({w:W.w,mode:S.mode,ans,ok:good,ms:Date.now()-shownAt,t:Date.now(),...(extra||{})});
@@ -357,7 +364,7 @@ function toID(){
   $('reveal').style.minHeight='0';$('opts').hidden=true;$('q').textContent=Q.comboID;
   $('word').textContent='';
   for(const s of W.segs){const sp=document.createElement('span');sp.className='gs';sp.dataset.k=s.ph.filter(x=>x in LAB).join(' ');sp.textContent=(W.w==='i'||W.w==="i'm")&&s.g==='i'?'I':s.g;if(sp.dataset.k)sp.classList.add('todo');$('word').append(sp)}
-  buildPick(W);$('pick').hidden=false;
+  buildPick(W);$('pick').hidden=false;fitWord();
 }
 function doneID(W){
   for(const b of $('pick').children)b.disabled=true;
