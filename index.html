@@ -492,7 +492,18 @@ function closeSound(){cur=null;$('otools').hidden=true;$('orbit').hidden=true;$(
 function setSounds(on){sview=on;document.body.classList.toggle('chart',on);$('sbtn').textContent=on?'Play':'Sound Chart';$('snd').hidden=!on;
   if(on){if(mview)setView(false,false,true);$('play').style.display='none';$('end').style.display='none';$('field').hidden=false;drawField();$('orbit').hidden=true;$('otools').hidden=true;$('sback').hidden=true;$('snote').hidden=true;$('snote').textContent='';$('detail').textContent=''}
   else draw()}
-$('field').addEventListener('click',e=>{if(moved){moved=false;return}const b=e.target.closest('.bub');if(!b)return;if(b.dataset.menu){menuAct(b)}else openSound(b.dataset.k)});
+$('field').addEventListener('click',e=>{if(moved){moved=false;return}const b=e.target.closest('.bub');if(!b)return;if(b.dataset.menu){menuAct(b)}else tapSound(b,e)});
+/* Single tap = say the sound once. Double tap (or Enter/Space on the keyboard) = open its spellings.
+   Recordings live in sounds/<key>.m4a; list a key in HAVE once its file is added. */
+const HAVE=new Set(['oolong']);
+let tapT=0,tapK=null;
+const sayIt=k=>{if(!HAVE.has(k))return;try{const a=new Audio('sounds/'+k+'.m4a');a.play().catch(()=>{})}catch(_){}};
+function tapSound(b,e){const k=b.dataset.k,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(e.detail===0){clearTimeout(tapT);tapK=null;openSound(k);return}
+  if(tapK===k){clearTimeout(tapT);tapK=null;openSound(k);return}
+  clearTimeout(tapT);tapK=k;
+  if(!rm&&b.animate)b.animate([{scale:1},{scale:1.12},{scale:1}],{duration:260,easing:'ease-out'});
+  tapT=setTimeout(()=>{tapK=null;sayIt(k)},270)}
 function menuAct(b){const m=b.dataset.menu;
   if(m==='sort'){const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!rm&&b.animate){b.animate([{scale:1},{scale:.82,offset:.18},{scale:1.32,offset:.45},{scale:.94,offset:.7},{scale:1}],{duration:420,easing:'ease-out'});b.animate([{boxShadow:'0 0 0 0 rgba(139,92,246,.75)'},{boxShadow:'0 0 0 22px rgba(139,92,246,0)'}],{duration:480,delay:120,easing:'ease-out'})}
     setGroups(!grouped)}
