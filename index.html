@@ -398,8 +398,8 @@ $('sw').addEventListener('click',e=>{const b=e.target.closest('.gap');if(b&&!ans
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||answered)return;const k=b.dataset.k;
   if(S.mode==='combo'){const W=WORDS[S.order[S.i]];if(b.disabled)return;b.disabled=true;
     const tg=W.set.find(x=>!found.has(x)&&(x===k||(W.alt[x]||[]).includes(k)));
-    if(tg){found.add(tg);if(!wrong)firstOK.add(tg);if(k!==tg)usedAlt.push(k);b.className='ok';b.setAttribute('aria-label',lab(k)+', correct');for(const sp of $('word').querySelectorAll('.gs'))if(sp.dataset.k.split(' ').includes(tg)){sp.classList.remove('todo');sp.classList.add('hit')}}
-    else if(W.set.some(x=>found.has(x)&&(x===k||(W.alt[x]||[]).includes(k)))){b.setAttribute('aria-label',lab(k)+', also accepted')}
+    if(tg){sayIt(k);found.add(tg);if(!wrong)firstOK.add(tg);if(k!==tg)usedAlt.push(k);b.className='ok';b.setAttribute('aria-label',lab(k)+', correct');for(const sp of $('word').querySelectorAll('.gs'))if(sp.dataset.k.split(' ').includes(tg)){sp.classList.remove('todo');sp.classList.add('hit')}}
+    else if(W.set.some(x=>found.has(x)&&(x===k||(W.alt[x]||[]).includes(k)))){sayIt(k);b.setAttribute('aria-label',lab(k)+', also accepted')}
     else{wrong++;wrongKeys.push(k);b.className='no';b.setAttribute('aria-label',lab(k)+', not in the word')}
     if(found.size===W.set.length)doneID(W);return}
   picked.has(k)?picked.delete(k):picked.add(k);b.setAttribute('aria-pressed',picked.has(k))});
@@ -634,7 +634,8 @@ $('field').addEventListener('click',e=>{if(moved){moved=false;return}const b=e.t
 const HAVE=new Set(['oolong', 'short_a', 'short_e', 'short_i', 'short_o', 'long_a', 'long_e', 'long_i', 'long_o', 'long_u', 'aw', 'oi', 'ar', 'er', 'or', 'schwa','ooshort','ow','short_u']);
 let tapT=0,tapK=null;
 const SRC=k=>'sounds/'+k+'.m4a';
-const sayIt=k=>{if(!HAVE.has(k))return;stopGrunts(1500);try{const a=new Audio(SRC(k));a.play().catch(()=>{})}catch(_){}};
+let lastSay=null;
+const sayIt=k=>{if(!HAVE.has(k))return;stopGrunts(1500);try{if(lastSay){lastSay.pause();lastSay=null}const a=new Audio(SRC(k));lastSay=a;a.play().catch(()=>{})}catch(_){}};
 /* Bump grunts: when two bubbles collide, one of them blurts a tiny, sped-up, quiet copy of its own sound.
    Tune these knobs. Audio only starts after the first tap or key press (browser rule). */
 const GRUNT={
