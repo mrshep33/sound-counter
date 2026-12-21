@@ -614,7 +614,7 @@ function eggStart(kind){
     egg.anims=[];egg.m=[[egg.vis,egg.vis.mass],[egg.help,egg.help.mass]];
     for(const b of [h,egg.vis,egg.help]){b.pr=null;b.nx=now+120000}
     egg.vis.mass=4;egg.help.mass=4;h.el.style.zIndex=6;
-    egg.phase=kind==='c'?'come':'sneak';egg.until=now+(kind==='c'?16000:30000);egg.t0=now;egg.stage=0;egg.side=Math.random()<.5?-1:1}
+    egg.round=0;egg.phase=kind==='c'?'come':'sneak';egg.until=now+(kind==='c'?16000:30000);egg.t0=now;egg.stage=0;egg.side=Math.random()<.5?-1:1}
   else{egg.until=performance.now()+18000;egg.u=0;egg.m0=h.mass;h.mass=10;h.el.classList.add('chase')}
   if(!raf)startPhysics()}
 function eggStop(){if(!egg.on)return;egg.on=false;const h=egg.hero;if(egg.kind==='c'||egg.kind==='w'){(egg.anims||[]).forEach(a=>{try{a.cancel()}catch(_){}});(egg.m||[]).forEach(([b,m])=>b.mass=m);if(h){h.out=false;if(h.el)h.el.style.zIndex=''}egg.anims=[];egg.m=[]}if(h&&h.el){h.el.classList.remove('chase');if(egg.kind==='e')h.mass=egg.m0;if(egg.kind==='o'&&egg.r0){h.r=egg.r0;h.el.style.width=h.el.style.height=2*h.r+'px';h.el.style.setProperty('--d',2*h.r+'px')}}egg.hero=null}
@@ -660,10 +660,11 @@ function coinTick(now,dt,D,W,H){
     else{h.x=Math.max(h.r,Math.min(W-h.r,egg.x0+egg.vx*t));h.y=egg.y0-egg.V*t+.5*G*t*t}
     return}
   if(now>egg.end)eggStop()}
-/* Cow (ow): a neighbour creeps up in bursts and nudges it over; it struggles; another neighbour comes and helps it up. */
+/* Cow (ow): a neighbour creeps up in bursts and nudges it over; it struggles, gets up on its own and carries on;
+   then a second neighbour comes over and tips it again; it recovers and the egg ends. */
 function cowTick(now,dt,D,W,H){
-  const h=egg.hero,v=egg.vis,p=egg.help,s=egg.side;
-  if(!h||D===h||D===v||D===p||grouped||!balls.includes(h)||!balls.includes(v)||!balls.includes(p)){eggStop();return}
+  const h=egg.hero,v=egg.round?egg.help:egg.vis,s=egg.side;
+  if(!h||D===h||D===v||grouped||!balls.includes(h)||!balls.includes(v)){eggStop();return}
   const gap=h.r+v.r;
   if(egg.phase==='sneak'){
     if(now>egg.until){eggStop();return}
@@ -681,9 +682,12 @@ function cowTick(now,dt,D,W,H){
     return}
   if(egg.phase==='tipped'){
     h.vx*=Math.pow(.9,dt);h.vy*=Math.pow(.9,dt);
-    if(now-egg.t1>3800){const d=steer(p,h.x+s*gap,h.y,4.5,.1,dt);if(d<p.r+h.r+6||now>egg.until-4000)rise(now,p)}
+    if(now-egg.t1>7300)rise(now,null);
     return}
-  if(egg.phase==='rose'&&now>egg.end)eggStop()}
+  if(egg.phase==='rose'&&now>egg.end){
+    if(egg.round){eggStop();return}
+    egg.phase='rest';egg.end=now+5000;return}
+  if(egg.phase==='rest'&&now>egg.end){egg.round=1;egg.phase='sneak';egg.stage=0;egg.side=Math.random()<.5?-1:1;egg.t0=now;egg.until=now+25000}}
 function rise(now,p){
   const h=egg.hero,s=egg.side;let cur=parseFloat(getComputedStyle(h.el).rotate)||egg.A;
   egg.anims.forEach(a=>{try{a.cancel()}catch(_){}});egg.anims=[];
