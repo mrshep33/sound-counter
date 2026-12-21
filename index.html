@@ -140,6 +140,8 @@ main:has(#snd:not([hidden])){padding-top:14px;justify-content:flex-start}
 .bub.mb[data-menu=by] b{text-shadow:none;font-weight:600}
 .bub.mb:hover,.bub.mb:focus-visible{transform:scale(1.06)}
 body.chart footer,body.chart #sbtn{display:none}
+#gmute{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--soft);padding:6px 12px;min-height:34px;cursor:pointer}
+body:not(.chart) #gmute{display:none}
 #stools{display:none}
 @keyframes drift{0%,100%{translate:0 0}50%{translate:var(--x,4px) var(--y,-6px)}}
 #orbit{position:relative;width:min(92vw,600px);aspect-ratio:1;margin:30px auto 0}
@@ -177,7 +179,7 @@ body.chart footer,body.chart #sbtn{display:none}
 <body>
 <header>
 <h1>American English Vowel Sounds</h1>
-<div class="hd"><button id="sbtn">Sound Chart</button><button id="mbtn" aria-pressed="false" hidden>Mastery</button>
+<div class="hd"><button id="sbtn">Sound Chart</button><button id="gmute" aria-pressed="true">Bump sounds: on</button><button id="mbtn" aria-pressed="false" hidden>Mastery</button>
 <nav id="modes" aria-label="Mode" hidden><button data-m="count" aria-pressed="true">Count vowel sounds</button><button data-m="split" aria-pressed="false">Split syllables</button><button data-m="id" aria-pressed="false">ID vowel sounds</button><button data-m="combo" aria-pressed="false">Count then ID</button></nav></div>
 </header>
 <main>
@@ -444,7 +446,7 @@ function startPhysics(){
       const a=balls[i],c=balls[j],dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||.001,m=a.r+c.r;if(d>=m)continue;
       const nx=dx/d,ny=dy/d,ia=a===D?0:1/(a.r*a.r*(a.mass||1)),ic=c===D?0:1/(c.r*c.r*(c.mass||1)),s=ia+ic;if(!s)continue;
       const ov=m-d;a.x-=nx*ov*ia/s;a.y-=ny*ov*ia/s;c.x+=nx*ov*ic/s;c.y+=ny*ov*ic/s;
-      const vn=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(vn<0){const J=-(1+.88)*vn/s;a.vx-=J*ia*nx;a.vy-=J*ia*ny;c.vx+=J*ic*nx;c.vy+=J*ic*ny}}
+      const vn=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(vn<0){grunt(a,c,-vn);const J=-(1+.88)*vn/s;a.vx-=J*ia*nx;a.vy-=J*ia*ny;c.vx+=J*ic*nx;c.vy+=J*ic*ny}}
     render();raf=requestAnimationFrame(step)};
   raf=requestAnimationFrame(step)}
 $('field').addEventListener('pointerdown',e=>{const el=e.target.closest('.bub');if(!el)return;const b=balls.find(x=>x.el===el),r=$('field').getBoundingClientRect();
@@ -497,7 +499,56 @@ $('field').addEventListener('click',e=>{if(moved){moved=false;return}const b=e.t
    Recordings live in sounds/<key>.m4a; list a key in HAVE once its file is added. */
 const HAVE=new Set(['oolong','short_a','short_e','short_i','short_o']);
 let tapT=0,tapK=null;
-const sayIt=k=>{if(!HAVE.has(k))return;try{const a=new Audio('sounds/'+k+'.m4a');a.play().catch(()=>{})}catch(_){}};
+const SRC=k=>'sounds/'+k+'.m4a';
+const sayIt=k=>{if(!HAVE.has(k))return;stopGrunts(1500);try{const a=new Audio(SRC(k));a.play().catch(()=>{})}catch(_){}};
+/* Bump grunts: when two bubbles collide, one of them blurts a tiny, sped-up, quiet copy of its own sound.
+   Tune these knobs. Audio only starts after the first tap or key press (browser rule). */
+const GRUNT={
+  rate:2.3,      /* playback speed: higher = squeakier and shorter */
+  jitter:.25,    /* random pitch wobble, 0.25 = plus or minus 25% */
+  vol:.28,       /* overall loudness of grunts, 0 to 1 */
+  minHit:1.1,    /* ignore bumps gentler than this (px per frame) */
+  fullHit:9,     /* a bump this hard plays at full grunt volume */
+  cool:450,      /* ms before the same bubble can grunt again */
+  gap:70,        /* ms minimum between any two grunts */
+  max:3,         /* most grunts sounding at once */
+  len:.2         /* length of each grunt in seconds */
+};
+let AC=null,GM=null,BUF={},voices=[],lastG=0,quietUntil=0,gOff=false;
+try{gOff=localStorage.getItem('soundcounter.grunts')==='off'}catch(_){}
+function toBuf(src){return fetch(src).then(r=>r.arrayBuffer()).catch(()=>{const m=/^data:[^,]*;base64,(.*)$/.exec(src);if(!m)throw 0;const bin=atob(m[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer})}
+function dec(ab){return new Promise((ok,no)=>{const p=AC.decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)})}
+let loaded=false;
+function audioInit(){
+  /* iOS: ring/silent switch mutes Web Audio unless the page is a "playback" session */
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
+  if(!AC){
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    AC=new Ctx();GM=AC.createGain();GM.gain.value=1;GM.connect(AC.destination);
+    AC.onstatechange=()=>{if(AC.state==='running'&&!loaded)loadAll()}}
+  if(AC.state!=='running'){try{const p=AC.resume();if(p&&p.then)p.then(()=>{if(AC.state==='running')loadAll()},()=>{})}catch(_){}}
+  /* play a one-sample silent buffer inside the gesture: the iOS unlock trick */
+  try{const sb=AC.createBuffer(1,1,22050),ss=AC.createBufferSource();ss.buffer=sb;ss.connect(AC.destination);ss.start(0)}catch(_){}
+  if(AC.state==='running')loadAll()}
+function loadAll(){if(loaded)return;loaded=true;HAVE.forEach(k=>toBuf(SRC(k)).then(dec).then(d=>{BUF[k]=d}).catch(()=>{}))}
+/* iOS counts touchend/click (not pointerdown) as the gesture that may start audio; listen to all of them, always */
+['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,audioInit,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')try{AC.resume()}catch(_){}});
+function stopGrunts(quietMs){quietUntil=performance.now()+quietMs;voices.forEach(v=>{try{v.g.gain.setTargetAtTime(0,AC.currentTime,.02);v.src.stop(AC.currentTime+.08)}catch(_){}});voices=[]}
+function grunt(a,c,v){
+  if(gOff||!AC||AC.state!=='running'||v<GRUNT.minHit||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const t=performance.now();if(t<quietUntil||t-lastG<GRUNT.gap)return;
+  voices=voices.filter(x=>x.end>t);if(voices.length>=GRUNT.max)return;
+  const ok=[a,c].filter(b=>!b.menu&&BUF[b.el.dataset.k]&&t-(b.gt||0)>GRUNT.cool);if(!ok.length)return;
+  const b=ok[Math.floor(Math.random()*ok.length)],buf=BUF[b.el.dataset.k];
+  const rate=GRUNT.rate*(1+(Math.random()*2-1)*GRUNT.jitter),dur=Math.min(buf.duration,GRUNT.len*rate);
+  const src=AC.createBufferSource();src.buffer=buf;src.playbackRate.value=rate;
+  const g=AC.createGain(),lvl=GRUNT.vol*Math.pow(Math.min(1,v/GRUNT.fullHit),.7),n=AC.currentTime;
+  g.gain.setValueAtTime(lvl,n);g.gain.setTargetAtTime(0,n+dur/rate-.04,.02);
+  src.connect(g);g.connect(GM);src.start(n,0,dur);
+  b.gt=t;lastG=t;voices.push({src,g,end:t+dur/rate*1000+60})}
+function setGrunts(on){gOff=!on;try{localStorage.setItem('soundcounter.grunts',on?'on':'off')}catch(_){}$('gmute').setAttribute('aria-pressed',on);$('gmute').textContent=on?'Bump sounds: on':'Bump sounds: off';if(!on)stopGrunts(0)}
+$('gmute').addEventListener('click',()=>setGrunts(gOff));setGrunts(!gOff);
 function tapSound(b,e){const k=b.dataset.k,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(e.detail===0){clearTimeout(tapT);tapK=null;openSound(k);return}
   if(tapK===k){clearTimeout(tapT);tapK=null;openSound(k);return}
