@@ -129,7 +129,7 @@ main:has(#snd:not([hidden])){padding-top:14px;justify-content:flex-start}
 #field{position:relative;width:100%;margin:0}
 .bub{font:inherit;color:var(--ink);position:absolute;overflow:hidden;border-radius:50%;border:1px solid var(--line);background:var(--btn);cursor:grab;padding:0;left:0;top:0;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .2s,width .5s,height .5s;will-change:translate}
 .bub:active{cursor:grabbing}
-.bub img{clip-path:circle(50%);position:absolute;left:50%;top:45%;width:84%;height:84%;object-fit:contain;pointer-events:none;transform:translate(-50%,-50%) scale(var(--ps,1))}
+.bub img{clip-path:circle(50%);position:absolute;left:50%;top:42%;width:78%;height:78%;object-fit:contain;pointer-events:none;transform:translate(-50%,-50%) scale(var(--ps,1))}
 .bub b{position:absolute;left:50%;bottom:4%;translate:-50% 0;font-size:clamp(11px,calc(var(--d,80px)*.17),24px);font-weight:700;line-height:1.15;padding:1px .4em;border-radius:999px;background:color-mix(in srgb,var(--btn) 80%,transparent);white-space:nowrap}
 .bub:hover,.bub:focus-visible{transform:scale(1.1);animation-play-state:paused}
 @keyframes drift{0%,100%{translate:0 0}50%{translate:var(--x,4px) var(--y,-6px)}}
@@ -374,7 +374,7 @@ const sp=g=>g;
 let pct=false;
 let balls=[],raf=0,drag=null,moved=false,grouped=false;
 const GRP=[['Short vowels',['short_a','short_e','short_i','short_o','short_u']],['Long vowels',['long_a','long_e','long_i','long_o','long_u']],['Diphthongs & misfits',['ooshort','oolong','aw','ow','oi']],['R-controlled',['ar','er','or']],['Schwa',['schwa']]];
-const PICSCALE={or:1.2,er:1.12,short_e:1.12,long_a:1.12,long_o:1.2,ar:1.12};
+const PICSCALE={or:1.2,er:1.12,short_e:1.12,long_a:1.0,long_o:1.2,ar:1.12,long_u:.9,short_u:.9,oi:.9,oolong:.9,short_a:.9,ooshort:.94,short_o:.94};
 const availH=()=>{const F=$('field'),top=F.getBoundingClientRect().top+scrollY;return Math.max(260,innerHeight-top-14)};
 let free=[],gl=[];
 function groupLayout(W,H){
