@@ -93,7 +93,9 @@ nav{flex-wrap:wrap}
 #check:disabled{opacity:.35;cursor:default}
 .act{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;min-height:48px}
 #word .gs{display:inline-block}
-#word .gs.hit{color:var(--acc);animation:pulse .5s ease-in-out 4}
+#word .gs.todo{color:light-dark(#996666,#CC9999);text-decoration:underline dotted .08em;text-underline-offset:.12em;animation:pulse2 1.4s ease-in-out infinite}
+@keyframes pulse2{50%{transform:scale(1.06)}}
+#word .gs.hit{text-decoration:none;color:var(--acc);animation:pulse .5s ease-in-out 4}
 .row small{color:var(--soft);font-size:16px}
 #mbtn{font:inherit;font-size:14px;border:0;border-radius:10px;background:var(--btn);color:var(--ink);padding:8px 14px;min-height:36px;cursor:pointer}
 #mbtn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -307,7 +309,7 @@ function toID(){
   const W=WORDS[S.order[S.i]];stage=2;answered=false;found=new Set();firstOK=new Set();usedAlt=[];wrongKeys=[];wrong=0;
   $('reveal').style.minHeight='0';$('opts').hidden=true;$('q').textContent=Q.comboID;
   $('word').textContent='';
-  for(const s of W.segs){const sp=document.createElement('span');sp.className='gs';sp.dataset.k=s.ph.filter(x=>x in LAB).join(' ');sp.textContent=(W.w==='i'||W.w==="i'm")&&s.g==='i'?'I':s.g;$('word').append(sp)}
+  for(const s of W.segs){const sp=document.createElement('span');sp.className='gs';sp.dataset.k=s.ph.filter(x=>x in LAB).join(' ');sp.textContent=(W.w==='i'||W.w==="i'm")&&s.g==='i'?'I':s.g;if(sp.dataset.k)sp.classList.add('todo');$('word').append(sp)}
   buildPick(W);$('pick').hidden=false;
 }
 function doneID(W){
@@ -346,7 +348,7 @@ $('sw').addEventListener('click',e=>{const b=e.target.closest('.gap');if(b&&!ans
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||answered)return;const k=b.dataset.k;
   if(S.mode==='combo'){const W=WORDS[S.order[S.i]];if(b.disabled)return;b.disabled=true;
     const tg=W.set.find(x=>!found.has(x)&&(x===k||(W.alt[x]||[]).includes(k)));
-    if(tg){found.add(tg);if(!wrong)firstOK.add(tg);if(k!==tg)usedAlt.push(k);b.className='ok';b.setAttribute('aria-label',lab(k)+', correct');for(const sp of $('word').querySelectorAll('.gs'))if(sp.dataset.k.split(' ').includes(tg))sp.classList.add('hit')}
+    if(tg){found.add(tg);if(!wrong)firstOK.add(tg);if(k!==tg)usedAlt.push(k);b.className='ok';b.setAttribute('aria-label',lab(k)+', correct');for(const sp of $('word').querySelectorAll('.gs'))if(sp.dataset.k.split(' ').includes(tg)){sp.classList.remove('todo');sp.classList.add('hit')}}
     else if(W.set.some(x=>found.has(x)&&(x===k||(W.alt[x]||[]).includes(k)))){b.setAttribute('aria-label',lab(k)+', also accepted')}
     else{wrong++;wrongKeys.push(k);b.className='no';b.setAttribute('aria-label',lab(k)+', not in the word')}
     if(found.size===W.set.length)doneID(W);return}
