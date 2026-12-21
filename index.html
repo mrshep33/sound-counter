@@ -516,12 +516,24 @@ const GRUNT={
 };
 let AC=null,GM=null,BUF={},voices=[],lastG=0,quietUntil=0,gOff=false;
 try{gOff=localStorage.getItem('soundcounter.grunts')==='off'}catch(_){}
+function toBuf(src){return fetch(src).then(r=>r.arrayBuffer()).catch(()=>{const m=/^data:[^,]*;base64,(.*)$/.exec(src);if(!m)throw 0;const bin=atob(m[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer})}
+function dec(ab){return new Promise((ok,no)=>{const p=AC.decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)})}
+let loaded=false;
 function audioInit(){
-  if(AC){if(AC.state==='suspended')AC.resume();return}
-  const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
-  AC=new Ctx();GM=AC.createGain();GM.gain.value=1;GM.connect(AC.destination);
-  HAVE.forEach(k=>fetch(SRC(k)).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(d=>{BUF[k]=d}).catch(()=>{}))}
-['pointerdown','keydown'].forEach(ev=>addEventListener(ev,audioInit,{capture:true,passive:true}));
+  /* iOS: ring/silent switch mutes Web Audio unless the page is a "playback" session */
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
+  if(!AC){
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    AC=new Ctx();GM=AC.createGain();GM.gain.value=1;GM.connect(AC.destination);
+    AC.onstatechange=()=>{if(AC.state==='running'&&!loaded)loadAll()}}
+  if(AC.state!=='running'){try{const p=AC.resume();if(p&&p.then)p.then(()=>{if(AC.state==='running')loadAll()},()=>{})}catch(_){}}
+  /* play a one-sample silent buffer inside the gesture: the iOS unlock trick */
+  try{const sb=AC.createBuffer(1,1,22050),ss=AC.createBufferSource();ss.buffer=sb;ss.connect(AC.destination);ss.start(0)}catch(_){}
+  if(AC.state==='running')loadAll()}
+function loadAll(){if(loaded)return;loaded=true;HAVE.forEach(k=>toBuf(SRC(k)).then(dec).then(d=>{BUF[k]=d}).catch(()=>{}))}
+/* iOS counts touchend/click (not pointerdown) as the gesture that may start audio; listen to all of them, always */
+['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,audioInit,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')try{AC.resume()}catch(_){}});
 function stopGrunts(quietMs){quietUntil=performance.now()+quietMs;voices.forEach(v=>{try{v.g.gain.setTargetAtTime(0,AC.currentTime,.02);v.src.stop(AC.currentTime+.08)}catch(_){}});voices=[]}
 function grunt(a,c,v){
   if(gOff||!AC||AC.state!=='running'||v<GRUNT.minHit||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
