@@ -454,12 +454,12 @@ function drawField(){
 }
 const render=()=>{for(const b of balls)b.el.style.translate=`${b.x-b.r}px ${b.y-b.r}px`};
 /* Personalities (unsorted view only): each family has a gentle habit, and only some bubbles act at any moment. */
-const KIND={short_a:'s',short_e:'e',short_i:'s',short_o:'s',short_u:'s',long_a:'l',long_e:'l',long_i:'l',long_o:'l',long_u:'l',aw:'o',oi:'o',oolong:'o',ooshort:'o',ow:'o',ar:'r',er:'r',or:'r',schwa:'z'};
+const KIND={short_a:'s',short_e:'s',short_i:'s',short_o:'s',short_u:'s',long_a:'l',long_e:'l',long_i:'l',long_o:'l',long_u:'l',aw:'o',oi:'o',oolong:'o',ooshort:'o',ow:'o',ar:'r',er:'r',or:'r',schwa:'e'};
 const PERS={ /* idle = seconds between tries, p = chance a try happens, f = push strength, home = pull back toward its own spot */
-  s:{idle:[4,10],p:.35,f:.007,home:.00012},z:{idle:[5,12],p:.25,f:.005,home:.00012},
-  l:{idle:[2.5,6],p:.6,f:.02,home:.00003},o:{idle:[2.5,6],p:.6,f:.013,home:.0001},
-  r:{idle:[2.5,6],p:.6,f:.016,home:.0001},e:{idle:[.6,2],p:.9,f:.017,home:.0001}};
-const MAXACT=5,rnd=(a,b)=>a+Math.random()*(b-a);
+  s:{idle:[3,8],p:.45,f:.011,home:.0001},z:{idle:[3,8],p:.45,f:.011,home:.0001},
+  l:{idle:[2,5],p:.7,f:.03,home:.00003},o:{idle:[2,5],p:.7,f:.02,home:.00009},
+  r:{idle:[2,5],p:.7,f:.025,home:.00009},e:{idle:[.4,1.4],p:.95,f:.034,home:.00008}};
+const MAXACT=6,rnd=(a,b)=>a+Math.random()*(b-a);
 function persStart(b,now,bs){
   const P=PERS[b.kind],R=Math.random,pick=a=>a[Math.floor(R()*a.length)];
   b.pr={t0:now,segs:[],seg:0,at:now,tgt:null,kind:b.kind};
@@ -467,7 +467,7 @@ function persStart(b,now,bs){
   else if(b.kind==='l'){const side=R()<.5?-1:1;b.pr.segs=[[-Math.PI/2+side*.55,1.2],[-Math.PI/2-side*.55,1.2],[side>0?0:Math.PI,.9]]} /* rise, zig back, then sweep across */
   else if(b.kind==='o'){b.pr.curl=R()<.5;b.pr.a0=R()*6.28;b.pr.dur=rnd(2,3.2);b.pr.w=(R()<.5?-1:1)*rnd(2.2,3.4)}            /* zig-zag or curlicue */
   else if(b.kind==='r'){const d1=pick([[0,-1],[0,1],[1,0],[-1,0]]),turn=R()<.5?1:-1,d2=[-d1[1]*turn,d1[0]*turn]; b.pr.segs=[[Math.atan2(d1[1],d1[0]),rnd(.9,1.4)],[Math.atan2(d2[1],d2[0]),rnd(.6,.9)]]} /* post route / knight */
-  else if(b.kind==='e'){const c=bs.filter(x=>!x.menu&&x!==b&&(x.kind==='s'||x.kind==='l'));b.pr.tgt=pick(c);b.pr.dur=rnd(1.6,2.6)}       /* hurry toward a short or long vowel */
+  else if(b.kind==='e'){const c=bs.filter(x=>!x.menu&&x!==b&&(x.kind==='s'||x.kind==='l'));b.pr.tgt=pick(c);b.pr.dur=rnd(1.8,3)}       /* hurry toward a short or long vowel */
 }
 function persPush(b,now){const p=b.pr;if(!p)return 0;const P=PERS[b.kind],t=(now-p.t0)/1000;let a=null,k=1;
   if(b.kind==='o'){if(t>p.dur){b.pr=null;return 0}a=p.curl?p.a0+t*p.w:p.a0+(Math.floor(t/.45)%2?1:-1)*1.05;k=Math.min(1,t*2,(p.dur-t)*2)}
