@@ -407,7 +407,7 @@ const sp=g=>g;
 let pct=false;
 let balls=[],raf=0,drag=null,moved=false,grouped=false;
 const GRP=[['Short vowels',['short_a','short_e','short_i','short_o','short_u']],['Long vowels',['long_a','long_e','long_i','long_o','long_u']],['Diphthongs & misfits',['ooshort','oolong','aw','ow','oi']],['R-controlled',['ar','er','or']],['Schwa',['schwa']]];
-const PICSCALE={or:1.2,er:1.12,short_e:1.12,long_a:1.0,long_o:1.2,ar:1.12,long_u:.85,short_u:.9,oi:.9,oolong:.8,short_a:.9,ooshort:.8,short_o:.94,ow:.84,long_i:.84};
+const PICSCALE={or:1.2,er:1.12,short_e:1.12,long_a:1.0,long_o:1.2,ar:1.12,long_u:.85,short_u:.9,oi:.9,oolong:.88,short_a:.9,ooshort:.9,short_o:.94,ow:.92,long_i:.92};
 const availH=()=>{const F=$('field'),top=F.getBoundingClientRect().top+scrollY;return Math.max(260,innerHeight-top-14)};
 let free=[],gl=[];
 function groupLayout(W,H){
@@ -439,12 +439,13 @@ function sizeBalls(){
   else sb.forEach((b,i)=>{b.r=free[i]/2;b.tx=null;b.el.style.width=b.el.style.height=free[i]+'px';b.el.style.setProperty('--d',free[i]+'px')})}
 function setGroups(on){grouped=on;$('gbtn').setAttribute('aria-pressed',on);const sbl=balls.find(b=>b.menu==='sort');if(sbl)sbl.el.firstChild.textContent=on?'Unsort':'Sort';$('field').style.height=availH()+'px';sizeBalls();startPhysics()}
 $('gbtn').addEventListener('click',()=>setGroups(!grouped));
+const CR={"ow":32,"schwa":39,"long_e":37,"long_u":36,"long_i":35,"ooshort":35,"short_e":42,"short_a":42,"short_u":26,"oolong":33};
 function drawField(){
   const F=$('field');F.style.height=availH()+'px';const W=F.clientWidth||360,H=F.clientHeight,n=ORDER.length;
   const Df=Math.min(150,Math.sqrt(W*H*.4/(n*.7854)));free=ORDER.map((k,i)=>Df*(.9+.2*((i*7)%11)/10));
   const lay=c=>ORDER.map((k,i)=>{const r=c*Math.sqrt(i+.5),a=i*2.39996;return[r*Math.cos(a),r*Math.sin(a)]});
   const p=lay(1),x0=Math.min(...p.map(q=>q[0])),x1=Math.max(...p.map(q=>q[0])),y0=Math.min(...p.map(q=>q[1])),y1=Math.max(...p.map(q=>q[1]));
-  F.innerHTML=ORDER.map((k,i)=>`<button class="bub" data-k="${k}" style="--ps:${PICSCALE[k]||1}${k=='long_u'?';--cr:16%':k=='short_u'?';--cr:0%':''}" aria-label="${lab(k)}, ${SP[k].n}"><img src="${IMG[k]}" alt=""><b>${lab(k)}</b></button>`).join('');
+  F.innerHTML=ORDER.map((k,i)=>`<button class="bub" data-k="${k}" style="--ps:${PICSCALE[k]||1}${CR[k]!=null?';--cr:'+CR[k]+'%':''}" aria-label="${lab(k)}, ${SP[k].n}"><img src="${IMG[k]}" alt=""><b>${lab(k)}</b></button>`).join('');
   F.insertAdjacentHTML('beforeend',`<button class="bub mb" data-menu="sort"><b>${grouped?'Unsort':'Sort'}</b></button><button class="bub mb" data-menu="practice"><b>Practice</b></button><button class="bub mb" data-menu="by" aria-label="by Mr. Shep, credits"><b>by Mr. Shep</b></button><button class="bub mb" data-menu="bump" aria-pressed="${!gOff}" aria-label="Bump sounds"><b>${gOff?'Bumps off':'Bumps on'}</b></button>`);
   const els=[...F.children];
   balls=ORDER.map((k,i)=>({el:els[i],r:free[i]/2,x:free[i]/2+(p[i][0]-x0)/(x1-x0)*(W-free[i]),y:free[i]/2+(p[i][1]-y0)/(y1-y0)*(H-free[i]),vx:0,vy:0}));
