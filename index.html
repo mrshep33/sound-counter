@@ -132,6 +132,15 @@ main:has(#snd:not([hidden])){padding-top:14px;justify-content:flex-start}
 .bub img{clip-path:inset(0 round var(--cr,50%));position:absolute;left:50%;top:42%;width:78%;height:78%;object-fit:contain;pointer-events:none;transform:translate(-50%,-50%) scale(var(--ps,1))}
 .bub b{position:absolute;left:50%;bottom:4%;translate:-50% 0;font-size:clamp(11px,calc(var(--d,80px)*.17),24px);font-weight:700;line-height:1.15;padding:1px .4em;border-radius:999px;background:color-mix(in srgb,var(--btn) 80%,transparent);white-space:nowrap}
 .bub:hover,.bub:focus-visible{transform:scale(1.1);animation-play-state:paused}
+.bub.mb{border:0;color:#fff;display:grid;place-items:center;text-align:center;box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;cursor:grab}
+.bub.mb b{position:static;translate:none;background:none;padding:0;color:inherit;white-space:normal;line-height:1.05;font-size:clamp(7px,calc(var(--d,80px)*.2),19px);text-shadow:0 1px 2px #0004}
+.bub.mb[data-menu=sort]{background:radial-gradient(circle at 32% 26%,#e1d4ff,#8b5cf6 60%,#6a3fd6)}
+.bub.mb[data-menu=practice]{background:radial-gradient(circle at 32% 26%,#ffd0c2,#ff7a59 60%,#e0502d)}
+.bub.mb[data-menu=by]{background:radial-gradient(circle at 32% 26%,#fff8c4,#ffd23f 55%,#f2b705);color:#4a3600}
+.bub.mb[data-menu=by] b{text-shadow:none;font-weight:600}
+.bub.mb:hover,.bub.mb:focus-visible{transform:scale(1.06)}
+body.chart footer,body.chart #sbtn{display:none}
+#stools{display:none}
 @keyframes drift{0%,100%{translate:0 0}50%{translate:var(--x,4px) var(--y,-6px)}}
 #orbit{position:relative;width:min(92vw,600px);aspect-ratio:1;margin:30px auto 0}
 #orbit[hidden]{display:none}
@@ -167,7 +176,7 @@ main:has(#snd:not([hidden])){padding-top:14px;justify-content:flex-start}
 </head>
 <body>
 <header>
-<h1>Sound Counter</h1>
+<h1>American English Vowel Sounds</h1>
 <div class="hd"><button id="sbtn">Sound Chart</button><button id="mbtn" aria-pressed="false" hidden>Mastery</button>
 <nav id="modes" aria-label="Mode" hidden><button data-m="count" aria-pressed="true">Count vowel sounds</button><button data-m="split" aria-pressed="false">Split syllables</button><button data-m="id" aria-pressed="false">ID vowel sounds</button><button data-m="combo" aria-pressed="false">Count then ID</button></nav></div>
 </header>
@@ -400,10 +409,11 @@ function groupLayout(W,H){
   return{D,pos,tit}}
 function sizeBalls(){
   const F=$('field'),W=F.clientWidth,H=F.clientHeight;F.querySelectorAll('.glab').forEach(e=>e.remove());
-  if(grouped){const L=groupLayout(W,H);balls.forEach((b,i)=>{b.r=L.D/2;b.tx=L.pos[i][0];b.ty=L.pos[i][1];b.el.style.width=b.el.style.height=L.D+'px';b.el.style.setProperty('--d',L.D+'px')});
+  const sb=balls.filter(b=>!b.menu),mb=Math.max(66,Math.min(92,W*.085+30)),MS={practice:mb,sort:mb*.84,by:Math.max(34,mb*.5)};balls.filter(b=>b.menu).forEach(b=>{const d=MS[b.menu];b.r=d/2;b.tx=null;b.el.style.width=b.el.style.height=d+'px';b.el.style.setProperty('--d',d+'px')});
+  if(grouped){const L=groupLayout(W,H-148);L.pos.forEach(p=>p[1]+=56);L.tit.forEach(t=>t.y+=56);sb.forEach((b,i)=>{b.r=L.D/2;b.tx=L.pos[i][0];b.ty=L.pos[i][1];b.el.style.width=b.el.style.height=L.D+'px';b.el.style.setProperty('--d',L.D+'px')});
     L.tit.forEach(t=>{const d=document.createElement('div');d.className='glab';d.textContent=GRP[t.gi][0];d.style.left=t.x+'px';d.style.top=t.y+'px';F.append(d)})}
-  else balls.forEach((b,i)=>{b.r=free[i]/2;b.tx=null;b.el.style.width=b.el.style.height=free[i]+'px';b.el.style.setProperty('--d',free[i]+'px')})}
-function setGroups(on){grouped=on;$('gbtn').setAttribute('aria-pressed',on);$('field').style.height=availH()+'px';sizeBalls();startPhysics()}
+  else sb.forEach((b,i)=>{b.r=free[i]/2;b.tx=null;b.el.style.width=b.el.style.height=free[i]+'px';b.el.style.setProperty('--d',free[i]+'px')})}
+function setGroups(on){grouped=on;$('gbtn').setAttribute('aria-pressed',on);const sbl=balls.find(b=>b.menu==='sort');if(sbl)sbl.el.firstChild.textContent=on?'Unsort':'Sort';$('field').style.height=availH()+'px';sizeBalls();startPhysics()}
 $('gbtn').addEventListener('click',()=>setGroups(!grouped));
 function drawField(){
   const F=$('field');F.style.height=availH()+'px';const W=F.clientWidth||360,H=F.clientHeight,n=ORDER.length;
@@ -411,8 +421,10 @@ function drawField(){
   const lay=c=>ORDER.map((k,i)=>{const r=c*Math.sqrt(i+.5),a=i*2.39996;return[r*Math.cos(a),r*Math.sin(a)]});
   const p=lay(1),x0=Math.min(...p.map(q=>q[0])),x1=Math.max(...p.map(q=>q[0])),y0=Math.min(...p.map(q=>q[1])),y1=Math.max(...p.map(q=>q[1]));
   F.innerHTML=ORDER.map((k,i)=>`<button class="bub" data-k="${k}" style="--ps:${PICSCALE[k]||1}${k=='long_u'?';--cr:16%':k=='short_u'?';--cr:0%':''}" aria-label="${lab(k)}, ${SP[k].n}"><img src="${IMG[k]}" alt=""><b>${lab(k)}</b></button>`).join('');
+  F.insertAdjacentHTML('beforeend',`<button class="bub mb" data-menu="sort"><b>${grouped?'Unsort':'Sort'}</b></button><button class="bub mb" data-menu="practice"><b>Practice</b></button><button class="bub mb" data-menu="by" aria-label="by Mr. Shep, credits"><b>by Mr. Shep</b></button>`);
   const els=[...F.children];
   balls=ORDER.map((k,i)=>({el:els[i],r:free[i]/2,x:free[i]/2+(p[i][0]-x0)/(x1-x0)*(W-free[i]),y:free[i]/2+(p[i][1]-y0)/(y1-y0)*(H-free[i]),vx:0,vy:0}));
+  const mk=(i,m,g,mass,x,y)=>({el:els[i],menu:m,g,mass,r:20,x,y,vx:0,vy:0});balls.push(mk(19,'sort',-.32,.4,W/2,H*.2),mk(20,'practice',.38,5,W*.3,H*.8),mk(21,'by',.5,40,W*.7,H*.85));
   sizeBalls();render();startPhysics();
 }
 const render=()=>{for(const b of balls)b.el.style.translate=`${b.x-b.r}px ${b.y-b.r}px`};
@@ -424,13 +436,13 @@ function startPhysics(){
     for(const b of balls){if(b===D)continue;
       if(!rm&&b.tx==null){b.vx+=(Math.random()-.5)*.03*dt;b.vy+=(Math.random()-.5)*.03*dt}
       if(b.tx!=null){b.vx+=(b.tx-b.x)*.006*dt;b.vy+=(b.ty-b.y)*.006*dt;const f2=Math.pow(.955,dt);b.vx*=f2;b.vy*=f2}
-      const f=Math.pow(.992,dt);b.vx*=f;b.vy*=f;const sp=Math.hypot(b.vx,b.vy);if(sp>28){b.vx*=28/sp;b.vy*=28/sp}
+      if(b.menu){b.vy+=b.g*dt;if(b.menu==='sort')b.vx+=(W/2-b.x)*.003*dt}const f=Math.pow(.992,dt);b.vx*=f;b.vy*=f;const sp=Math.hypot(b.vx,b.vy);if(sp>28){b.vx*=28/sp;b.vy*=28/sp}
       b.x+=b.vx*dt;b.y+=b.vy*dt;
       if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx)*.8}if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx)*.8}
       if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy)*.8}if(b.y>H-b.r){b.y=H-b.r;b.vy=-Math.abs(b.vy)*.8}}
     for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){
       const a=balls[i],c=balls[j],dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||.001,m=a.r+c.r;if(d>=m)continue;
-      const nx=dx/d,ny=dy/d,ia=a===D?0:1/(a.r*a.r),ic=c===D?0:1/(c.r*c.r),s=ia+ic;if(!s)continue;
+      const nx=dx/d,ny=dy/d,ia=a===D?0:1/(a.r*a.r*(a.mass||1)),ic=c===D?0:1/(c.r*c.r*(c.mass||1)),s=ia+ic;if(!s)continue;
       const ov=m-d;a.x-=nx*ov*ia/s;a.y-=ny*ov*ia/s;c.x+=nx*ov*ic/s;c.y+=ny*ov*ic/s;
       const vn=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(vn<0){const J=-(1+.88)*vn/s;a.vx-=J*ia*nx;a.vy-=J*ia*ny;c.vx+=J*ic*nx;c.vy+=J*ic*ny}}
     render();raf=requestAnimationFrame(step)};
@@ -477,10 +489,15 @@ function openSound(k){
 }
 $('pbtn').addEventListener('click',()=>setPct(!pct,true));
 function closeSound(){cur=null;$('otools').hidden=true;$('orbit').hidden=true;$('orbit').innerHTML='';$('field').hidden=false;$('stools').hidden=false;drawField();$('sback').hidden=true;$('snote').hidden=true;$('snote').textContent='';$('detail').textContent='';const b=document.querySelector('.bub');b&&b.focus({preventScroll:true})}
-function setSounds(on){sview=on;$('sbtn').textContent=on?'Play':'Sound Chart';$('snd').hidden=!on;
+function setSounds(on){sview=on;document.body.classList.toggle('chart',on);$('sbtn').textContent=on?'Play':'Sound Chart';$('snd').hidden=!on;
   if(on){if(mview)setView(false,false,true);$('play').style.display='none';$('end').style.display='none';$('field').hidden=false;drawField();$('orbit').hidden=true;$('otools').hidden=true;$('sback').hidden=true;$('snote').hidden=true;$('snote').textContent='';$('detail').textContent=''}
   else draw()}
-$('field').addEventListener('click',e=>{if(moved){moved=false;return}const b=e.target.closest('.bub');if(b)openSound(b.dataset.k)});
+$('field').addEventListener('click',e=>{if(moved){moved=false;return}const b=e.target.closest('.bub');if(!b)return;if(b.dataset.menu){menuAct(b)}else openSound(b.dataset.k)});
+function menuAct(b){const m=b.dataset.menu;
+  if(m==='sort'){const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!rm&&b.animate){b.animate([{scale:1},{scale:.82,offset:.18},{scale:1.32,offset:.45},{scale:.94,offset:.7},{scale:1}],{duration:420,easing:'ease-out'});b.animate([{boxShadow:'0 0 0 0 rgba(139,92,246,.75)'},{boxShadow:'0 0 0 22px rgba(139,92,246,0)'}],{duration:480,delay:120,easing:'ease-out'})}
+    setGroups(!grouped)}
+  else if(m==='practice')setSounds(false)
+  else if(m==='by')$('cred').showModal()}
 $('sback').addEventListener('click',closeSound);
 $('sbtn').addEventListener('click',()=>setSounds(!sview));
 addEventListener('resize',()=>{if(sview&&!cur&&!$('field').hidden)drawField()});
