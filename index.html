@@ -408,7 +408,7 @@ const sp=g=>g;
 let pct=false;
 let balls=[],raf=0,drag=null,moved=false,grouped=false;
 const GRP=[['Short vowels',['short_a','short_e','short_i','short_o','short_u']],['Long vowels',['long_a','long_e','long_i','long_o','long_u']],['Diphthongs & misfits',['ooshort','oolong','aw','ow','oi']],['R-controlled',['ar','er','or']],['Schwa',['schwa']]];
-const PICSCALE={or:1.2,er:1.12,short_e:1.12,long_a:1.0,long_o:1.2,ar:1.12,long_u:.85,short_u:.9,oi:.9,oolong:.9,short_a:.9,ooshort:.94,short_o:.94};
+const PICSCALE={or:1.2,er:1.12,short_e:1.12,long_a:1.0,long_o:1.2,ar:1.12,long_u:.85,short_u:.9,oi:.9,oolong:.8,short_a:.9,ooshort:.8,short_o:.94,ow:.84,long_i:.84};
 const availH=()=>{const F=$('field'),top=F.getBoundingClientRect().top+scrollY;return Math.max(260,innerHeight-top-14)};
 let free=[],gl=[];
 function groupLayout(W,H){
