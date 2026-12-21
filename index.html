@@ -157,7 +157,12 @@ body.saver header,body.saver footer,body.saver #stools{display:none!important}
 body.saver main{padding:0;gap:0}
 body.saver{overflow:hidden}
 body.saver #detail,body.saver .act{display:none}
-#saverhint{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));translate:-50% 0;z-index:50;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;padding:9px 18px;border-radius:999px;box-shadow:0 4px 12px #0006;opacity:0;pointer-events:none;transition:opacity .5s;white-space:nowrap}
+#saverback{display:none;position:fixed;left:max(14px,4vw);bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;width:64px;height:64px;border-radius:50%;border:0;padding:0;cursor:pointer;place-items:center;background:radial-gradient(circle at 32% 26%,#d6fafa,#66cccc 58%,#3fa3a3);color:#06403f;box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;animation:bob 6.5s ease-in-out infinite;--bx:5px;--by:-7px;transition:transform .2s}
+#saverback svg{width:44%;height:auto}
+body.saver #saverback{display:grid}
+#saverback:hover,#saverback:focus-visible{transform:scale(1.08)}
+@media(prefers-reduced-motion:reduce){#saverback{animation:none}}
+#saverhint{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));translate:-50% 0;z-index:50;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;padding:9px 18px;border-radius:999px;box-shadow:0 4px 12px #0006;opacity:0;pointer-events:none;transition:opacity .5s;white-space:nowrap}
 #saverhint.show{opacity:.92}
 @media(prefers-reduced-motion:reduce){#saverhint{transition:none}}
 .bub.mb[data-menu=saver]{background:radial-gradient(circle at 32% 26%,#d6fafa,#66cccc 58%,#3fa3a3);color:#06403f}
@@ -305,7 +310,8 @@ html,body{height:auto}
 <div class="act"><button id="sback" hidden>All Sounds</button></div>
 </section>
 </main>
-<div id="saverhint" role="status">Tap anywhere or press any key to exit</div>
+<div id="saverhint" role="status">Tap the arrow or press Esc to leave</div>
+<button id="saverback" aria-label="Leave screensaver"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 10L16 24l14 14"/></svg></button>
 <footer>Made by Mr. Shep · <button id="credbtn" type="button">Credits</button></footer>
 <dialog id="cred"><h2>Credits</h2><ul><li>Words: <a href="https://github.com/rspeer/wordfreq">wordfreq</a> by Robyn Speer, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li><li>Spelling frequencies: Fry (2004) and a CORE table, both based on Hanna et al. (1966).</li></ul><form method="dialog"><button>Close</button></form></dialog>
 <script>
@@ -780,6 +786,7 @@ let LP=0;
 })();
 
 function tapSound(b,e){const k=b.dataset.k,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(saver){tapK=null;clearTimeout(tapT);sayIt(k);if(!rm&&b.animate)b.animate([{scale:1},{scale:1.12},{scale:1}],{duration:260,easing:'ease-out'});return}
   if(e.detail===0){clearTimeout(tapT);tapK=null;openSound(k);return}
   if(tapK===k){clearTimeout(tapT);tapK=null;openSound(k);return}
   clearTimeout(tapT);tapK=k;
@@ -791,7 +798,7 @@ function setTheme(t){try{localStorage.setItem('soundcounter.theme',t)}catch(_){}
 /* Dark only for now: the Light/Auto theme code and the theme menu bubble are kept but switched off. */
 document.documentElement.dataset.theme='dark';
 /* Screensaver: hides the menus, goes fullscreen where the device allows, asks the screen to stay awake.
-   Any tap or key leaves it. Easter eggs keep their own slow schedule; nothing speeds up. */
+   The back bubble (bottom left) or Esc leaves it; the bubbles stay playable. Easter eggs keep their own slow schedule; nothing speeds up. */
 let saver=false,saverAt=0,eatUntil=0,fsOn=false,wl=null,hintT=0;
 const hint=()=>$('saverhint');
 function showHint(ms){const h=hint();if(!h)return;h.classList.add('show');clearTimeout(hintT);hintT=setTimeout(()=>h.classList.remove('show'),ms)}
@@ -802,17 +809,14 @@ function startSaver(){
   if(grouped)setGroups(false);
   saver=true;saverAt=performance.now();document.body.classList.add('saver');
   try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){const p=f.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}}catch(_){}
-  wakeOn();drawField();showHint(6000)}
+  wakeOn();drawField();showHint(7000)}
 function stopSaver(){
   if(!saver)return;saver=false;document.body.classList.remove('saver');hint()&&hint().classList.remove('show');
   try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(_){}
   try{if(wl){wl.release();wl=null}}catch(_){}
   drawField()}
-const saverEat=e=>{if(!saver)return;if(performance.now()-saverAt<700)return;e.stopPropagation();e.preventDefault();eatUntil=performance.now()+600;stopSaver()};
-document.addEventListener('pointerdown',saverEat,true);
-document.addEventListener('keydown',saverEat,true);
-document.addEventListener('click',e=>{if(performance.now()<eatUntil){e.stopPropagation();e.preventDefault()}},true);
-document.addEventListener('mousemove',()=>{if(saver)showHint(3000)},true);
+document.addEventListener('keydown',e=>{if(saver&&e.key==='Escape')stopSaver()},true);
+$('saverback').addEventListener('click',stopSaver);
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)fsOn=true;else if(fsOn){fsOn=false;stopSaver()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&saver)wakeOn()});
 function menuAct(b){const m=b.dataset.menu;
