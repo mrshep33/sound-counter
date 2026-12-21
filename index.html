@@ -130,6 +130,13 @@ nav{flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){#fill{transition:none}#opts button,#pick button,#word .gs,.gap::before{animation:none!important}}
 #sbtn{font:inherit;font-size:14px;border:0;border-radius:10px;background:var(--btn);color:var(--ink);padding:8px 14px;min-height:36px;cursor:pointer}
 #sbtn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+body:not(.chart) header{border:0;padding:0;min-height:0}
+body:not(.chart) header h1{display:none}
+body:not(.chart) .hd{display:contents}
+body:not(.chart) #sbtn{position:fixed;left:max(14px,4vw);top:calc(14px + env(safe-area-inset-top));z-index:60;width:56px;height:56px;border-radius:50%;padding:0;display:grid;place-items:center;background:radial-gradient(circle at 32% 26%,#d6fafa,#66cccc 58%,#3fa3a3);color:#06403f;box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;animation:bob 6.5s ease-in-out infinite;--bx:5px;--by:7px;transition:transform .2s}
+body:not(.chart) #sbtn svg{width:46%;height:auto}
+body:not(.chart) #sbtn:hover,body:not(.chart) #sbtn:focus-visible{transform:scale(1.08)}
+@media(prefers-reduced-motion:reduce){body:not(.chart) #sbtn{animation:none}}
 #snd{width:min(1500px,100%);display:flex;flex-direction:column;gap:12px;align-items:center}
 #snd[hidden],#field[hidden]{display:none}
 #snd h2{display:none}
@@ -268,12 +275,14 @@ html,body{height:auto}
 @media(prefers-reduced-motion:reduce){.bub.pop{animation:none!important;opacity:0;scale:0}}
 .bub.mb[data-menu=all]{background:var(--ink);color:var(--bg)}
 .bub.mb[data-menu=all] b{color:var(--bg);background:none;text-shadow:none;font-weight:600}
+body:not(.chart) main{padding-top:calc(clamp(28px,11vh,110px) + 56px)}
+@media(max-height:600px){body:not(.chart) main{padding-top:calc(clamp(8px,3vh,36px) + 60px)}}
 </style>
 </head>
 <body>
 <header>
 <h1>American English Vowel Sounds</h1>
-<div class="hd"><button id="sbtn">Sound Chart</button><button id="mbtn" aria-pressed="false" hidden>Mastery</button>
+<div class="hd"><button id="sbtn" aria-label="Back to the Sound Chart"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="mbtn" aria-pressed="false" hidden>Mastery</button>
 <nav id="modes" aria-label="Mode" hidden><button data-m="count" aria-pressed="true">Count vowel sounds</button><button data-m="split" aria-pressed="false">Split syllables</button><button data-m="id" aria-pressed="false">ID vowel sounds</button><button data-m="combo" aria-pressed="false">Count then ID</button></nav></div>
 </header>
 <main>
@@ -711,7 +720,7 @@ function openSound(k){
 }
 $('pbtn').addEventListener('click',()=>setPct(!pct,true));
 function closeSound(){cur=null;$('otools').hidden=true;$('orbit').hidden=true;$('orbit').innerHTML='';$('field').hidden=false;$('stools').hidden=false;drawField();$('sback').hidden=true;$('snote').hidden=true;$('snote').textContent='';$('detail').textContent='';const b=document.querySelector('.bub');b&&b.focus({preventScroll:true})}
-function setSounds(on){sview=on;document.body.classList.toggle('chart',on);$('sbtn').textContent=on?'Play':'Sound Chart';$('snd').hidden=!on;
+function setSounds(on){sview=on;document.body.classList.toggle('chart',on);$('snd').hidden=!on;
   if(on){if(mview)setView(false,false,true);$('play').style.display='none';$('end').style.display='none';$('field').hidden=false;drawField();$('orbit').hidden=true;$('otools').hidden=true;$('sback').hidden=true;$('snote').hidden=true;$('snote').textContent='';$('detail').textContent=''}
   else draw()}
 $('field').addEventListener('click',e=>{if(moved){moved=false;return}const b=e.target.closest('.bub');if(!b)return;if(b.dataset.menu){menuAct(b)}else tapSound(b,e)});
