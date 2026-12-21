@@ -153,6 +153,17 @@ main:has(#snd:not([hidden])){padding-top:14px;justify-content:flex-start}
 .bub.mb[data-menu=bump][aria-pressed=false] b{text-decoration:line-through;text-decoration-thickness:1.5px}
 .bub.mb:hover,.bub.mb:focus-visible{transform:scale(1.06)}
 body.chart footer,body.chart #sbtn{display:none}
+body.saver header,body.saver footer,body.saver #stools{display:none!important}
+body.saver main{padding:0;gap:0}
+body.saver{overflow:hidden}
+body.saver #detail,body.saver .act{display:none}
+#saverhint{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));translate:-50% 0;z-index:50;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;padding:9px 18px;border-radius:999px;box-shadow:0 4px 12px #0006;opacity:0;pointer-events:none;transition:opacity .5s;white-space:nowrap}
+#saverhint.show{opacity:.92}
+@media(prefers-reduced-motion:reduce){#saverhint{transition:none}}
+.bub.mb[data-menu=saver]{background:radial-gradient(circle at 32% 26%,#d6fafa,#66cccc 58%,#3fa3a3);color:#06403f}
+.bub.mb[data-menu=saver] b{color:#06403f;background:none;text-shadow:none;font-weight:600}
+.bub.mb[data-menu=saver] b{display:grid;place-items:center;width:100%;height:100%}
+.bub.mb[data-menu=saver] svg{width:66%;height:auto;display:block}
 #stools{display:none}
 @keyframes drift{0%,100%{translate:0 0}50%{translate:var(--x,4px) var(--y,-6px)}}
 #orbit{position:relative;width:min(92vw,600px);aspect-ratio:1;margin:30px auto 0}
@@ -294,6 +305,7 @@ html,body{height:auto}
 <div class="act"><button id="sback" hidden>All Sounds</button></div>
 </section>
 </main>
+<div id="saverhint" role="status">Tap anywhere or press any key to exit</div>
 <footer>Made by Mr. Shep · <button id="credbtn" type="button">Credits</button></footer>
 <dialog id="cred"><h2>Credits</h2><ul><li>Words: <a href="https://github.com/rspeer/wordfreq">wordfreq</a> by Robyn Speer, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li><li>Spelling frequencies: Fry (2004) and a CORE table, both based on Hanna et al. (1966).</li></ul><form method="dialog"><button>Close</button></form></dialog>
 <script>
@@ -495,7 +507,7 @@ function groupLayout(W,H){
   return{D,pos,tit}}
 function sizeBalls(){
   const F=$('field'),W=F.clientWidth,H=F.clientHeight;F.querySelectorAll('.glab').forEach(e=>e.remove());
-  const sb=balls.filter(b=>!b.menu),mb=Math.max(66,Math.min(92,W*.085+30)),MS={practice:mb,sort:mb*.84,by:Math.max(34,mb*.5),bump:Math.max(66,mb*.98),all:Math.max(62,mb*.92)};balls.filter(b=>b.menu).forEach(b=>{const d=MS[b.menu];b.r=d/2;b.tx=null;b.el.style.width=b.el.style.height=d+'px';b.el.style.setProperty('--d',d+'px')});
+  const sb=balls.filter(b=>!b.menu),mb=Math.max(66,Math.min(92,W*.085+30)),MS={practice:mb,sort:mb*.84,by:Math.max(34,mb*.5),bump:Math.max(66,mb*.98),saver:Math.max(62,mb*.9),all:Math.max(62,mb*.92)};balls.filter(b=>b.menu).forEach(b=>{const d=MS[b.menu];b.r=d/2;b.tx=null;b.el.style.width=b.el.style.height=d+'px';b.el.style.setProperty('--d',d+'px')});
   if(grouped){
     const gOf=k=>GRP.findIndex(g=>g[1].includes(k));
     const ab=balls.find(b=>b.menu==='all'),sbt=balls.find(b=>b.menu==='sort');
@@ -526,11 +538,11 @@ function drawField(){
   const lay=c=>ORDER.map((k,i)=>{const r=c*Math.sqrt(i+.5),a=i*2.39996;return[r*Math.cos(a),r*Math.sin(a)]});
   const p=lay(1),x0=Math.min(...p.map(q=>q[0])),x1=Math.max(...p.map(q=>q[0])),y0=Math.min(...p.map(q=>q[1])),y1=Math.max(...p.map(q=>q[1]));
   F.innerHTML=ORDER.map((k,i)=>`<button class="bub" data-k="${k}" data-g="${GRP.findIndex(g=>g[1].includes(k))}" style="--ps:${PICSCALE[k]||1}${CR[k]!=null?';--cr:'+CR[k]+'%':''}" aria-label="${lab(k)}, ${SP[k].n}"><img src="${IMG[k]}" alt=""><b>${lab(k)}</b></button>`).join('');
-  F.insertAdjacentHTML('beforeend',`<button class="bub mb" data-menu="sort"><b>${grouped?'Unsort':'Sort'}</b></button><button class="bub mb" data-menu="practice"><b>Practice</b></button><button class="bub mb" data-menu="by" aria-label="by Mr. Shep, credits"><b>by Mr. Shep</b></button><button class="bub mb" data-menu="bump" aria-pressed="${!gOff}" aria-label="Bump sounds"><b>${gOff?'Bump Sounds Off':'Bump Sounds On'}</b></button><button class="bub mb pop" data-menu="all" aria-label="Show all vowels"><b>All Vowels</b></button>`);
+  F.insertAdjacentHTML('beforeend',`<button class="bub mb" data-menu="sort"><b>${grouped?'Unsort':'Sort'}</b></button><button class="bub mb" data-menu="practice"><b>Practice</b></button><button class="bub mb" data-menu="by" aria-label="by Mr. Shep, credits"><b>by Mr. Shep</b></button><button class="bub mb" data-menu="bump" aria-pressed="${!gOff}" aria-label="Bump sounds"><b>${gOff?'Bump Sounds Off':'Bump Sounds On'}</b></button><button class="bub mb pop" data-menu="all" aria-label="Show all vowels"><b>All Vowels</b></button><button class="bub mb" data-menu="saver" aria-label="Start screensaver"><b><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="12" width="48" height="40" rx="7"/><path d="M8 22c5-3 8-3 12 0s8 3 12 0 8-3 12 0 8 3 12 0"/><ellipse cx="29" cy="37" rx="10" ry="6.5"/><path d="M39 37l9-7v14z"/><circle cx="24" cy="35.5" r="1.4" fill="currentColor" stroke="none"/><path d="M15 52V42M15 46c-3-2-3-5-2-7"/><circle cx="43" cy="26" r="1.8"/></svg></b></button>`);
   const els=[...F.children];
   balls=ORDER.map((k,i)=>({el:els[i],k,kind:KIND[k],r:free[i]/2,x:free[i]/2+(p[i][0]-x0)/(x1-x0)*(W-free[i]),y:free[i]/2+(p[i][1]-y0)/(y1-y0)*(H-free[i]),vx:0,vy:0})).map(b=>(b.hx=b.x,b.hy=b.y,b));
-  const mk=(i,m,g,mass,x,y)=>({el:els[i],menu:m,g,mass,r:20,x,y,vx:0,vy:0});balls.push(mk(19,'sort',-.32,.4,W/2,H*.2),mk(20,'practice',.38,5,W*.3,H*.8),mk(21,'by',.5,40,W*.7,H*.85),mk(22,'bump',.34,3,W*.55,H*.7),Object.assign(mk(23,'all',-.32,.4,W/2,H*.12),{out:true}));
-  sizeBalls();render();startPhysics();
+  const mk=(i,m,g,mass,x,y)=>({el:els[i],menu:m,g,mass,r:20,x,y,vx:0,vy:0});balls.push(mk(19,'sort',-.32,.4,W/2,H*.2),mk(20,'practice',.38,5,W*.3,H*.8),mk(21,'by',.5,40,W*.7,H*.85),mk(22,'bump',.34,3,W*.55,H*.7),Object.assign(mk(23,'all',-.32,.4,W/2,H*.12),{out:true}),mk(24,'saver',.3,3,W*.4,H*.78));
+  sizeBalls();if(saver)applySaver();render();startPhysics();
 }
 const render=()=>{for(const b of balls)b.el.style.translate=`${b.x-b.r}px ${b.y-b.r}px`};
 /* Personalities (unsorted view only): each family has a gentle habit, and only some bubbles act at any moment. */
@@ -778,6 +790,31 @@ const themeNow=()=>{let t='auto';try{t=localStorage.getItem('soundcounter.theme'
 function setTheme(t){try{localStorage.setItem('soundcounter.theme',t)}catch(_){}if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
 /* Dark only for now: the Light/Auto theme code and the theme menu bubble are kept but switched off. */
 document.documentElement.dataset.theme='dark';
+/* Screensaver: hides the menus, goes fullscreen where the device allows, asks the screen to stay awake.
+   Any tap or key leaves it. Easter eggs keep their own slow schedule; nothing speeds up. */
+let saver=false,saverAt=0,eatUntil=0,fsOn=false,wl=null,hintT=0;
+const hint=()=>$('saverhint');
+function showHint(ms){const h=hint();if(!h)return;h.classList.add('show');clearTimeout(hintT);hintT=setTimeout(()=>h.classList.remove('show'),ms)}
+function applySaver(){balls.forEach(b=>{if(b.menu){b.out=true;b.el.style.display='none'}})}
+async function wakeOn(){try{if(saver&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(_){wl=null}}
+function startSaver(){
+  if(saver||!sview||cur)return;
+  if(grouped)setGroups(false);
+  saver=true;saverAt=performance.now();document.body.classList.add('saver');
+  try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){const p=f.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}}catch(_){}
+  wakeOn();drawField();showHint(6000)}
+function stopSaver(){
+  if(!saver)return;saver=false;document.body.classList.remove('saver');hint()&&hint().classList.remove('show');
+  try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(_){}
+  try{if(wl){wl.release();wl=null}}catch(_){}
+  drawField()}
+const saverEat=e=>{if(!saver)return;if(performance.now()-saverAt<700)return;e.stopPropagation();e.preventDefault();eatUntil=performance.now()+600;stopSaver()};
+document.addEventListener('pointerdown',saverEat,true);
+document.addEventListener('keydown',saverEat,true);
+document.addEventListener('click',e=>{if(performance.now()<eatUntil){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('mousemove',()=>{if(saver)showHint(3000)},true);
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)fsOn=true;else if(fsOn){fsOn=false;stopSaver()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&saver)wakeOn()});
 function menuAct(b){const m=b.dataset.menu;
   if(LP){LP=0;return}
   if(m==='theme'){const o=['auto','light','dark'];setTheme(o[(o.indexOf(themeNow())+1)%3]);b.firstChild.textContent=THL[themeNow()];if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&b.animate)b.animate([{scale:1},{scale:.85,offset:.25},{scale:1.2,offset:.55},{scale:1}],{duration:340,easing:'ease-out'});return}
@@ -785,6 +822,7 @@ function menuAct(b){const m=b.dataset.menu;
   if(m==='bump'){setGrunts(gOff);if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&b.animate)b.animate([{scale:1},{scale:.85,offset:.25},{scale:1.2,offset:.55},{scale:1}],{duration:340,easing:'ease-out'});return}
   if(m==='sort'){const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!rm&&b.animate){b.animate([{scale:1},{scale:.82,offset:.18},{scale:1.32,offset:.45},{scale:.94,offset:.7},{scale:1}],{duration:420,easing:'ease-out'});b.animate([{boxShadow:'0 0 0 0 rgba(139,92,246,.75)'},{boxShadow:'0 0 0 22px rgba(139,92,246,0)'}],{duration:480,delay:120,easing:'ease-out'})}
     setGroups(!grouped)}
+  else if(m==='saver')startSaver();
   else if(m==='practice')setSounds(false)
   else if(m==='by')$('cred').showModal()}
 $('sback').addEventListener('click',closeSound);
