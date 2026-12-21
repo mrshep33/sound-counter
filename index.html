@@ -168,7 +168,7 @@ main:has(#snd:not([hidden])){padding-top:14px;justify-content:flex-start}
 <body>
 <header>
 <h1>Sound Counter</h1>
-<div class="hd"><button id="sbtn" aria-pressed="false">Sounds</button><button id="mbtn" aria-pressed="false" hidden>Mastery</button>
+<div class="hd"><button id="sbtn">Sound Chart</button><button id="mbtn" aria-pressed="false" hidden>Mastery</button>
 <nav id="modes" aria-label="Mode" hidden><button data-m="count" aria-pressed="true">Count vowel sounds</button><button data-m="split" aria-pressed="false">Split syllables</button><button data-m="id" aria-pressed="false">ID vowel sounds</button><button data-m="combo" aria-pressed="false">Count then ID</button></nav></div>
 </header>
 <main>
@@ -342,7 +342,7 @@ $('seem').addEventListener('click',()=>setView(true));
 addEventListener('keydown',e=>{if(S.done||mview||sview)return;
   if((S.mode==='count'||(S.mode==='combo'&&stage===1))&&/^[1-4]$/.test(e.key))pick(+e.key);
   else if(e.key==='Enter'){if(e.target.closest&&e.target.closest('#sw,#pick,#opts'))return;e.preventDefault();if(answered)next();else if(S.mode==='split'||S.mode==='id')check()}});
-const start=d=>{S=d&&d.order&&d.size===ROUND&&d.mode==='combo'?d:fresh('combo');if(!S.done&&S.i>=S.size)S.done=true;draw()};
+const start=d=>{S=d&&d.order&&d.size===ROUND&&d.mode==='combo'?d:fresh('combo');if(!S.done&&S.i>=S.size)S.done=true;draw();if(!window.__home){window.__home=1;setSounds(true)}};
 const SP={
 short_a:{n:'apple',s:[["a", "cat, apple", 4192, ""], ["ai", "plaid", 0, "n"], ["au", "laugh", 0, "n"]]},
 short_e:{n:'elephant',s:[["e", "fed, elephant", 3316, ""], ["ea", "bread", 139, ""], ["ie", "friend", 0, "n"]]},
@@ -477,7 +477,7 @@ function openSound(k){
 }
 $('pbtn').addEventListener('click',()=>setPct(!pct,true));
 function closeSound(){cur=null;$('otools').hidden=true;$('orbit').hidden=true;$('orbit').innerHTML='';$('field').hidden=false;$('stools').hidden=false;drawField();$('sback').hidden=true;$('snote').hidden=true;$('snote').textContent='';$('detail').textContent='';const b=document.querySelector('.bub');b&&b.focus({preventScroll:true})}
-function setSounds(on){sview=on;$('sbtn').setAttribute('aria-pressed',on);$('snd').hidden=!on;
+function setSounds(on){sview=on;$('sbtn').textContent=on?'Play':'Sound Chart';$('snd').hidden=!on;
   if(on){if(mview)setView(false,false,true);$('play').style.display='none';$('end').style.display='none';$('field').hidden=false;drawField();$('orbit').hidden=true;$('otools').hidden=true;$('sback').hidden=true;$('snote').hidden=true;$('snote').textContent='';$('detail').textContent=''}
   else draw()}
 $('field').addEventListener('click',e=>{if(moved){moved=false;return}const b=e.target.closest('.bub');if(b)openSound(b.dataset.k)});
