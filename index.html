@@ -556,20 +556,34 @@ function loadAll(){if(loaded)return;loaded=true;HAVE.forEach(k=>toBuf(SRC(k)).th
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,audioInit,{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')try{AC.resume()}catch(_){}});
 function stopGrunts(quietMs){quietUntil=performance.now()+quietMs;voices.forEach(v=>{try{v.g.gain.setTargetAtTime(0,AC.currentTime,.02);v.src.stop(AC.currentTime+.08)}catch(_){}});voices=[]}
+const DG={hits:0,off:0,noctx:0,notrun:0,played:0,nobuf:0,last:0};
 function grunt(a,c,v){
-  if(gOff||!AC||AC.state!=='running'||v<GRUNT.minHit||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  DG.hits++;
+  if(gOff){DG.off++;return}if(!AC){DG.noctx++;return}if(AC.state!=='running'){DG.notrun++;return}if(v<GRUNT.minHit)return;
   const t=performance.now();if(t<quietUntil||t-lastG<GRUNT.gap)return;
   voices=voices.filter(x=>x.end>t);if(voices.length>=GRUNT.max)return;
-  const ok=[a,c].filter(b=>!b.menu&&BUF[b.el.dataset.k]&&t-(b.gt||0)>GRUNT.cool);if(!ok.length)return;
+  const ok=[a,c].filter(b=>!b.menu&&BUF[b.el.dataset.k]&&t-(b.gt||0)>GRUNT.cool);if(!ok.length){if(![a,c].some(b=>!b.menu&&BUF[b.el.dataset.k]))DG.nobuf++;return}
   const b=ok[Math.floor(Math.random()*ok.length)],buf=BUF[b.el.dataset.k];
   const rate=GRUNT.rate*(1+(Math.random()*2-1)*GRUNT.jitter),dur=Math.min(buf.duration,GRUNT.len*rate);
   const src=AC.createBufferSource();src.buffer=buf;src.playbackRate.value=rate;
   const g=AC.createGain(),lvl=GRUNT.vol*Math.pow(Math.min(1,v/GRUNT.fullHit),.7),n=AC.currentTime;
   g.gain.setValueAtTime(lvl,n);g.gain.setTargetAtTime(0,n+dur/rate-.04,.02);
   src.connect(g);g.connect(GM);src.start(n,0,dur);
-  b.gt=t;lastG=t;voices.push({src,g,end:t+dur/rate*1000+60})}
+  DG.played++;DG.last=t;b.gt=t;lastG=t;voices.push({src,g,end:t+dur/rate*1000+60})}
 function setGrunts(on){gOff=!on;try{localStorage.setItem('soundcounter.grunts',on?'on':'off')}catch(_){}$('gmute').setAttribute('aria-pressed',on);$('gmute').textContent=on?'Bump sounds: on':'Bump sounds: off';if(!on)stopGrunts(0)}
 $('gmute').addEventListener('click',()=>setGrunts(gOff));setGrunts(!gOff);
+/* Hidden diagnostic: press and hold the Bump sounds button for a second */
+(()=>{const btn=$('gmute');let tm=0,box=null;
+ const show=()=>{const n=Object.keys(BUF).length,ago=DG.last?Math.round((performance.now()-DG.last)/1000)+'s ago':'never';
+  const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const txt=`audio: ${AC?AC.state:'not started'} | sounds loaded: ${n} of ${HAVE.size} | bumps seen: ${DG.hits} | played: ${DG.played} (last ${ago}) | skipped: off ${DG.off}, not running ${DG.notrun}, no sound loaded ${DG.nobuf} | toggle: ${gOff?'off':'on'} | reduce-motion: ${rm?'on':'off'}`;
+  if(!box){box=document.createElement('div');box.setAttribute('role','status');box.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:99;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;padding:10px 12px;border-radius:10px';box.addEventListener('click',()=>box.remove());document.body.appendChild(box)}
+  else if(!box.isConnected)document.body.appendChild(box);
+  box.textContent=txt+'  (tap to close)'};
+ btn.addEventListener('pointerdown',()=>{clearTimeout(tm);tm=setTimeout(()=>{btn.dataset.lp='1';show()},900)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,()=>clearTimeout(tm)));
+ btn.addEventListener('click',e=>{if(btn.dataset.lp){delete btn.dataset.lp;e.stopImmediatePropagation()}},true)})();
+
 function tapSound(b,e){const k=b.dataset.k,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(e.detail===0){clearTimeout(tapT);tapK=null;openSound(k);return}
   if(tapK===k){clearTimeout(tapT);tapK=null;openSound(k);return}
