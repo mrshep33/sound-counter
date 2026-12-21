@@ -167,7 +167,7 @@ nav{flex-wrap:wrap}
 <body>
 <header>
 <h1>Sound Counter</h1>
-<div class="hd"><button id="sbtn" aria-pressed="false">Sounds</button><button id="mbtn" aria-pressed="false">Mastery</button>
+<div class="hd"><button id="sbtn" aria-pressed="false">Sounds</button><button id="mbtn" aria-pressed="false" hidden>Mastery</button>
 <nav id="modes" aria-label="Mode" hidden><button data-m="count" aria-pressed="true">Count vowel sounds</button><button data-m="split" aria-pressed="false">Split syllables</button><button data-m="id" aria-pressed="false">ID vowel sounds</button><button data-m="combo" aria-pressed="false">Count then ID</button></nav></div>
 </header>
 <main>
@@ -185,7 +185,7 @@ nav{flex-wrap:wrap}
 <p id="score"></p>
 <p id="sub" style="margin:0;color:var(--soft)"></p>
 <div id="missed"></div>
-<button id="seem" style="font:inherit;font-size:16px;font-weight:600;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);padding:12px 22px;min-height:48px;cursor:pointer">See mastery</button>
+<button id="seem" hidden style="font:inherit;font-size:16px;font-weight:600;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);padding:12px 22px;min-height:48px;cursor:pointer">See mastery</button>
 <button id="again" style="font:inherit;font-size:17px;font-weight:600;border:0;border-radius:12px;background:var(--ink);color:var(--bg);padding:12px 28px;min-height:48px;cursor:pointer">Play again</button>
 </section>
 <section id="mastery" hidden>
