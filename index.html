@@ -93,9 +93,9 @@ nav{flex-wrap:wrap}
 #check:disabled{opacity:.35;cursor:default}
 .act{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;min-height:48px}
 #word .gs{display:inline-block}
-#word .gs.todo{color:light-dark(#996666,#CC9999);text-decoration:underline dotted .08em;text-underline-offset:.12em;animation:pulse2 1.4s ease-in-out infinite}
-@keyframes pulse2{50%{transform:scale(1.06)}}
-#word .gs.hit{text-decoration:none;color:var(--acc);animation:pulse .5s ease-in-out 4}
+#word .gs.todo{--t1:light-dark(#996666,#CC9999);--t2:light-dark(#c9a0a0,#a47878);color:var(--t1);animation:pulse2 1.6s ease-in-out infinite}
+@keyframes pulse2{50%{color:var(--t2)}}
+#word .gs.hit{color:var(--acc);animation:pulse .5s ease-in-out 4}
 .row small{color:var(--soft);font-size:16px}
 #mbtn{font:inherit;font-size:14px;border:0;border-radius:10px;background:var(--btn);color:var(--ink);padding:8px 14px;min-height:36px;cursor:pointer}
 #mbtn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
