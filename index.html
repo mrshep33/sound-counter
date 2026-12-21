@@ -42,11 +42,11 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 #why{font:inherit;font-size:15px;font-weight:600;border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;padding:8px 16px;min-height:40px;cursor:pointer}
 #note{margin:0;max-width:440px;font-size:16px}
 #q{margin:0;color:var(--soft);font-size:17px}
-#opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(440px,100%)}
-#opts button{font:inherit;font-size:34px;font-weight:600;aspect-ratio:1;border:2px solid transparent;border-radius:18px;background:var(--btn);color:var(--ink);cursor:pointer}
-#opts button:hover:not(:disabled){border-color:var(--line)}
+#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(280px,72vw,40vh)}
+#opts button{font:inherit;font-size:clamp(34px,9vw,48px);font-weight:600;aspect-ratio:1;border:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--ink) 14%,var(--btn)),var(--btn) 62%,color-mix(in srgb,#000 24%,var(--btn)));box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;color:var(--ink);cursor:pointer;animation:bob var(--bd,7s) ease-in-out var(--bl,0s) infinite;--bx:3px;--by:-4px;transition:transform .2s}
+#opts button:hover:not(:disabled){transform:scale(1.05)}
 #opts button.ok{background:var(--ok);color:#fff}
-#opts button.no{background:none;border:3px dashed var(--no);color:var(--no);text-decoration:line-through}
+#opts button.no{background:none;border:3px dashed var(--no);box-shadow:none;color:var(--no);text-decoration:line-through}
 #opts button.ok{animation:pulse .5s ease-in-out 6}
 #opts button.no{animation:wig .4s ease-in-out 2}
 @keyframes pulse{50%{transform:scale(1.1)}}
@@ -180,8 +180,8 @@ body.chart footer,body.chart #sbtn{display:none}
 #pbtn{right:max(10px,9vw);background:radial-gradient(circle at 32% 26%,#f6dada,#CC9999 60%,#a87878);color:#2b1b1b;font-size:clamp(20px,6vw,28px);--wx:-34px;--wy:30px;animation-duration:13s}
 #sback:hover,#sback:focus-visible,#pbtn:hover,#pbtn:focus-visible{transform:scale(1.08);animation-play-state:paused}
 #pbtn[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:3px}
-.fl{position:absolute;translate:-50% -50%;z-index:5;pointer-events:none;border-radius:999px;padding:6px 14px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 4px 10px #0005;animation:flo 7s ease-out forwards}
-@keyframes flo{0%{opacity:0;transform:translateY(0) scale(.5)}6%{opacity:1;transform:translateY(-8px) scale(1)}85%{opacity:1}100%{opacity:0;transform:translateY(-85vh) translateX(18px)}}
+.fl{position:absolute;translate:-50% -50%;z-index:5;pointer-events:none;border-radius:999px;padding:6px 14px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 4px 10px #0005;animation:flo 12s ease-in-out forwards}
+@keyframes flo{0%{opacity:0;transform:translate(0,0) scale(.5)}5%{opacity:1;transform:translate(calc(var(--fx)*.01),calc(var(--fy)*.01)) scale(1)}35%{opacity:1;transform:translate(calc(var(--fx)*.2),calc(var(--fy)*.3))}75%{opacity:.85}100%{opacity:0;transform:translate(var(--fx),var(--fy))}}
 @media(prefers-reduced-motion:reduce){#sback,#pbtn{animation:none}.fl{animation:none}}
 #detail{margin-top:12px;text-align:center;display:flex;justify-content:center;align-items:center}
 .aw{display:inline-block;border:1px solid var(--line);background:var(--btn);color:var(--ink);border-radius:999px;padding:.12em .7em .2em;font-weight:700;font-size:clamp(34px,10vw,52px);line-height:1.15;box-shadow:inset -3px -5px 9px #0003,0 4px 10px #0004;animation:bob 6s ease-in-out infinite;--bx:6px;--by:-7px}
@@ -257,7 +257,6 @@ html,body{height:auto}
 </header>
 <main>
 <div id="play" style="display:contents">
-<div id="bar"><div id="fill"></div></div>
 <p id="word"></p>
 <div id="sw" hidden></div>
 <div id="reveal" aria-live="polite"><div id="boxes"></div><button id="why" hidden>Why?</button><p id="note" hidden></p></div>
@@ -308,9 +307,10 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a
 const show=w=>w==='i'?'I':w==="i'm"?"I'm":w;
 const cuts=b=>{let n=0;const c=[];for(const p of b.split('-').slice(0,-1)){n+=p.length;c.push(n)}return c};
 let S,answered=false,timer=0,shownAt=0,picked=new Set(),stage=1,found=new Set(),firstOK=new Set(),usedAlt=[],wrongKeys=[],wrong=0,countGood=false,countAns=0;
-const fresh=mode=>{
+const fresh=(mode,ex)=>{
   const mix=mode==='split'?[0,.65,.35]:[.4,.4,.2],b=[[],[],[]];
   WORDS.forEach((W,i)=>{if(mode==='split'&&!W.brk.includes('-'))return;b[Math.min(W.n,3)-1].push(i)});
+  if(ex&&ex.size)for(let k=0;k<3;k++){const f=b[k].filter(i=>!ex.has(i));if(f.length>=Math.ceil(mix[k]*ROUND)+2)b[k]=f}
   let o=[];b.forEach((x,k)=>o.push(...shuffle(x).slice(0,Math.round(mix[k]*ROUND))));
   const rest=shuffle(b.flat().filter(i=>!o.includes(i)));while(o.length<ROUND&&rest.length)o.push(rest.pop());
   return{mode,order:shuffle(o).slice(0,ROUND),size:ROUND,i:0,right:0,miss:[],done:false,t0:Date.now()}};
@@ -326,15 +326,14 @@ function draw(){
   $('play').style.display='contents';$('end').style.display='none';
   const m=S.mode,W=WORDS[S.order[S.i]];
   for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===m);
-  $('fill').style.width=(S.i/S.size*100)+'%';
   $('q').textContent=Q[m];
   $('boxes').innerHTML='';$('why').hidden=true;$('note').hidden=true;
-  $('reveal').style.minHeight='';  stage=1;const c1=m==='count'||m==='combo';
+  $('reveal').style.minHeight=m==='combo'?'0':'';  stage=1;const c1=m==='count'||m==='combo';
   $('word').hidden=m==='split';$('sw').hidden=m!=='split';$('opts').hidden=!c1;$('pick').hidden=m!=='id';$('check').hidden=c1;
   $('next').style.visibility='hidden';$('check').disabled=false;
   answered=false;shownAt=Date.now();picked=new Set();
   $('word').textContent=show(W.w);
-  if(c1)$('opts').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" aria-label="${n}">${n}</button>`).join('');
+  if(c1)$('opts').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" aria-label="${n}" style="--bd:${(6.2+n*.9).toFixed(1)}s;--bl:-${(n*1.7).toFixed(1)}s">${n}</button>`).join('');
   if(m==='split'){const ch=[...show(W.w)];$('sw').setAttribute('aria-label',W.w);$('sw').innerHTML=ch.map((c,i)=>`<span class="L" aria-hidden="true">${c}</span>`+(i<ch.length-1?`<button class="gap" data-i="${i+1}" aria-pressed="false" aria-label="Split after ${ch.slice(0,i+1).join('')}"></button>`:'')).join('')}
   if(m==='id')buildPick(W);
 }
@@ -381,7 +380,10 @@ function check(){
     reveal(W,false);finish(good,[...picked].join(','));
   }
 }
-function next(){if(stage===1.5)return;clearTimeout(timer);if(!answered)return;S.i++;if(S.i>=S.size)S.done=true;draw()}
+function next(){if(stage===1.5)return;clearTimeout(timer);if(!answered)return;S.i++;
+  /* Practice never ends: when the batch runs out, deal a new one that skips the last ~70 words shown. */
+  if(S.i>=S.order.length){S.seen=(S.seen||[]).concat(S.order).slice(-70);const nx=fresh(S.mode,new Set(S.seen));S.order=nx.order;S.size=S.order.length;S.i=0}
+  draw()}
 function end(){
   $('play').style.display='none';$('end').style.display='flex';
   $('score').textContent=`${S.right} / ${S.size}`;
@@ -596,7 +598,9 @@ function anchorHTML(k,d){
 function floatTip(b,txt){
   const f=document.createElement('span');f.className='fl';f.textContent=txt;f.style.left=b.style.left;f.style.top=b.style.top;
   const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  $('orbit').appendChild(f);const done=()=>f.remove();f.addEventListener('animationend',done);setTimeout(done,rm?1800:8000)}
+  const lx=parseFloat(b.style.left)||50,ty=parseFloat(b.style.top)||50,sx=lx>=50?1:-1,sy=ty>=50?1:-1;
+  f.style.setProperty('--fx',Math.round(sx*innerWidth*.7)+'px');f.style.setProperty('--fy',Math.round(sy*innerHeight*.5)+'px');
+  $('orbit').appendChild(f);const done=()=>f.remove();f.addEventListener('animationend',done);setTimeout(done,rm?1800:13000)}
 function openSound(k){
   cur=k;const d=SP[k],L=Math.min(innerWidth*.92,600),n=d.s.length,srt=[...d.s].sort((a,b)=>(pctOf(d,b)??-1)-(pctOf(d,a)??-1)||b[2]-a[2]),list=new Array(n);{let lo=0,hi=n-1;srt.forEach((x,i)=>{if(i%2===0)list[lo++]=x;else list[hi--]=x})}
   const hubR=L*.13,rr=i=>n>8?(i%2?.31:.39)*L:.36*L;
