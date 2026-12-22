@@ -190,6 +190,8 @@ body.saver #saverback{display:grid}
 @keyframes happy{0%,100%{scale:1;rotate:0deg}25%{scale:1.07;rotate:-2deg}50%{scale:1.1;rotate:0deg}75%{scale:1.07;rotate:2deg}}
 @keyframes bob{0%,100%{margin:0}33%{margin:var(--by,-8px) 0 0 var(--bx,7px)}66%{margin:calc(var(--by,-8px)*-.6) 0 0 calc(var(--bx,7px)*-1)}}
 @keyframes wander{0%,100%{translate:0 0}22%{translate:var(--wx,30px) calc(var(--wy,24px)*.5)}50%{translate:calc(var(--wx,30px)*.3) var(--wy,24px)}78%{translate:calc(var(--wx,30px)*-.7) calc(var(--wy,24px)*.3)}}
+@keyframes rev{0%,100%{rotate:-3deg;scale:1.03}50%{rotate:3deg;scale:1.07}}
+.bub.rev{animation:rev .07s linear infinite!important;z-index:5}
 @keyframes squeak{0%,100%{rotate:-7deg;scale:1.08}50%{rotate:7deg;scale:1.15}}
 .bub.chase{animation:squeak .24s ease-in-out infinite!important;z-index:5}
 @keyframes grow{from{scale:.3;opacity:0}to{scale:1;opacity:1}}
@@ -584,20 +586,21 @@ function persPush(b,now){const p=b.pr;if(!p)return 0;const P=PERS[b.kind],t=(now
   b.vx+=Math.cos(a)*P.f*k;b.vy+=Math.sin(a)*P.f*k;return 1}
 function persTick(b,now,bs,H,dt){
   const P=PERS[b.kind];if(!P)return;
+  if(egg.on&&egg.kind==='d'&&(b===egg.hero||b===egg.vis))return;   /* drag racers go anywhere, even the menu lanes */
   b.vx+=(b.hx-b.x)*P.home*dt;b.vy+=(b.hy-b.y)*P.home*dt;
   /* the top and bottom edges belong to the menu bubbles */
   const lo=saver?0:H*.11,hi=saver?H:H-H*.11,top=b.y-b.r,bot=b.y+b.r;if(top<lo)b.vy+=(lo-top)*.008*dt;if(bot>hi)b.vy-=(bot-hi)*.008*dt;
   if(b.pr){persPush(b,now);return}
   if(!b.nx)b.nx=now+rnd(0,P.idle[1])*1000;
   if(now>=b.nx){b.nx=now+rnd(P.idle[0],P.idle[1])*1000;if(Math.random()<P.p&&bs.filter(x=>x.pr).length<MAXACT)persStart(b,now,bs)}}
-/* Easter eggs (long e chase, octopus, coin flip, cow tipping). Each runs every 16-24 min, only on an idle chart.
+/* Easter eggs (long e chase, octopus, coin flip, cow tipping). Each runs every 20-30 min, only on an idle chart.
    #1: every so often the long e bubble gets the giggles, chases the others and squeaks its sound.
    Long-press the long e bubble for about a second to see it any time. Skipped under reduced motion. */
 const egg={on:false,kind:'e',hero:null,tgt:null,until:0,chirp:0};
 function eggStart(kind){
   kind=kind||'e';
   if(egg.on||matchMedia('(prefers-reduced-motion:reduce)').matches||!sview||cur||grouped)return;
-  const h=balls.find(b=>b.el.dataset.k===({e:'long_e',o:'short_o',c:'oi',w:'ow'})[kind]);if(!h)return;
+  const h=balls.find(b=>b.el.dataset.k===({e:'long_e',o:'short_o',c:'oi',w:'ow',d:'ar'})[kind]);if(!h)return;
   egg.on=true;egg.kind=kind;egg.hero=h;egg.tgt=null;egg.chirp=0;egg.init=0;
   if(kind==='o'){
     /* octopus: pull in the 8 nearest bubbles, growing as needed so they fit snugly around it */
@@ -606,18 +609,18 @@ function eggStart(kind){
     egg.r0=h.r;egg.rT=Math.max(h.r,mr*1.75);egg.ring=others.sort((a,c)=>Math.atan2(a.y-h.y,a.x-h.x)-Math.atan2(c.y-h.y,c.x-h.x));
     egg.rot=Math.atan2(egg.ring[0].y-h.y,egg.ring[0].x-h.x);egg.phase='pull';egg.until=now+45000;egg.hold=0;egg.fx=0;egg.t0=now;
     }
-  else if(kind==='c'||kind==='w'){
+  else if(kind==='c'||kind==='w'||kind==='d'){
     /* coin flip / cow tipping: one neighbour is the visitor, another is the helper (cow only) */
     const now=performance.now(),cand=balls.filter(b=>b!==h&&!b.menu&&!b.out).sort((a,c)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(c.x-h.x,c.y-h.y)).slice(0,6);
     if(cand.length<2){egg.on=false;egg.hero=null;return}
     egg.vis=cand[Math.floor(Math.random()*cand.length)];const rest=cand.filter(b=>b!==egg.vis);egg.help=rest[Math.floor(Math.random()*rest.length)];
     egg.anims=[];egg.m=[[egg.vis,egg.vis.mass],[egg.help,egg.help.mass]];
     for(const b of [h,egg.vis,egg.help]){b.pr=null;b.nx=now+120000}
-    egg.vis.mass=4;egg.help.mass=4;h.el.style.zIndex=6;
-    egg.round=0;egg.phase=kind==='c'?'come':'sneak';egg.until=now+(kind==='c'?16000:30000);egg.t0=now;egg.stage=0;egg.side=Math.random()<.5?-1:1}
+    egg.vis.mass=4;egg.help.mass=4;h.el.style.zIndex=6;if(kind==='d'){egg.m.push([h,h.mass]);h.mass=10;egg.vis.mass=10;egg.vis.el.style.zIndex=6;egg.sp=[6+(Math.random()-.5),6+(Math.random()-.5)];egg.say=0;egg.n=0}
+    egg.round=0;egg.phase=kind==='c'?'come':kind==='d'?'corner':'sneak';egg.until=now+(kind==='c'?16000:kind==='d'?40000:30000);egg.t0=now;egg.stage=0;egg.side=Math.random()<.5?-1:1}
   else{egg.until=performance.now()+18000;egg.u=0;egg.m0=h.mass;h.mass=10;h.el.classList.add('chase')}
   if(!raf)startPhysics()}
-function eggStop(){if(!egg.on)return;egg.on=false;const h=egg.hero;if(egg.kind==='c'||egg.kind==='w'){(egg.anims||[]).forEach(a=>{try{a.cancel()}catch(_){}});(egg.m||[]).forEach(([b,m])=>b.mass=m);if(h){h.out=false;if(h.el)h.el.style.zIndex=''}egg.anims=[];egg.m=[]}if(h&&h.el){h.el.classList.remove('chase');if(egg.kind==='e')h.mass=egg.m0;if(egg.kind==='o'&&egg.r0){h.r=egg.r0;h.el.style.width=h.el.style.height=2*h.r+'px';h.el.style.setProperty('--d',2*h.r+'px')}}egg.hero=null}
+function eggStop(){if(!egg.on)return;egg.on=false;const h=egg.hero;if(egg.kind==='c'||egg.kind==='w'||egg.kind==='d'){if(egg.kind==='d'){(egg.shr||[]).forEach(([b,r0])=>{if(b.r!==r0)setR(b,r0);b.tx=null});egg.shr=[];h&&h.el.classList.remove('rev');egg.vis&&egg.vis.el&&(egg.vis.el.classList.remove('rev'),egg.vis.el.style.zIndex='')}(egg.anims||[]).forEach(a=>{try{a.cancel()}catch(_){}});(egg.m||[]).forEach(([b,m])=>b.mass=m);if(h){h.out=false;if(h.el)h.el.style.zIndex=''}egg.anims=[];egg.m=[]}if(h&&h.el){h.el.classList.remove('chase');if(egg.kind==='e')h.mass=egg.m0;if(egg.kind==='o'&&egg.r0){h.r=egg.r0;h.el.style.width=h.el.style.height=2*h.r+'px';h.el.style.setProperty('--d',2*h.r+'px')}}egg.hero=null}
 function octTick(now,dt,D,W,H){
   const h=egg.hero;if(!h||D===h||grouped||!balls.includes(h)){eggStop();return}
   const setR=r=>{h.r=r;h.el.style.width=h.el.style.height=2*r+'px';h.el.style.setProperty('--d',2*r+'px')};
@@ -632,11 +635,18 @@ function octTick(now,dt,D,W,H){
     o.vx+=(tx-o.x)*.007*dt;o.vy+=(ty-o.y)*.007*dt;const od=Math.pow(.95,dt);o.vx*=od;o.vy*=od;if(Math.hypot(tx-o.x,ty-o.y)<18)ok++});
   for(const o of balls){if(o===h||o.menu||o.out||o===D||egg.ring.includes(o))continue;const ex=o.x-h.x,ey=o.y-h.y,ed=Math.hypot(ex,ey)||1,lim=h.r+maxr*2+o.r+14;if(ed<lim){const f=.35*dt;o.vx+=ex/ed*f;o.vy+=ey/ed*f}}
   if(nAct===egg.ring.length&&ok===egg.ring.length&&h.r>=egg.rT-1){if(!egg.hold){egg.hold=now+5500}else if(now>egg.hold){egg.phase='release';for(const o of egg.ring){const ex=o.x-h.x,ey=o.y-h.y,ed=Math.hypot(ex,ey)||1;o.vx+=ex/ed*5;o.vy+=ey/ed*5}}}}
-function eggChirp(){
-  if(gOff||!AC||AC.state!=='running'||!BUF.long_e)return;
-  const buf=BUF.long_e,rate=2.5*(1+(Math.random()-.5)*.16),src=AC.createBufferSource(),g=AC.createGain(),n=AC.currentTime,dur=Math.min(buf.duration,1.1);
-  src.buffer=buf;src.playbackRate.value=rate;g.gain.setValueAtTime(.55,n);g.gain.setTargetAtTime(0,n+dur/rate-.05,.025);src.connect(g);g.connect(GM);src.start(n,0,dur)}
+function eggChirp(key,base){
+  key=key||'long_e';base=base||2.5;
+  if(gOff||!AC||AC.state!=='running'||!BUF[key])return false;
+  const buf=BUF[key],rate=base*(1+(Math.random()-.5)*.16),src=AC.createBufferSource(),g=AC.createGain(),n=AC.currentTime,dur=Math.min(buf.duration,1.1);
+  src.buffer=buf;src.playbackRate.value=rate;g.gain.setValueAtTime(.55,n);g.gain.setTargetAtTime(0,n+dur/rate-.05,.025);src.connect(g);g.connect(GM);src.start(n,0,dur);return true}
 const steer=(b,tx,ty,sp,k,dt)=>{const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy)||1;b.vx+=(dx/d*sp-b.vx)*k*dt;b.vy+=(dy/d*sp-b.vy)*k*dt;return d};
+/* the other bubbles are "in on it": they shuffle aside so the visitor can get through to its target */
+function makeWay(v,tx,ty,h,D,dt){
+  const dx=tx-v.x,dy=ty-v.y,L2=dx*dx+dy*dy||1;
+  for(const o of balls){if(o===v||o===h||o===D||o.menu||o.out||(egg.help&&o===egg.help&&egg.kind==='w'&&!egg.round))continue;
+    const t=Math.max(0,Math.min(1,((o.x-v.x)*dx+(o.y-v.y)*dy)/L2)),px=v.x+t*dx,py=v.y+t*dy,ex=o.x-px,ey=o.y-py,ed=Math.hypot(ex,ey)||1,lim=o.r+v.r+36;
+    if(ed<lim){const f=(1-ed/lim)*.55*dt;o.vx+=ex/ed*f;o.vy+=ey/ed*f}}}
 /* Coin (oi): a neighbour swings in underneath and bumps it; the coin spins like a flipped coin, arcs up, and lands. */
 function coinTick(now,dt,D,W,H){
   const h=egg.hero,v=egg.vis,G=.22;
@@ -645,8 +655,8 @@ function coinTick(now,dt,D,W,H){
     if(now>egg.until){eggStop();return}
     if(h.y>H*.58)steer(h,h.x,H*.5,2.2,.08,dt);   /* the coin drifts out of the bottom lane so there is room underneath */
     const sx=h.x,sy=Math.min(H-v.r-2,h.y+h.r+v.r+80);
-    if(!egg.stage){if(steer(v,sx,sy,4.5,.1,dt)<24)egg.stage=1}
-    else{steer(v,h.x,h.y,9,.14,dt);
+    if(!egg.stage){makeWay(v,sx,sy,h,D,dt);if(steer(v,sx,sy,4.5,.1,dt)<24)egg.stage=1}
+    else{makeWay(v,h.x,h.y,h,D,dt);steer(v,h.x,h.y,9,.14,dt);
       if(Math.hypot(v.x-h.x,v.y-h.y)<h.r+v.r+4){
         const V=Math.min(9,Math.sqrt(2*G*Math.max(40,h.y-h.r-10))),T=2*V/G;
         egg.V=V;egg.T=T;egg.x0=h.x;egg.y0=h.y;egg.vx=(Math.random()<.5?-1:1)*(1+Math.random()*1.4);egg.f0=now;egg.phase='fly';h.out=true;h.vx=h.vy=0;
@@ -669,9 +679,10 @@ function cowTick(now,dt,D,W,H){
   if(egg.phase==='sneak'){
     if(now>egg.until){eggStop();return}
     const go=((now-egg.t0)%1300)<750;
-    if(!egg.stage){if(steer(v,h.x-s*(gap+70),h.y,go?3:0,.12,dt)<26)egg.stage=1}
+    if(!egg.stage){makeWay(v,h.x-s*(gap+70),h.y,h,D,dt);if(steer(v,h.x-s*(gap+70),h.y,go?3:0,.12,dt)<26)egg.stage=1}
     else{
       const d=Math.hypot(v.x-h.x,v.y-h.y);
+      makeWay(v,h.x-s*gap*.9,h.y,h,D,dt);
       if(d>gap+22)steer(v,h.x-s*gap*.9,h.y,go?2.2:0,.12,dt);
       else{steer(v,h.x,h.y,7,.2,dt)}
       if(d<gap+4){
@@ -696,10 +707,63 @@ function rise(now,p){
   a.onfinish=()=>{h.el.style.rotate=''};h.el.style.rotate='';egg.anims.push(a);
   if(p){p.vx=-s*3}
   egg.phase='rose';egg.end=now+1300}
+const setR=(b,r)=>{b.r=r;b.el.style.width=b.el.style.height=2*r+'px';b.el.style.setProperty('--d',2*r+'px')};
+/* Drag race (ar): the car heads to a corner, revs (shakes and says its sound), a neighbour pulls up beside it and revs too,
+   then both race one lap around the edge of the field in neighbouring lanes. */
+function dragTick(now,dt,D,W,H){
+  const h=egg.hero,v=egg.vis;
+  if(!h||D===h||D===v||grouped||!balls.includes(h)||!balls.includes(v)){eggStop();return}
+  if(now>egg.until){eggStop();return}
+  const say=()=>{if(!gOff&&!eggChirp('ar',1.8))sayIt('ar')};
+  if(egg.phase==='corner'){
+    if(!egg.cx){
+      /* racers slim down a little; every other phoneme shrinks and huddles in the middle to clear the track */
+      egg.shr=[[h,h.r],[v,v.r]];setR(h,h.r*.75);setR(v,v.r*.75);
+      const oth=balls.filter(b=>b!==h&&b!==v&&!b.out);   /* the menu bubbles clear the track too */
+      oth.forEach(b=>egg.shr.push([b,b.r]));
+      const k=.4,rs=oth.map(b=>Math.max(b.menu?11:0,b.r*(b.menu?.5:k))),sp=2.15*Math.max(...rs,10);
+      oth.forEach((b,i)=>{setR(b,rs[i]);const a=i*2.39996,rad=sp*.5*Math.sqrt(i+.6)*1.25;b.tx=W/2+rad*Math.cos(a);b.ty=H/2+rad*Math.sin(a);b.pr=null;b.nx=now+120000});
+      egg.oth=oth;
+      egg.sx=h.x<W/2?-1:1;egg.sy=h.y<H/2?-1:1;egg.cx=egg.sx<0?h.r+6:W-h.r-6;egg.cy=egg.sy<0?h.r+6:H-h.r-6}
+    if(steer(h,egg.cx,egg.cy,6,.12,dt)<16){egg.phase='rev1';egg.t1=now;h.el.classList.add('rev');say();egg.say=now+1000;egg.n=1}
+    return}
+  const px=egg.cx,py=egg.cy,sx=egg.sx,sy=egg.sy;
+  if(egg.phase==='rev1'||egg.phase==='rev2'){
+    h.vx*=Math.pow(.8,dt);h.vy*=Math.pow(.8,dt);steer(h,px,py,0,0,dt);
+    h.x+=(px-h.x)*.2*dt;h.y+=(py-h.y)*.2*dt;
+    const bx=px,by=py-sy*(h.r+v.r+8);   /* the neighbour's spot: the next lane in, directly beside the car */
+    makeWay(v,bx,by,h,D,dt);const d=steer(v,bx,by,6,.12,dt);
+    if(egg.phase==='rev1'){if(now>=egg.say){say();egg.say=now+1000;egg.n++}
+      if(d<16&&now-egg.t1>1500){egg.phase='rev2';egg.t2=now;v.el.classList.add('rev');egg.say=now;egg.n=0}}
+    else{v.x+=(bx-v.x)*.2*dt;v.y+=(by-v.y)*.2*dt;v.vx*=Math.pow(.8,dt);v.vy*=Math.pow(.8,dt);
+      if(now>=egg.say&&egg.n<3){say();egg.say=now+600;egg.n++}
+      if(now-egg.t2>2000){egg.phase='race';egg.dir=sx===sy?1:-1;egg.mc=h.r+6;egg.mv=egg.mc+h.r+v.r+8;egg.dist=[0,0];egg.win=-1;h.el.classList.remove('rev');v.el.classList.remove('rev');
+        const proj=(b,m)=>{const w=W-2*m,hh=H-2*m,cx=Math.max(m,Math.min(W-m,b.x)),cy=Math.max(m,Math.min(H-m,b.y)),dl=[cy-m,W-m-cx,H-m-cy,cx-m],sd=dl.indexOf(Math.min(...dl));return sd===0?(cx-m):sd===1?(w+cy-m):sd===2?(w+hh+(W-m-cx)):(2*w+hh+(H-m-cy))};
+        egg.u=[proj(h,egg.mc),proj(v,egg.mv)]}}
+    return}
+  if(egg.phase==='race'){
+    const ms=[egg.mc,egg.mv],bs=[h,v];
+    for(let i=0;i<2;i++){const b=bs[i],m=ms[i],w=W-2*m,hh=H-2*m,P=2*(w+hh);
+      const at=u=>{u=((u%P)+P)%P;return u<w?[m+u,m]:u<w+hh?[W-m,m+(u-w)]:u<2*w+hh?[W-m-(u-w-hh),H-m]:[m,H-m-(u-2*w-hh)]};
+      if(egg.win<0||!egg.done){const[ax,ay]=at(egg.u[i]);if(Math.hypot(ax-b.x,ay-b.y)<110){const st=egg.sp[i]*(P/(2*(W-2*egg.mc+H-2*egg.mc)))*dt*(egg.dist[i]<80?Math.min(1,.35+egg.dist[i]/120):1);egg.u[i]+=egg.dir*st;egg.dist[i]+=st}}
+      const[tx,ty]=at(egg.u[i]+egg.dir*60);steer(b,tx,ty,egg.sp[i]*1.5,.25,dt);
+      if(egg.win<0&&egg.dist[i]>=P-m){egg.win=i;egg.phase='finish';egg.t3=now;egg.pw=bs[i]}}
+    const others=balls.filter(b=>b!==h&&b!==v&&!b.menu&&!b.out);
+    for(const o of others){if(o===D)continue;for(const b of [h,v]){const ex=o.x-b.x,ey=o.y-b.y,ed=Math.hypot(ex,ey)||1,gap=ed-b.r-o.r;if(gap<150){const f=(1-Math.max(0,gap)/150)*.4*dt;o.vx+=ex/ed*f;o.vy+=ey/ed*f}}}
+    return}
+  if(egg.phase==='finish'){
+    h.vx*=Math.pow(.85,dt);h.vy*=Math.pow(.85,dt);v.vx*=Math.pow(.85,dt);v.vy*=Math.pow(.85,dt);
+    if(!egg.cheer){egg.cheer=1;try{egg.anims.push(egg.pw.el.animate([{scale:1},{scale:1.25,offset:.4},{scale:1}],{duration:700,easing:'ease-out'}))}catch(_){}if(egg.pw===h)say()}
+    if(now-egg.t3>1800){egg.phase='restore';egg.oth.forEach(b=>{b.tx=null})}
+    return}
+  if(egg.phase==='restore'){
+    let big=0;for(const[b,r0]of egg.shr){if(Math.abs(b.r-r0)>.6){setR(b,b.r+(r0-b.r)*Math.min(1,.12*dt));big=1}else if(b.r!==r0)setR(b,r0)}
+    if(!big){egg.cheer=0;eggStop()}}}
 function eggTick(now,dt,D,W,H){
   if(egg.kind==='o')return octTick(now,dt,D,W,H);
   if(egg.kind==='c')return coinTick(now,dt,D,W,H);
   if(egg.kind==='w')return cowTick(now,dt,D,W,H);
+  if(egg.kind==='d')return dragTick(now,dt,D,W,H);
   const h=egg.hero;if(!h||now>egg.until||D===h||grouped||!balls.includes(h)){eggStop();return}
   const others=balls.filter(b=>b!==h&&!b.menu&&!b.out);if(!others.length){eggStop();return}
   /* the bee laps the edge of the field and everyone runs away from it */
@@ -712,11 +776,11 @@ function eggTick(now,dt,D,W,H){
   h.vx+=dx/d*1.2*dt;h.vy+=dy/d*1.2*dt;const sp=Math.hypot(h.vx,h.vy);if(sp>11){h.vx*=11/sp;h.vy*=11/sp}
   for(const o of others){if(o===D)continue;const ex=o.x-h.x,ey=o.y-h.y,ed=Math.hypot(ex,ey)||1,gap=ed-h.r-o.r;if(gap<190){const f=(1-Math.max(0,gap)/190)*.45*dt;o.vx+=ex/ed*f;o.vy+=ey/ed*f}}
   if(now>=egg.chirp){eggChirp();egg.chirp=now+900}}
-function eggPlan(k){setTimeout(()=>{eggTry(k);eggPlan(k)},(16+Math.random()*8)*60000)}
+function eggPlan(k){setTimeout(()=>{eggTry(k);eggPlan(k)},(20+Math.random()*10)*60000)}
 function eggTry(k,n){if(document.hidden||drag||egg.on||!sview||cur||grouped){if((n||0)<10)setTimeout(()=>eggTry(k,(n||0)+1),60000);return}eggStart(k)}
-eggPlan('e');eggPlan('o');eggPlan('c');eggPlan('w');
+eggPlan('e');eggPlan('o');eggPlan('c');eggPlan('w');eggPlan('d');
 (()=>{let tm=0,x0=0,y0=0;
-  $('field').addEventListener('pointerdown',e=>{clearTimeout(tm);const t=e.target.closest('.bub[data-k=long_e],.bub[data-k=short_o],.bub[data-k=oi],.bub[data-k=ow]');if(!t)return;const kd=({short_o:'o',oi:'c',ow:'w'})[t.dataset.k]||'e';x0=e.clientX;y0=e.clientY;tm=setTimeout(()=>{tm=0;drag=null;moved=true;eggStart(kd)},1100)});
+  $('field').addEventListener('pointerdown',e=>{clearTimeout(tm);const t=e.target.closest('.bub[data-k=long_e],.bub[data-k=short_o],.bub[data-k=oi],.bub[data-k=ow],.bub[data-k=ar]');if(!t)return;const kd=({short_o:'o',oi:'c',ow:'w',ar:'d'})[t.dataset.k]||'e';x0=e.clientX;y0=e.clientY;tm=setTimeout(()=>{tm=0;drag=null;moved=true;eggStart(kd)},1100)});
   $('field').addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10){clearTimeout(tm);tm=0}});
   ['pointerup','pointercancel'].forEach(ev=>addEventListener(ev,()=>{clearTimeout(tm);tm=0}))})();
 function startPhysics(){
@@ -728,7 +792,7 @@ function startPhysics(){
     for(const b of balls){if(b===D||b.out)continue;
       if(!rm&&b.tx==null){b.vx+=(Math.random()-.5)*.03*dt;b.vy+=(Math.random()-.5)*.03*dt;if(!b.menu)persTick(b,now,balls,H,dt)}
       if(b.tx!=null){b.vx+=(b.tx-b.x)*.006*dt;b.vy+=(b.ty-b.y)*.006*dt;const f2=Math.pow(.955,dt);b.vx*=f2;b.vy*=f2}
-      if(b.menu){b.vy+=b.g*dt;if(b.menu==='sort'||b.menu==='all')b.vx+=(W/2-b.x)*.003*dt;else if(b.menu==='bump')b.vx+=(W-b.r-14-b.x)*.003*dt}const f=Math.pow(.992,dt);b.vx*=f;b.vy*=f;const sp=Math.hypot(b.vx,b.vy);if(sp>28){b.vx*=28/sp;b.vy*=28/sp}
+      if(b.menu&&b.tx==null){b.vy+=b.g*dt;if(b.menu==='sort'||b.menu==='all')b.vx+=(W/2-b.x)*.003*dt;else if(b.menu==='bump')b.vx+=(W-b.r-14-b.x)*.003*dt}const f=Math.pow(.992,dt);b.vx*=f;b.vy*=f;const sp=Math.hypot(b.vx,b.vy);if(sp>28){b.vx*=28/sp;b.vy*=28/sp}
       b.x+=b.vx*dt;b.y+=b.vy*dt;
       if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx)*.8}if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx)*.8}
       if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy)*.8}if(b.y>H-b.r){b.y=H-b.r;b.vy=-Math.abs(b.vy)*.8}}
