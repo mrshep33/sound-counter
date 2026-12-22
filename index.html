@@ -161,7 +161,7 @@ main:has(#snd:not([hidden])){padding-top:14px;justify-content:flex-start}
 .bub.mb:hover,.bub.mb:focus-visible{transform:scale(1.06)}
 body.chart footer,body.chart #sbtn{display:none}
 body.saver header,body.saver footer,body.saver #stools{display:none!important}
-body.saver main{padding:0;gap:0}
+body.saver main{padding:0!important;gap:0}
 body.saver{overflow:hidden}
 body.saver #detail,body.saver .act{display:none}
 #saverback{display:none;position:fixed;left:max(14px,4vw);bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;width:64px;height:64px;border-radius:50%;border:0;padding:0;cursor:pointer;place-items:center;background:radial-gradient(circle at 32% 26%,#d6fafa,#66cccc 58%,#3fa3a3);color:#06403f;box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;animation:bob 6.5s ease-in-out infinite;--bx:5px;--by:-7px;transition:transform .2s}
@@ -500,7 +500,7 @@ let pct=false;
 let balls=[],raf=0,drag=null,moved=false,grouped=false;
 const GRP=[['Short vowels',['short_a','short_e','short_i','short_o','short_u']],['Long vowels',['long_a','long_e','long_i','long_o','long_u']],['Diphthongs & misfits',['ooshort','oolong','aw','ow','oi']],['R-controlled',['ar','er','or']],['Schwa',['schwa']]];
 const PICSCALE={or:1.2,er:1.12,short_e:1.12,long_a:1.0,long_o:1.2,ar:1.12,long_u:.85,short_u:.9,oi:.9,oolong:.88,short_a:.9,ooshort:.9,short_o:.94,ow:.92,long_i:.92};
-const availH=()=>{const F=$('field'),top=F.getBoundingClientRect().top+scrollY;return Math.max(260,innerHeight-top-14)};
+const availH=()=>{const F=$('field'),top=F.getBoundingClientRect().top+scrollY;return Math.max(260,innerHeight-top-(saver?0:14))};
 let free=[],gl=[];
 function groupLayout(W,H){
   const sizes=GRP.map(g=>g[1].length),TH=Math.max(22,Math.min(30,W/22)),gp=.1,gg=.6;let best=null;
@@ -589,7 +589,7 @@ function persTick(b,now,bs,H,dt){
   if(egg.on&&egg.kind==='d'&&(b===egg.hero||b===egg.vis))return;   /* drag racers go anywhere, even the menu lanes */
   b.vx+=(b.hx-b.x)*P.home*dt;b.vy+=(b.hy-b.y)*P.home*dt;
   /* the top and bottom edges belong to the menu bubbles */
-  const lo=H*.11,hi=H-H*.11,top=b.y-b.r,bot=b.y+b.r;if(top<lo)b.vy+=(lo-top)*.008*dt;if(bot>hi)b.vy-=(bot-hi)*.008*dt;
+  const lo=saver?0:H*.11,hi=saver?H:H-H*.11,top=b.y-b.r,bot=b.y+b.r;if(top<lo)b.vy+=(lo-top)*.008*dt;if(bot>hi)b.vy-=(bot-hi)*.008*dt;
   if(b.pr){persPush(b,now);return}
   if(!b.nx)b.nx=now+rnd(0,P.idle[1])*1000;
   if(now>=b.nx){b.nx=now+rnd(P.idle[0],P.idle[1])*1000;if(Math.random()<P.p&&bs.filter(x=>x.pr).length<MAXACT)persStart(b,now,bs)}}
