@@ -76,14 +76,15 @@ nav{flex-wrap:wrap}
 #sw{display:flex;align-items:center;justify-content:center;margin:8px 0 0;font-size:clamp(30px,8.5vw,88px);font-weight:600;line-height:1.1;letter-spacing:-.01em}
 #sw[hidden],#syls[hidden],#pick[hidden],#opts[hidden],#word[hidden],#check[hidden]{display:none}
 #sw .L{display:inline-block}
-#syls{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:clamp(6px,2vw,18px);margin:8px 0 0;font-size:clamp(30px,8.5vw,88px);font-weight:600;line-height:1.1;letter-spacing:-.01em}
-#syls .sy{display:flex;flex-direction:column;align-items:center;padding:2px clamp(6px,1.4vw,14px) 6px;border-bottom:4px solid var(--line);opacity:.55;transition:opacity .25s,border-color .25s}
-#syls .sy.cur{opacity:1;border-color:var(--acc)}
-#syls .sy.done{opacity:1;border-color:var(--ok)}
-#syls .sy small{font-size:clamp(11px,2.6vw,17px);font-weight:600;color:var(--acc);min-height:1.2em;letter-spacing:0}
+#syls{position:absolute;left:50%;top:50%;translate:-50% -50%;width:46%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:.12em;font-weight:600;line-height:1;letter-spacing:0;background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--ink) 6%,var(--bg)),var(--bg) 70%);box-shadow:inset 0 0 0 2px var(--line);margin:0;z-index:1}
+#syls .sy{color:var(--soft);opacity:.5;transition:opacity .25s,color .25s}
+#syls .sy small{display:none}
+#syls .sy.cur{color:var(--ink);opacity:1;animation:pulse2 1.6s ease-in-out infinite}
+#syls .sy.done{color:var(--ok);opacity:1}
 #syls[hidden],#types[hidden]{display:none}
-#types{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,2.4vw,14px);width:min(470px,100%)}
-#types button{font:inherit;font-size:clamp(11px,3.1vw,14px);font-weight:600;line-height:1.05;width:clamp(70px,21vw,98px);aspect-ratio:1;padding:4px;border:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--ink) 14%,var(--btn)),var(--btn) 62%,color-mix(in srgb,#000 24%,var(--btn)));box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;color:var(--ink);cursor:pointer;animation:drift var(--bd,7s) ease-in-out var(--bl,0s) infinite;--x:3px;--y:-4px;transition:scale .2s}
+#types.fin button{display:none}
+#types{--rs:min(340px,92vw,50vh);position:relative;width:var(--rs);aspect-ratio:1;margin:6px auto 0}
+#types button{position:absolute;margin:calc(var(--rs)*-.135) 0 0 calc(var(--rs)*-.135);font:inherit;font-size:max(11px,calc(var(--rs)*.04));font-weight:600;line-height:1.05;width:calc(var(--rs)*.27);aspect-ratio:1;padding:4px;border:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--ink) 14%,var(--btn)),var(--btn) 62%,color-mix(in srgb,#000 24%,var(--btn)));box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;color:var(--ink);cursor:pointer;animation:drift var(--bd,7s) ease-in-out var(--bl,0s) infinite;--x:3px;--y:-4px;transition:scale .2s}
 #types button:hover{scale:1.05}
 #types button.ok{background:var(--ok);color:var(--okink,#06403f);animation:pulse .5s ease-in-out 2}
 #types button.no{background:none;border:3px dashed var(--no);box-shadow:none;color:var(--no);animation:wig .4s ease-in-out 2}
@@ -448,8 +449,10 @@ let splitGood=false,splitAns='',tIdx=0,tWrong=0;
 function toTypes(){
   const W=WORDS[S.order[S.i]],ch=W.brk.split('-');stage=3;answered=false;tIdx=0;tWrong=0;
   $('sw').hidden=true;$('check').hidden=true;$('q').textContent=Q.syltype;
-  $('syls').innerHTML=ch.map((c,i)=>`<span class="sy${i?'':' cur'}" data-i="${i}">${c}<small></small></span>`).join('');$('syls').hidden=false;
-  $('types').innerHTML=TYPES.map(([k,n],i)=>`<button data-t="${k}" style="--bd:${(6+i*.7).toFixed(1)}s;--bl:-${(i*1.5).toFixed(1)}s">${n}</button>`).join('');$('types').hidden=false}
+  $('types').before($('syls'));$('types').classList.remove('fin');
+  $('types').innerHTML=TYPES.map(([k,n],i)=>{const a=(-90+i*360/7)*Math.PI/180;return `<button data-t="${k}" style="left:${(50+37*Math.cos(a)).toFixed(2)}%;top:${(50+37*Math.sin(a)).toFixed(2)}%;--bd:${(6+i*.7).toFixed(1)}s;--bl:-${(i*1.5).toFixed(1)}s">${n}</button>`}).join('');
+  $('syls').innerHTML=ch.map((c,i)=>`<span class="sy${i?'':' cur'}" data-i="${i}">${c}<small></small></span>`).join('');$('types').appendChild($('syls'));$('syls').hidden=false;$('types').hidden=false;
+  const hub=$('syls').clientWidth;$('syls').style.fontSize=Math.max(14,Math.min(40,hub*.74/(W.w.length*.56+ch.length*.14)))+'px'}
 $('types').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||stage!==3||answered)return;
   const W=WORDS[S.order[S.i]],ch=W.brk.split('-'),k=b.dataset.t;
@@ -458,7 +461,7 @@ $('types').addEventListener('click',e=>{
     b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),700);tIdx++;
     if(tIdx<ch.length){$('syls').children[tIdx].classList.add('cur')}
     else{
-      answered=true;stage=1;$('types').hidden=true;$('q').textContent='';
+      answered=true;stage=1;$('types').classList.add('fin');$('q').textContent='';
       $('note').textContent=ch.map((c,i)=>`${c} (${TNAME[W.types[i]]})`).join(' · ');$('note').hidden=false;
       finish(splitGood&&tWrong===0,splitAns+'|'+tWrong,{types:W.types,splitOK:splitGood,typeWrong:tWrong})}
   }else{tWrong++;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');setTimeout(()=>b.classList.remove('no'),900)}});
