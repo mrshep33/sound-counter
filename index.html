@@ -43,7 +43,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 #note{margin:0;max-width:440px;font-size:16px}
 #q{margin:0;color:var(--soft);font-size:17px}
 #opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(440px,100%)}
-#opts button{font:inherit;font-size:clamp(28px,8vw,40px);font-weight:600;aspect-ratio:1;border:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--ink) 14%,var(--btn)),var(--btn) 62%,color-mix(in srgb,#000 24%,var(--btn)));box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;color:var(--ink);cursor:pointer;animation:bob var(--bd,7s) ease-in-out var(--bl,0s) infinite;--bx:3px;--by:-4px;transition:transform .2s}
+#opts button{font:inherit;font-size:clamp(28px,8vw,40px);font-weight:600;aspect-ratio:1;border:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--ink) 14%,var(--btn)),var(--btn) 62%,color-mix(in srgb,#000 24%,var(--btn)));box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;color:var(--ink);cursor:pointer;animation:drift var(--bd,7s) ease-in-out var(--bl,0s) infinite;--x:3px;--y:-4px;transition:transform .2s}
 #opts button:hover:not(:disabled){transform:scale(1.05)}
 #opts button.ok{background:var(--ok);color:#fff}
 #opts button.no{background:none;border:3px dashed var(--no);box-shadow:none;color:var(--no);text-decoration:line-through}
@@ -83,8 +83,8 @@ nav{flex-wrap:wrap}
 #syls .sy small{font-size:clamp(11px,2.6vw,17px);font-weight:600;color:var(--acc);min-height:1.2em;letter-spacing:0}
 #syls[hidden],#types[hidden]{display:none}
 #types{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,2.4vw,14px);width:min(470px,100%)}
-#types button{font:inherit;font-size:clamp(11px,3.1vw,14px);font-weight:600;line-height:1.05;width:clamp(70px,21vw,98px);aspect-ratio:1;padding:4px;border:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--ink) 14%,var(--btn)),var(--btn) 62%,color-mix(in srgb,#000 24%,var(--btn)));box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;color:var(--ink);cursor:pointer;animation:bob var(--bd,7s) ease-in-out var(--bl,0s) infinite;--bx:3px;--by:-4px;transition:transform .2s}
-#types button:hover{transform:scale(1.05)}
+#types button{font:inherit;font-size:clamp(11px,3.1vw,14px);font-weight:600;line-height:1.05;width:clamp(70px,21vw,98px);aspect-ratio:1;padding:4px;border:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--ink) 14%,var(--btn)),var(--btn) 62%,color-mix(in srgb,#000 24%,var(--btn)));box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;color:var(--ink);cursor:pointer;animation:drift var(--bd,7s) ease-in-out var(--bl,0s) infinite;--x:3px;--y:-4px;transition:scale .2s}
+#types button:hover{scale:1.05}
 #types button.ok{background:var(--ok);color:var(--okink,#06403f);animation:pulse .5s ease-in-out 2}
 #types button.no{background:none;border:3px dashed var(--no);box-shadow:none;color:var(--no);animation:wig .4s ease-in-out 2}
 #types button[data-t=rule]{border:2px dashed var(--soft)}
@@ -100,7 +100,7 @@ nav{flex-wrap:wrap}
 .gap:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 #pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(380px,100%)}
 #pick[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr));width:min(270px,72vw,40vh)}
-#pick button{font:inherit;position:relative;aspect-ratio:1;overflow:hidden;padding:0;border:0;border-radius:50%;background:var(--tint,var(--btn));box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;color:var(--ink);cursor:pointer;animation:bob var(--bd,7s) ease-in-out var(--bl,0s) infinite;--bx:3px;--by:-4px;transition:transform .2s}
+#pick button{font:inherit;position:relative;aspect-ratio:1;overflow:hidden;padding:0;border:0;border-radius:50%;background:var(--tint,var(--btn));box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;color:var(--ink);cursor:pointer;animation:drift var(--bd,7s) ease-in-out var(--bl,0s) infinite;--x:3px;--y:-4px;transition:transform .2s}
 #pick button[data-g="4"]{border:2px solid #996666}
 #pick button:hover:not(:disabled){transform:scale(1.05)}
 #pick img{position:absolute;left:50%;top:42%;width:76%;height:76%;object-fit:contain;transform:translate(-50%,-50%);clip-path:inset(0 round var(--cr,50%));pointer-events:none}
