@@ -719,9 +719,9 @@ function dragTick(now,dt,D,W,H){
     if(!egg.cx){
       /* racers slim down a little; every other phoneme shrinks and huddles in the middle to clear the track */
       egg.shr=[[h,h.r],[v,v.r]];setR(h,h.r*.75);setR(v,v.r*.75);
-      const oth=balls.filter(b=>b!==h&&b!==v&&!b.menu&&!b.out);
+      const oth=balls.filter(b=>b!==h&&b!==v&&!b.out);   /* the menu bubbles clear the track too */
       oth.forEach(b=>egg.shr.push([b,b.r]));
-      const k=.4,rs=oth.map(b=>b.r*k),sp=2.15*Math.max(...rs,10);
+      const k=.4,rs=oth.map(b=>Math.max(b.menu?11:0,b.r*(b.menu?.5:k))),sp=2.15*Math.max(...rs,10);
       oth.forEach((b,i)=>{setR(b,rs[i]);const a=i*2.39996,rad=sp*.5*Math.sqrt(i+.6)*1.25;b.tx=W/2+rad*Math.cos(a);b.ty=H/2+rad*Math.sin(a);b.pr=null;b.nx=now+120000});
       egg.oth=oth;
       egg.sx=h.x<W/2?-1:1;egg.sy=h.y<H/2?-1:1;egg.cx=egg.sx<0?h.r+6:W-h.r-6;egg.cy=egg.sy<0?h.r+6:H-h.r-6}
@@ -792,7 +792,7 @@ function startPhysics(){
     for(const b of balls){if(b===D||b.out)continue;
       if(!rm&&b.tx==null){b.vx+=(Math.random()-.5)*.03*dt;b.vy+=(Math.random()-.5)*.03*dt;if(!b.menu)persTick(b,now,balls,H,dt)}
       if(b.tx!=null){b.vx+=(b.tx-b.x)*.006*dt;b.vy+=(b.ty-b.y)*.006*dt;const f2=Math.pow(.955,dt);b.vx*=f2;b.vy*=f2}
-      if(b.menu){b.vy+=b.g*dt;if(b.menu==='sort'||b.menu==='all')b.vx+=(W/2-b.x)*.003*dt;else if(b.menu==='bump')b.vx+=(W-b.r-14-b.x)*.003*dt}const f=Math.pow(.992,dt);b.vx*=f;b.vy*=f;const sp=Math.hypot(b.vx,b.vy);if(sp>28){b.vx*=28/sp;b.vy*=28/sp}
+      if(b.menu&&b.tx==null){b.vy+=b.g*dt;if(b.menu==='sort'||b.menu==='all')b.vx+=(W/2-b.x)*.003*dt;else if(b.menu==='bump')b.vx+=(W-b.r-14-b.x)*.003*dt}const f=Math.pow(.992,dt);b.vx*=f;b.vy*=f;const sp=Math.hypot(b.vx,b.vy);if(sp>28){b.vx*=28/sp;b.vy*=28/sp}
       b.x+=b.vx*dt;b.y+=b.vy*dt;
       if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx)*.8}if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx)*.8}
       if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy)*.8}if(b.y>H-b.r){b.y=H-b.r;b.vy=-Math.abs(b.vy)*.8}}
