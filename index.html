@@ -113,8 +113,9 @@ nav{flex-wrap:wrap}
 #check:disabled{opacity:.35;cursor:default}
 .act{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;min-height:48px}
 #word .gs{display:inline-block}
-#word .gs.todo{color:var(--r1);animation:pulse2 1.6s ease-in-out infinite}
-@keyframes pulse2{50%{color:var(--r2)}}
+#word:has(.gs.todo) .gs:not(.todo):not(.hit){color:var(--soft);opacity:.5;transition:opacity .3s}
+#word .gs.todo{color:var(--ink);animation:pulse2 1.6s ease-in-out infinite}
+@keyframes pulse2{50%{text-shadow:0 0 .28em color-mix(in srgb,var(--ink) 55%,transparent)}}
 #word .gs.hit{color:var(--acc);animation:pulse .5s ease-in-out 4}
 .row small{color:var(--soft);font-size:16px}
 #mbtn{font:inherit;font-size:14px;border:0;border-radius:10px;background:var(--btn);color:var(--ink);padding:8px 14px;min-height:36px;cursor:pointer}
