@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .link{border:0;background:none;color:var(--soft);text-decoration:underline;font-size:14px;padding:8px}
 main{max-width:980px;margin:0 auto;padding:12px 16px 16px}
 #play{min-height:calc(100dvh - 90px);display:flex;flex-direction:column}
-#play .pool{margin-top:auto;padding-bottom:4px}
+#play .pool{margin-bottom:16px}
 .lead{color:var(--soft);margin:0 0 16px;text-align:center}
 /* sound bubbles (same look as the Sound Chart) */
 .bi{position:relative;display:block;width:var(--d,76px);height:var(--d,76px);border-radius:50%;overflow:hidden;border:1px solid var(--line);background:var(--btn);flex:none}
@@ -48,8 +48,7 @@ main{max-width:980px;margin:0 auto;padding:12px 16px 16px}
 .bar{display:flex;align-items:center;gap:12px;justify-content:center;margin:0 0 8px}
 .track{width:min(300px,50vw);height:6px;background:var(--line);border-radius:3px;overflow:hidden}
 .fill{height:100%;width:0;background:var(--acc);transition:width .25s}
-.bins{display:grid;gap:8px;margin:0 0 12px;grid-template-columns:repeat(var(--n),1fr)}
-@media(max-width:560px){.bins[data-n="4"]{grid-template-columns:1fr 1fr}}
+.bins{display:grid;gap:8px;margin:0;grid-template-columns:repeat(var(--n),1fr)}
 .bin{border:2px solid transparent;border-radius:28px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:border-color .15s,background .15s}
 .bin>button{border:0;background:none;display:flex;justify-content:center;padding:2px;border-radius:50%}
 
@@ -92,16 +91,16 @@ main{max-width:980px;margin:0 auto;padding:12px 16px 16px}
     <label><input type="checkbox" id="long"> Include longer words</label>
     <small>Off: words with one vowel sound only (cat, boat). On: longer words too (basket). A longer word goes in the one bin whose sound it has; sort by the pictures shown, ignore its other vowel sounds.</small>
   </div>
-  <p class="lead" style="margin-top:24px">Or choose 2 to 4 sounds yourself.</p>
+  <p class="lead" style="margin-top:24px">Or choose 2 or 3 sounds yourself.</p>
   <div class="grid" id="grid"></div>
   <p class="msg" id="smsg"></p>
   <button class="go" id="go" disabled>Start</button>
 </section>
 <section id="play" hidden>
   <div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="count"></span></div>
-  <p class="lead" id="how" style="margin:0 0 8px;font-size:14px">Tap a word, then its sound. Tap a picture to hear it.</p>
-  <div class="bins" id="bins"></div>
+  <p class="lead" id="how" style="margin:0 0 10px">Which sound does the word have?</p>
   <div class="pool" id="pool"></div>
+  <div class="bins" id="bins"></div>
 </section>
 <section id="end" class="end" hidden>
   <h2 id="etitle"></h2>
@@ -152,7 +151,7 @@ function syncSetup(){
     if(tot<6){m='Not enough words for these sounds. Try "Include longer words" or other sounds.';$('go').disabled=true}}
   $('smsg').textContent=m;
 }
-$('grid').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;const k=b.dataset.k,i=bins.indexOf(k);if(i>=0)bins.splice(i,1);else if(bins.length<4)bins.push(k);else{$('smsg').textContent='Four sounds at most.';return}say(k);syncSetup()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;const k=b.dataset.k,i=bins.indexOf(k);if(i>=0)bins.splice(i,1);else if(bins.length<3)bins.push(k);else{$('smsg').textContent='Three sounds at most.';return}say(k);syncSetup()});
 $('presets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;bins=PRESETS[b.dataset.p][1].slice();syncSetup();if(!$('go').disabled)start()});
 $('long').addEventListener('change',e=>{longOn=e.target.checked;syncSetup()});
 $('go').addEventListener('click',start);
