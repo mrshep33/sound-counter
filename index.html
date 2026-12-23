@@ -463,7 +463,7 @@ function check(){
   }
 }
 /* Syllable types: after the split, name the type of each syllable in turn. */
-const TYPES=[['closed','Closed'],['open','Open'],['vce','Silent e'],['team','Vowel Team'],['r','R-controlled','R-<br>controlled'],['cle','Consonant + le','Consonant<br>+ le'],['rule','Rule-breaker','Rule-<br>breaker']];
+const TYPES=[['closed','closed'],['open','open'],['vce','vowel + consonant + e','vowel +<br>consonant<br>+ e'],['team','vowel team','vowel<br>team'],['r','r-controlled','r-<br>controlled'],['cle','consonant + le','consonant<br>+ le'],['rule','rule-breaker','rule-<br>breaker']];
 const TNAME=Object.fromEntries(TYPES.map(t=>[t[0],t[1]]));
 let splitGood=false,splitAns='',tIdx=0,tWrong=0;
 function toTypes(){
