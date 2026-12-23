@@ -10,7 +10,8 @@ raw = json.loads(get('RAW')[len('const RAW='):].rstrip(';'))
 lab = get('LAB')[len('const LAB='):].rstrip(';')
 LAB = dict(re.findall(r"(\w+):'([^']*)'", lab))
 words = []
-for w, p, why, also, brk in raw:
+for w, p, *_ in raw:
+    if w == 'their' and p == 'th=th ei=short_e r=r': p = 'th=th ei=long_a r=r'  # Shep 2026-12-23: long a like cake (main still has short e)
     segs, alt = [], {}
     for s in p.split(' '):
         g, f = s.split('=')
