@@ -592,7 +592,7 @@ function groupLayout(W,H){
       x+=gw+gg*D});
     y+=rowH[ri]+gapY});
   return{D,pos,tit}}
-function sizeBalls(){
+function sizeBalls(){endRise();
   const F=$('field'),W=F.clientWidth,H=F.clientHeight;F.querySelectorAll('.glab').forEach(e=>e.remove());
   const sb=balls.filter(b=>!b.menu),mb=Math.max(66,Math.min(92,W*.085+30)),MS={practice:mb,sort:mb*.84,by:Math.max(34,mb*.5),bump:Math.max(66,mb*.98),saver:Math.max(62,mb*.9),all:Math.max(62,mb*.92),psub:Math.max(58,mb*.86)};balls.filter(b=>b.menu).forEach(b=>{const d=MS[b.menu];b.r=d/2;b.tx=null;b.el.style.width=b.el.style.height=d+'px';b.el.style.setProperty('--d',d+'px')});
   if(grouped){
@@ -865,7 +865,7 @@ function startPhysics(){
       if(b.menu&&b.tx==null){b.vy+=b.g*dt;if(b.menu==='sort'||b.menu==='all')b.vx+=(W/2-b.x)*.003*dt;else if(b.menu==='bump')b.vx+=(W-b.r-14-b.x)*.003*dt}const f=Math.pow(.992,dt);b.vx*=f;b.vy*=f;const sp=Math.hypot(b.vx,b.vy);if(sp>28){b.vx*=28/sp;b.vy*=28/sp}
       b.x+=b.vx*dt;b.y+=b.vy*dt;
       if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx)*.8}if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx)*.8}
-      if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy)*.8}if(b.y>H-b.r){b.y=H-b.r;b.vy=-Math.abs(b.vy)*.8}}
+      if(b.menu==='rise'){if(b.y<-b.r*2)setTimeout(endRise,0)}else if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy)*.8}if(b.y>H-b.r){b.y=H-b.r;b.vy=-Math.abs(b.vy)*.8}}
     for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){
       const a=balls[i],c=balls[j];if(a.out||c.out)continue;const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||.001,m=a.r+c.r;if(d>=m)continue;
       const nx=dx/d,ny=dy/d,ia=a===D?0:1/(a.r*a.r*(a.mass||1)),ic=c===D?0:1/(c.r*c.r*(c.mass||1)),s=ia+ic;if(!s)continue;
@@ -1023,11 +1023,20 @@ async function wakeOn(){try{if(saver&&navigator.wakeLock&&!wl){wl=await navigato
 function startSaver(){
   if(saver||!sview||cur)return;
   if(grouped)setGroups(false);
-  /* the aquarium bubble says what's happening, then floats up and off the top */
-  try{const el=document.querySelector('.bub.mb[data-menu=saver]');if(el&&el.animate){const r=el.getBoundingClientRect(),c=el.cloneNode(false);c.innerHTML='<b style="font-size:12px;line-height:1.15;padding:0 6px;text-align:center">Screen Saver Mode</b>';c.style.cssText+=';position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;margin:0;z-index:70;pointer-events:none;display:grid;place-items:center;transform:none;translate:0 0';c.removeAttribute('data-k');document.body.appendChild(c);const rm=matchMedia('(prefers-reduced-motion:reduce)').matches,d=rm?900:3200,an=c.animate(rm?[{opacity:1},{opacity:1,offset:.7},{opacity:0}]:[{translate:'0 0'},{translate:'0 '+(-(r.top+r.height+30))+'px'}],{duration:d,easing:'ease-in',fill:'forwards'});an.onfinish=()=>c.remove()}}catch(_){}
+  const el0=document.querySelector('.bub.mb[data-menu=saver]'),r0=el0&&el0.getBoundingClientRect();
   saver=true;saverAt=performance.now();document.body.classList.add('saver');
   try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){const p=f.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}}catch(_){}
-  wakeOn();drawField()}
+  wakeOn();drawField();if(r0)startRise(el0,r0)}
+/* the aquarium bubble relabels itself, then shoulders up through the other bubbles and off the top */
+let riser=null;
+function endRise(){if(!riser)return;const i=balls.indexOf(riser);if(i>=0)balls.splice(i,1);riser.el.remove();riser=null}
+function startRise(el0,r0){
+  const F=$('field'),fr=F.getBoundingClientRect(),el=el0.cloneNode(false),r=Math.max(r0.width/2,44);
+  el.classList.add('mb');el.style.pointerEvents='none';el.style.width=el.style.height=r*2+'px';el.style.setProperty('--d',r*2+'px');el.style.zIndex=70;
+  el.innerHTML='<b style="font-size:13px;line-height:1.15;text-align:center;display:grid;place-items:center;width:100%;height:100%;padding:0 4px;background:none;text-shadow:none;color:#06403f">Screen Saver Mode</b>';
+  F.appendChild(el);
+  riser={el,menu:'rise',g:-.2,mass:14,r,x:r0.left+r0.width/2-fr.left,y:r0.top+r0.height/2-fr.top,vx:0,vy:-1.5};balls.push(riser);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){setTimeout(endRise,900)}}
 function stopSaver(){
   if(!saver)return;saver=false;document.body.classList.remove('saver');hint()&&hint().classList.remove('show');
   try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(_){}
