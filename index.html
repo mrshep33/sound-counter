@@ -1023,9 +1023,11 @@ async function wakeOn(){try{if(saver&&navigator.wakeLock&&!wl){wl=await navigato
 function startSaver(){
   if(saver||!sview||cur)return;
   if(grouped)setGroups(false);
+  /* the aquarium bubble says what's happening, then floats up and off the top */
+  try{const el=document.querySelector('.bub.mb[data-menu=saver]');if(el&&el.animate){const r=el.getBoundingClientRect(),c=el.cloneNode(false);c.innerHTML='<b style="font-size:12px;line-height:1.15;padding:0 6px;text-align:center">Screen Saver Mode</b>';c.style.cssText+=';position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;margin:0;z-index:70;pointer-events:none;display:grid;place-items:center;transform:none;translate:0 0';c.removeAttribute('data-k');document.body.appendChild(c);const rm=matchMedia('(prefers-reduced-motion:reduce)').matches,d=rm?900:3200,an=c.animate(rm?[{opacity:1},{opacity:1,offset:.7},{opacity:0}]:[{translate:'0 0'},{translate:'0 '+(-(r.top+r.height+30))+'px'}],{duration:d,easing:'ease-in',fill:'forwards'});an.onfinish=()=>c.remove()}}catch(_){}
   saver=true;saverAt=performance.now();document.body.classList.add('saver');
   try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){const p=f.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}}catch(_){}
-  wakeOn();drawField();showHint(7000)}
+  wakeOn();drawField()}
 function stopSaver(){
   if(!saver)return;saver=false;document.body.classList.remove('saver');hint()&&hint().classList.remove('show');
   try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(_){}
