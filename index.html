@@ -433,7 +433,10 @@ function toID(){
   const W=WORDS[S.order[S.i]];stage=2;answered=false;found=new Set();firstOK=new Set();usedAlt=[];wrongKeys=[];wrong=0;
   $('reveal').style.minHeight='0';$('opts').hidden=true;$('q').textContent=Q.comboID;
   $('word').textContent='';
-  for(const s of W.segs){const sp=document.createElement('span');sp.className='gs';sp.dataset.k=s.ph.filter(x=>x in LAB).join(' ');sp.textContent=(W.w==='i'||W.w==="i'm")&&s.g==='i'?'I':s.g;if(sp.dataset.k)sp.classList.add('todo');$('word').append(sp)}
+  /* vowel + consonant + silent e: the final e works with the long vowel, so it lights up with it */
+  const LV=['long_a','long_e','long_i','long_o','long_u','oolong'],eOf={};
+  W.segs.forEach((s,i)=>{const c=W.segs[i+1],e=W.segs[i+2];if(e&&i+2===W.segs.length-1&&e.g==='e'&&!e.ph.length&&s.g.length===1&&s.ph.length===1&&LV.includes(s.ph[0])&&c.ph.length&&!c.ph.some(x=>x in LAB))eOf[i+2]=s.ph.filter(x=>x in LAB).join(' ')});
+  for(const [i,s] of W.segs.entries()){const sp=document.createElement('span');sp.className='gs';sp.dataset.k=eOf[i]||s.ph.filter(x=>x in LAB).join(' ');sp.textContent=(W.w==='i'||W.w==="i'm")&&s.g==='i'?'I':s.g;if(sp.dataset.k)sp.classList.add('todo');$('word').append(sp)}
   buildPick(W);$('pick').hidden=false;fitWord();
 }
 function doneID(W){
