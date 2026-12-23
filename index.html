@@ -95,9 +95,20 @@ body.spl #sw{height:var(--rs);margin:6px 0 0}
 #types{position:relative;width:var(--rs);aspect-ratio:1;margin:6px auto 0}
 #types button{position:absolute;margin:calc(var(--rs)*-.135) 0 0 calc(var(--rs)*-.135);font:inherit;font-size:max(11px,calc(var(--rs)*.04));font-weight:600;line-height:1.05;width:calc(var(--rs)*.27);aspect-ratio:1;padding:4px;border:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--ink) 14%,var(--btn)),var(--btn) 62%,color-mix(in srgb,#000 24%,var(--btn)));box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;color:var(--ink);cursor:pointer;animation:drift var(--bd,7s) ease-in-out var(--bl,0s) infinite;--x:3px;--y:-4px;transition:scale .2s}
 #types button:hover{scale:1.05}
-#types button.ok{background:var(--ok);color:var(--okink,#06403f);animation:pulse .5s ease-in-out 2}
-#types button.no{background:none;border:3px dashed var(--no);box-shadow:none;color:var(--no);animation:wig .4s ease-in-out 2}
+#types button[data-t].ok{background:var(--ok);color:var(--okink,#06403f);animation:pulse .5s ease-in-out 2}
+#types button[data-t].no{background:none;border:3px dashed var(--no);box-shadow:none;color:var(--no);animation:wig .4s ease-in-out 2}
 #types button[data-t=rule]{border:2px dashed var(--soft)}
+#types button[data-t=closed],.sy[data-t=closed]{--c:#66CCCC}
+#types button[data-t=open],.sy[data-t=open]{--c:#FFFF99}
+#types button[data-t=vce],.sy[data-t=vce]{--c:#B79CE8}
+#types button[data-t=team],.sy[data-t=team]{--c:#F2A65A}
+#types button[data-t=r],.sy[data-t=r]{--c:#6FA8F0}
+#types button[data-t=cle],.sy[data-t=cle]{--c:#E58FB8}
+#types button[data-t=rule],.sy[data-t=rule]{--c:#CC9999}
+#types button[data-t]{background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--c) 62%,#fff),color-mix(in srgb,var(--c) 55%,var(--bg)) 62%,color-mix(in srgb,var(--c) 40%,#000));color:#1d1212}
+#types button[data-t=rule]{background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--c) 28%,var(--btn)),color-mix(in srgb,var(--c) 18%,var(--btn)) 62%,#2a1c1c);color:var(--ink)}
+#syls .sy.done[data-t]{color:var(--c)}
+
 @media(prefers-reduced-motion:reduce){#types button{animation:none!important}}
 .bub.mb[data-menu=psub]{background:radial-gradient(circle at 32% 26%,#ffe3d9,#ff9a7d 60%,#e8704c)}
 .gap{all:unset;box-sizing:border-box;position:relative;cursor:pointer;width:clamp(6px,1.5vw,12px);height:1.25em;display:flex;align-items:center;justify-content:center;flex:none}
@@ -466,7 +477,7 @@ $('types').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||stage!==3||answered)return;
   const W=WORDS[S.order[S.i]],ch=W.brk.split('-'),k=b.dataset.t;
   if(k===W.types[tIdx]){
-    const sy=$('syls').children[tIdx];sy.classList.remove('cur');sy.classList.add('done');sy.querySelector('small').textContent=TNAME[k];
+    const sy=$('syls').children[tIdx];sy.classList.remove('cur');sy.classList.add('done');sy.dataset.t=k;sy.querySelector('small').textContent=TNAME[k];
     b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),700);tIdx++;
     if(tIdx<ch.length){$('syls').children[tIdx].classList.add('cur')}
     else{
