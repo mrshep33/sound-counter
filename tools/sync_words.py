@@ -17,7 +17,7 @@ Rules
 """
 import csv, json, os, re, sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import syllable_types
+import syllable_types, os
 SYM={'ə':'schwa','ă':'short_a','ĕ':'short_e','ĭ':'short_i','ŏ':'short_o','ŭ':'short_u','ā':'long_a','ē':'long_e','ī':'long_i','ō':'long_o','yū':'long_u','ū':'oolong','o͝o':'ooshort','ou':'ow','aw':'aw','oi':'oi','ar':'ar','er':'er','or':'or'}
 TYPE_KEY={'closed':'closed','open':'open','silent e':'vce','vowel team':'team','r-controlled':'r','consonant-le':'cle','rule breaker':'rule'}
 KEYS=set(TYPE_KEY.values())
@@ -58,11 +58,24 @@ def main(csvp,html='index.html'):
         assert len(v)==int(float(r[2])),(r[1],'vowel count',len(v),r[2])
         out.append(e); added.append(r[1])
     changed_types=[]
+    # Shep's hand corrections (tools/syllable_overrides.json) win over the sheet's column N and the guesser:
+    # {"word":{"brk":"la-ter","types":"open r"}} or {"word":{"skip":true}} (left out of the syllable game).
+    ovp=os.path.join(os.path.dirname(os.path.abspath(__file__)),'syllable_overrides.json')
+    OV=json.load(open(ovp,encoding='utf-8')) if os.path.exists(ovp) else {}
     for e in out:
+        o=OV.get(e[0])
+        if o and not o.get('skip'): e[4]=o['brk']
         n=len((e[4] or e[0]).split('-'))
         cur=e[5] if len(e)>5 else ''
         if n<2:
             e[:]=e[:5]+['']; continue
+        if o and o.get('skip'):
+            e[:]=e[:5]+['']; continue
+        if o:
+            new=o['types']
+            assert len(new.split(' '))==n and set(new.split(' '))<=KEYS,(e[0],'override types do not match breaks')
+            if cur and cur!=new:changed_types.append(e[0])
+            e[:]=e[:5]+[new]; continue
         if e[0] in sheet_types:
             names=[x.strip().lower() for x in sheet_types[e[0]].split('|')]
             assert all(x in TYPE_KEY for x in names),(e[0],'unknown syllable type',names)

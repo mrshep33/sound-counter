@@ -1,0 +1,60 @@
+{
+ "later": {
+  "brk": "la-ter",
+  "types": "open r"
+ },
+ "united": {
+  "brk": "u-ni-ted",
+  "types": "open open closed"
+ },
+ "company": {
+  "brk": "com-pan-y",
+  "types": "closed closed open"
+ },
+ "area": {
+  "brk": "ar-e-a",
+  "types": "r open open"
+ },
+ "president": {
+  "brk": "pres-id-ent",
+  "types": "closed closed closed"
+ },
+ "also": {
+  "brk": "al-so",
+  "types": "closed open"
+ },
+ "story": {
+  "brk": "sto-ry",
+  "types": "open open"
+ },
+ "already": {
+  "brk": "al-read-y",
+  "types": "closed team open"
+ },
+ "always": {
+  "brk": "al-ways",
+  "types": "closed team"
+ },
+ "bicycle": {
+  "brk": "bi-cy-cle",
+  "types": "open open cle"
+ },
+ "someone": {
+  "skip": true
+ },
+ "around": {
+  "skip": true
+ },
+ "only": {
+  "skip": true
+ },
+ "again": {
+  "skip": true
+ },
+ "office": {
+  "skip": true
+ },
+ "very": {
+  "skip": true
+ }
+}
