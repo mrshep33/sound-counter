@@ -191,7 +191,8 @@ main:has(#snd:not([hidden])){padding-top:14px;justify-content:flex-start}
 .bub.mb[data-menu=by]{background:radial-gradient(circle at 32% 26%,#fff8c4,#ffd23f 55%,#f2b705);color:#4a3600}
 .bub.mb[data-menu=by] b{text-shadow:none;font-weight:600}
 .bub.mb[data-menu=bump]{background:radial-gradient(circle at 32% 26%,#d6fafa,#66cccc 58%,#3fa3a3);color:#06403f}
-.bub.mb[data-menu=bump] b{text-shadow:none;font-weight:600}
+.bub.mb[data-menu=bump] b{text-shadow:none;font-weight:600;line-height:1.1}
+.bub.mb[data-menu=bump] svg{width:52%;height:auto;display:block;margin:auto}
 .bub.mb[data-menu=bump][aria-pressed=false]{background:var(--btn);color:var(--soft);border:2px dashed var(--soft);box-shadow:none}
 .bub.mb[data-menu=bump][aria-pressed=false] b{text-decoration:line-through;text-decoration-thickness:1.5px}
 .bub.mb:hover,.bub.mb:focus-visible{transform:scale(1.06)}
@@ -594,7 +595,7 @@ function groupLayout(W,H){
   return{D,pos,tit}}
 function sizeBalls(){endRise();
   const F=$('field'),W=F.clientWidth,H=F.clientHeight;F.querySelectorAll('.glab').forEach(e=>e.remove());
-  const sb=balls.filter(b=>!b.menu),mb=Math.max(66,Math.min(92,W*.085+30)),MS={practice:mb,sort:mb*.84,by:Math.max(34,mb*.5),bump:Math.max(66,mb*.98),saver:Math.max(62,mb*.9),all:Math.max(62,mb*.92),psub:Math.max(58,mb*.86)};balls.filter(b=>b.menu).forEach(b=>{const d=MS[b.menu];b.r=d/2;b.tx=b.menu==='practice'?W/2:null;b.ty=b.menu==='practice'?d/2+10:null;b.el.style.width=b.el.style.height=d+'px';b.el.style.setProperty('--d',d+'px')});
+  const sb=balls.filter(b=>!b.menu),mb=Math.max(66,Math.min(92,W*.085+30)),MS={practice:mb,sort:mb*.84,by:Math.max(34,mb*.5),bump:Math.max(62,mb*.88),saver:Math.max(62,mb*.9),all:Math.max(62,mb*.92),psub:Math.max(58,mb*.86)};balls.filter(b=>b.menu).forEach(b=>{const d=MS[b.menu];b.r=d/2;b.tx=b.menu==='practice'?d/2+14:null;b.ty=b.menu==='practice'?d/2+10:null;b.el.style.width=b.el.style.height=d+'px';b.el.style.setProperty('--d',d+'px')});
   if(grouped){
     const gOf=k=>GRP.findIndex(g=>g[1].includes(k));
     const ab=balls.find(b=>b.menu==='all'),sbt=balls.find(b=>b.menu==='sort');
@@ -626,10 +627,10 @@ function drawField(){
   const lay=c=>ORDER.map((k,i)=>{const r=c*Math.sqrt(i+.5),a=i*2.39996;return[r*Math.cos(a),r*Math.sin(a)]});
   const p=lay(1),x0=Math.min(...p.map(q=>q[0])),x1=Math.max(...p.map(q=>q[0])),y0=Math.min(...p.map(q=>q[1])),y1=Math.max(...p.map(q=>q[1]));
   F.innerHTML=ORDER.map((k,i)=>`<button class="bub" data-k="${k}" data-g="${GRP.findIndex(g=>g[1].includes(k))}" style="--ps:${PICSCALE[k]||1}${CR[k]!=null?';--cr:'+CR[k]+'%':''}" aria-label="${lab(k)}, ${SP[k].n}"><img src="${IMG[k]}" alt=""><b>${lab(k)}</b></button>`).join('');
-  F.insertAdjacentHTML('beforeend',`<button class="bub mb" data-menu="sort"><b>${grouped?'Unsort':'Sort'}</b></button><button class="bub mb" data-menu="practice"><b>Practice</b></button><button class="bub mb" data-menu="by" aria-label="by Mr. Shep, credits"><b>by Mr. Shep</b></button><button class="bub mb" data-menu="bump" aria-pressed="${!gOff}" aria-label="Bump sounds"><b>${gOff?'Bump Sounds Off':'Bump Sounds On'}</b></button><button class="bub mb pop" data-menu="all" aria-label="Show all vowels"><b>All Vowels</b></button><button class="bub mb" data-menu="saver" aria-label="Start screensaver"><b><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="12" width="48" height="40" rx="7"/><path d="M8 22c5-3 8-3 12 0s8 3 12 0 8-3 12 0 8 3 12 0"/><ellipse cx="29" cy="37" rx="10" ry="6.5"/><path d="M39 37l9-7v14z"/><circle cx="24" cy="35.5" r="1.4" fill="currentColor" stroke="none"/><path d="M15 52V42M15 46c-3-2-3-5-2-7"/><circle cx="43" cy="26" r="1.8"/></svg></b></button>`);
+  F.insertAdjacentHTML('beforeend',`<button class="bub mb" data-menu="sort"><b>${grouped?'Unsort':'Sort'}</b></button><button class="bub mb" data-menu="practice"><b>Practice</b></button><button class="bub mb" data-menu="by" aria-label="by Mr. Shep, credits"><b>by Mr. Shep</b></button><button class="bub mb" data-menu="bump" data-snd="${snd}" aria-pressed="${snd==='all'}" aria-label="${sndLabel()}"><b>${sndInner()}</b></button><button class="bub mb pop" data-menu="all" aria-label="Show all vowels"><b>All Vowels</b></button><button class="bub mb" data-menu="saver" aria-label="Start screensaver"><b><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="12" width="48" height="40" rx="7"/><path d="M8 22c5-3 8-3 12 0s8 3 12 0 8-3 12 0 8 3 12 0"/><ellipse cx="29" cy="37" rx="10" ry="6.5"/><path d="M39 37l9-7v14z"/><circle cx="24" cy="35.5" r="1.4" fill="currentColor" stroke="none"/><path d="M15 52V42M15 46c-3-2-3-5-2-7"/><circle cx="43" cy="26" r="1.8"/></svg></b></button>`);
   const els=[...F.children];
   balls=ORDER.map((k,i)=>({el:els[i],k,kind:KIND[k],r:free[i]/2,x:free[i]/2+(p[i][0]-x0)/(x1-x0)*(W-free[i]),y:free[i]/2+(p[i][1]-y0)/(y1-y0)*(H-free[i]),vx:0,vy:0})).map(b=>(b.hx=b.x,b.hy=b.y,b));
-  const mk=(i,m,g,mass,x,y)=>({el:els[i],menu:m,g,mass,r:20,x,y,vx:0,vy:0});balls.push(mk(19,'sort',-.32,.4,W/2,H*.2),mk(20,'practice',.38,60,W/2,50),mk(21,'by',.5,40,W*.7,H*.85),mk(22,'bump',-.32,.4,W*.86,H*.1),Object.assign(mk(23,'all',-.32,.4,W/2,H*.12),{out:true}),mk(24,'saver',.3,3,W*.4,H*.78));
+  const mk=(i,m,g,mass,x,y)=>({el:els[i],menu:m,g,mass,r:20,x,y,vx:0,vy:0});balls.push(mk(19,'sort',-.32,.4,W/2,H*.2),mk(20,'practice',.38,60,W*.16,50),mk(21,'by',.5,40,W*.7,H*.85),mk(22,'bump',-.32,.4,W*.86,H*.1),Object.assign(mk(23,'all',-.32,.4,W/2,H*.12),{out:true}),mk(24,'saver',.3,3,W*.4,H*.78));
   sizeBalls();if(saver)applySaver();render();startPhysics();
 }
 const render=()=>{for(const b of balls)b.el.style.translate=`${b.x-b.r}px ${b.y-b.r}px`};
@@ -862,7 +863,7 @@ function startPhysics(){
     for(const b of balls){if(b===D||b.out)continue;
       if(!rm&&b.tx==null){b.vx+=(Math.random()-.5)*.03*dt;b.vy+=(Math.random()-.5)*.03*dt;if(!b.menu)persTick(b,now,balls,H,dt)}
       if(b.tx!=null){b.vx+=(b.tx-b.x)*.006*dt;b.vy+=(b.ty-b.y)*.006*dt;const f2=Math.pow(.955,dt);b.vx*=f2;b.vy*=f2}
-      if(b.menu&&b.tx==null){b.vy+=b.g*dt;if(b.menu==='sort'||b.menu==='all')b.vx+=(W*.2-b.x)*.003*dt;else if(b.menu==='bump')b.vx+=(W-b.r-14-b.x)*.003*dt}const f=Math.pow(.992,dt);b.vx*=f;b.vy*=f;const sp=Math.hypot(b.vx,b.vy);if(sp>28){b.vx*=28/sp;b.vy*=28/sp}
+      if(b.menu&&b.tx==null){b.vy+=b.g*dt;if(b.menu==='sort'||b.menu==='all')b.vx+=(W/2-b.x)*.003*dt;else if(b.menu==='bump')b.vx+=(W-b.r-14-b.x)*.003*dt}const f=Math.pow(.992,dt);b.vx*=f;b.vy*=f;const sp=Math.hypot(b.vx,b.vy);if(sp>28){b.vx*=28/sp;b.vy*=28/sp}
       b.x+=b.vx*dt;b.y+=b.vy*dt;
       if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx)*.8}if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx)*.8}
       if(b.menu==='rise'){if(b.y<-b.r*2)setTimeout(endRise,0)}else if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy)*.8}if(b.y>H-b.r){b.y=H-b.r;b.vy=-Math.abs(b.vy)*.8}}
@@ -936,7 +937,7 @@ const HAVE=new Set(['oolong', 'short_a', 'short_e', 'short_i', 'short_o', 'long_
 let tapT=0,tapK=null;
 const SRC=k=>'sounds/'+k+'.m4a';
 let lastSay=null;
-const sayIt=k=>{if(!HAVE.has(k))return;stopGrunts(1500);try{if(lastSay){lastSay.pause();lastSay=null}const a=new Audio(SRC(k));lastSay=a;a.play().catch(()=>{})}catch(_){}};
+const sayIt=k=>{if(!HAVE.has(k)||snd==='mute')return;stopGrunts(1500);try{if(lastSay){lastSay.pause();lastSay=null}const a=new Audio(SRC(k));lastSay=a;a.play().catch(()=>{})}catch(_){}};
 /* Bump grunts: when two bubbles collide, one of them blurts a tiny, sped-up, quiet copy of its own sound.
    Tune these knobs. Audio only starts after the first tap or key press (browser rule). */
 const GRUNT={
@@ -950,8 +951,12 @@ const GRUNT={
   max:3,         /* most grunts sounding at once */
   len:.2         /* length of each grunt in seconds */
 };
-let AC=null,GM=null,BUF={},voices=[],lastG=0,quietUntil=0,gOff=false;
-try{gOff=localStorage.getItem('soundcounter.grunts')==='off'}catch(_){}
+let AC=null,GM=null,BUF={},voices=[],lastG=0,quietUntil=0,gOff=false,snd='all';
+try{const v=localStorage.getItem('soundcounter.sound');snd=v==='bump'||v==='mute'||v==='all'?v:(localStorage.getItem('soundcounter.grunts')==='off'?'bump':'all');gOff=snd!=='all'}catch(_){}
+/* three sound states, one bubble: all sounds on (speaker), bump sounds off (words), mute (crossed-out speaker) */
+const SPK='<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h8l10-8v28l-10-8H6z" fill="currentColor" stroke="none"/>';
+function sndInner(){return snd==='all'?SPK+'<path d="M31 17a10 10 0 010 14M36 11a18 18 0 010 26"/></svg>':snd==='mute'?SPK+'<path d="M32 18l12 12M44 18L32 30"/></svg>':'Bump Sounds Off'}
+function sndLabel(){return snd==='all'?'All sounds on. Tap to turn bump sounds off':snd==='bump'?'Bump sounds off. Tap to mute everything':'Muted. Tap for all sounds'}
 function toBuf(src){return fetch(src).then(r=>r.arrayBuffer()).catch(()=>{const m=/^data:[^,]*;base64,(.*)$/.exec(src);if(!m)throw 0;const bin=atob(m[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer})}
 function dec(ab){return new Promise((ok,no)=>{const p=AC.decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)})}
 let loaded=false;
@@ -960,7 +965,7 @@ function audioInit(){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
   if(!AC){
     const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
-    AC=new Ctx();GM=AC.createGain();GM.gain.value=1;GM.connect(AC.destination);
+    AC=new Ctx();GM=AC.createGain();GM.gain.value=snd==='mute'?0:1;GM.connect(AC.destination);
     AC.onstatechange=()=>{if(AC.state==='running'&&!loaded)loadAll()}}
   if(AC.state!=='running'){try{const p=AC.resume();if(p&&p.then)p.then(()=>{if(AC.state==='running')loadAll()},()=>{})}catch(_){}}
   /* play a one-sample silent buffer inside the gesture: the iOS unlock trick */
@@ -986,7 +991,10 @@ function grunt(a,c,v){
   src.connect(g);g.connect(GM);src.start(n,0,dur);
   DG.played++;DG.last=t;b.gt=t;lastG=t;voices.push({src,g,end:t+dur/rate*1000+60})}
 const gb=()=>document.querySelector('.bub.mb[data-menu=bump]');
-function setGrunts(on){gOff=!on;try{localStorage.setItem('soundcounter.grunts',on?'on':'off')}catch(_){}const e=gb();if(e){e.setAttribute('aria-pressed',on);e.firstChild.textContent=on?'Bump Sounds On':'Bump Sounds Off'}if(!on)stopGrunts(0)}
+function setSnd(v){snd=v;gOff=v!=='all';try{localStorage.setItem('soundcounter.sound',v);localStorage.setItem('soundcounter.grunts',gOff?'off':'on')}catch(_){}
+  if(GM)GM.gain.value=v==='mute'?0:1;
+  if(v==='mute'){try{if(lastSay){lastSay.pause();lastSay=null}}catch(_){}}
+  const e=gb();if(e){e.dataset.snd=v;e.setAttribute('aria-pressed',v==='all');e.setAttribute('aria-label',sndLabel());e.innerHTML='<b>'+sndInner()+'</b>'}if(gOff)stopGrunts(0)}
 /* Hidden diagnostic: press and hold the Bumps bubble for a second */
 let LP=0;
 (()=>{let tm=0,box=null,x0=0,y0=0;
@@ -1066,7 +1074,7 @@ function menuAct(b){const m=b.dataset.menu;
   if(LP){LP=0;return}
   if(m==='theme'){const o=['auto','light','dark'];setTheme(o[(o.indexOf(themeNow())+1)%3]);b.firstChild.textContent=THL[themeNow()];if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&b.animate)b.animate([{scale:1},{scale:.85,offset:.25},{scale:1.2,offset:.55},{scale:1}],{duration:340,easing:'ease-out'});return}
   if(m==='all'){focusG=null;sizeBalls();startPhysics();return}
-  if(m==='bump'){setGrunts(gOff);if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&b.animate)b.animate([{scale:1},{scale:.85,offset:.25},{scale:1.2,offset:.55},{scale:1}],{duration:340,easing:'ease-out'});return}
+  if(m==='bump'){setSnd(snd==='all'?'bump':snd==='bump'?'mute':'all');if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&b.animate)b.animate([{scale:1},{scale:.85,offset:.25},{scale:1.2,offset:.55},{scale:1}],{duration:340,easing:'ease-out'});return}
   if(m==='sort'){const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!rm&&b.animate){b.animate([{scale:1},{scale:.82,offset:.18},{scale:1.32,offset:.45},{scale:.94,offset:.7},{scale:1}],{duration:420,easing:'ease-out'});b.animate([{boxShadow:'0 0 0 0 rgba(139,92,246,.75)'},{boxShadow:'0 0 0 22px rgba(139,92,246,0)'}],{duration:480,delay:120,easing:'ease-out'})}
     setGroups(!grouped)}
   else if(m==='saver')startSaver();
