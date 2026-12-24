@@ -35,12 +35,12 @@ body.tbl #boardwrap{display:none}
 #tablewrap{flex:1;min-height:0;overflow:auto;padding:0 8px 8px}
 #tablewrap[hidden]{display:none}
 table{border-collapse:separate;border-spacing:0;width:100%;max-width:1400px;margin:0 auto;font-size:16px}
-th,td{padding:6px 10px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--grid);border-left:1px solid var(--grid)}
+th,td{padding:6px 10px;text-align:center;vertical-align:middle;border-bottom:1px solid var(--grid);border-left:1px solid var(--grid)}
 th:first-child,td:first-child{border-left:0}
 th.sec,td.sec{border-left:3px solid var(--soft)}
 th.gh{border-bottom:2px solid var(--soft)}
 th.gh{background:var(--c);font-size:13px;font-weight:700;color:var(--ink)}
-th.first{font-size:15px}
+th.first{font-size:15px;text-align:left}
 @media(prefers-color-scheme:dark){th.gh{color:#2B1B1B}tr.g4 th.gh{color:var(--ink)}}
 td.snd{width:1%;white-space:nowrap}
 td.snd button{border:0;border-radius:10px;background:var(--c);padding:6px 10px;font-weight:700;font-size:18px;min-width:56px;min-height:44px}
@@ -127,7 +127,7 @@ dialog a{color:var(--acc)}
 <header>
   <a class="chip" id="prac" href="./">Practice</a>
   <h1>American English Vowel Sounds</h1>
-  <button class="chip" id="snd" type="button" aria-label="Sound on. Tap to mute"></button>
+  <span class="chip" aria-hidden="true" style="visibility:hidden">Practice</span>
 </header>
 <div class="bar">
   <div class="seg" role="group" aria-label="View"><button type="button" id="vb" aria-pressed="true">Boxes</button><button type="button" id="vt" aria-pressed="false">Table</button></div>
@@ -174,7 +174,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}cat
 const lab=k=>LAB[k]||'/'+k+'/';
 const SPKI='<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h8l10-8v28l-10-8H6z" fill="currentColor" stroke="none"/>';
 const ICON_ON=SPKI+'<path d="M31 17a10 10 0 010 14M36 11a18 18 0 010 26"/></svg>',ICON_OFF=SPKI+'<path d="M32 18l12 12M44 18L32 30"/></svg>';
-let muted=store.get('soundcounter.sound','all')==='mute',cur=null,pct=false,lastSay=null;
+let muted=false,cur=null,pct=false,lastSay=null;
 
 /* board */
 function tile(k,g){return`<button type="button" class="tile g${g}" data-k="${k}" aria-label="${lab(k)}, ${SP[k].n}" title="Tap to hear. Double-tap for spellings."><img src="${IMG[k]}" alt=""><b>${lab(k)}</b></button>`}
@@ -191,9 +191,6 @@ $('pop').addEventListener('click',e=>{if(e.target===$('pop'))$('pop').close()});
 
 /* sound */
 function say(k){if(muted)return;try{if(lastSay){lastSay.pause();lastSay=null}const a=new Audio(AUDIO(k));lastSay=a;a.play().catch(()=>{})}catch(_){}}
-function paintSnd(){$('snd').innerHTML=muted?ICON_OFF:ICON_ON;$('snd').setAttribute('aria-label',muted?'Muted. Tap for sound':'Sound on. Tap to mute')}
-$('snd').addEventListener('click',()=>{muted=!muted;store.set('soundcounter.sound',muted?'mute':'all');if(muted&&lastSay){lastSay.pause()}paintSnd()});
-paintSnd();
 
 /* pictures toggle */
 function setPics(on){document.body.classList.toggle('nopics',!on);if(window.rebuildTable)rebuildTable();$('pics').setAttribute('aria-pressed',on);store.set('soundcounter.chartpics',on?'on':'off')}
