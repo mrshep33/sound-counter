@@ -9,12 +9,15 @@ img = json.loads(get('IMG')[len('const IMG='):].rstrip(';'))
 raw = json.loads(get('RAW')[len('const RAW='):].rstrip(';'))
 lab = get('LAB')[len('const LAB='):].rstrip(';')
 LAB = dict(re.findall(r"(\w+):'([^']*)'", lab))
+# Shep 2026-12-24: 'very' first vowel is long a for him, not short e, so it stays out of sorting
+EXCLUDE = {'very'}
 words = []
 for w, p, *_ in raw:
     # Shep's rulings not yet in main's word list (only applied while main still has the old coding)
     PATCH = {'their': ('th=th ei=short_e r=r', 'th=th ei=long_a r=r'),      # 2026-12-23 long a like cake
              'escape': ('e=short_i s=s c=k a=long_a p=p e=-', 'e=schwa s=s c=k a=long_a p=p e=-')}  # 2026-12-23 schwa
     if w in PATCH and p == PATCH[w][0]: p = PATCH[w][1]
+    if w in EXCLUDE: continue
     segs, alt = [], {}
     for s in p.split(' '):
         g, f = s.split('=')
