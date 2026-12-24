@@ -59,11 +59,9 @@ main{max-width:980px;margin:0 auto;padding:12px 16px 16px}
 .bin.over{background:color-mix(in srgb,var(--ok) 30%,var(--bg));border-style:solid;border-color:var(--ok)}
 .bin.wrong{border:2px dashed var(--no);animation:wig .35s}
 .bin.hint{border-color:var(--ok);animation:pul .8s 3}
-.placed{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;width:100%;position:relative;padding-top:10px;margin-top:-2px}
-.placed:empty{display:none}
-.placed::before{content:"";position:absolute;top:0;left:50%;width:3px;height:10px;background:var(--ok);translate:-50% 0}
-.placed .w::before{content:"";position:absolute;right:100%;top:50%;width:12px;height:3px;background:var(--ok);translate:0 -50%}
-.placed .w:first-child::before{display:none}
+.placed{position:relative;width:100%;height:0}
+.placed .w{position:absolute;margin:0;animation:rise .4s ease-out}
+@keyframes rise{from{translate:0 -34px;scale:.5;opacity:0}}
 .w{border-radius:50%;width:var(--d,44px);height:var(--d,44px);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:14px;background:var(--ok);color:var(--okink);line-height:1;position:relative;box-shadow:inset -3px -4px 8px #0002}
 .w u{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;font-weight:700}
 .pool{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:center;min-height:56px;touch-action:none}
@@ -73,7 +71,7 @@ main{max-width:980px;margin:0 auto;padding:12px 16px 16px}
 .card.drag{position:fixed;z-index:20;pointer-events:none;box-shadow:0 8px 24px #0004;transform:scale(1.06)}
 @keyframes wig{25%{translate:-5px 0}75%{translate:5px 0}}
 @keyframes pul{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 55%,transparent)}}
-@media(prefers-reduced-motion:reduce){.bin.wrong,.card.wrong,.bin.hint{animation:none}.fill{transition:none}}
+@media(prefers-reduced-motion:reduce){.placed .w{animation:none}.bin.wrong,.card.wrong,.bin.hint{animation:none}.fill{transition:none}}
 /* end */
 .end{text-align:center}
 .end h2{margin:8px 0 4px}
@@ -176,13 +174,31 @@ function drawPool(){
 function progress(){const d=S.total-S.cards.length;$('fill').style.width=100*d/S.total+'%';$('count').textContent=d+' / '+S.total}
 const flash=(el,cls,ms)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms)};
 function chipHTML(c,k){const hit=c.sis;return`<span class="w" style="--d:${Math.max(40,Math.round(show(c.W.w).length*8+20))}px">`+c.W.segs.map((s,i)=>hit.has(i)?`<u>${s[0]}</u>`:s[0]).join('')+'</span>'}
+/* Placed words cling in a tight cluster under the sound bubble (like the octopus egg's bubbles): each new bubble
+   settles at the free spot touching the others that is closest to the bottom-centre of the big bubble. */
+function layoutBin(k){
+  const bin=document.querySelector(`.bin[data-k="${k}"]`),box=bin.querySelector('.placed'),big=bin.querySelector('.bi');
+  const W=box.clientWidth,R=big.getBoundingClientRect().width/2,G=3,out=[{x:0,y:-R,r:R}];
+  const els=[...box.children];
+  els.forEach(el=>{
+    const r=el.offsetWidth/2;let best=null,bd=1e9;
+    for(const o of out)for(let a=0;a<360;a+=6){
+      const x=o.x+(o.r+r+G)*Math.cos(a*Math.PI/180),y=o.y+(o.r+r+G)*Math.sin(a*Math.PI/180);
+      if(Math.abs(x)+r>W/2||y<-R*.25)continue;
+      if(out.some(q=>Math.hypot(x-q.x,y-q.y)<q.r+r+G-.5))continue;
+      const d=Math.hypot(x,y-R*.3);if(d<bd){bd=d;best={x,y,r}}}
+    if(!best)best={x:0,y:out.reduce((m,q)=>Math.max(m,q.y+q.r),0)+r+G,r};
+    out.push(best);el.style.left=W/2+best.x-r+'px';el.style.top=best.y-r+'px'});
+  box.style.height=Math.max(0,...out.slice(1).map(q=>q.y+q.r))+'px';
+}
+addEventListener('resize',()=>{if(S&&!$('play').hidden)bins.forEach(layoutBin)});
 function place(id,k){
   const c=S.cards.find(x=>x.id===id);if(!c)return;
   const bin=document.querySelector(`.bin[data-k="${k}"]`),card=document.querySelector(`.card[data-id="${id}"]`);
   if(c.acc.includes(k)){
     if(!c.miss)S.first++;else S.missed.push({c,k});
     S.cards=S.cards.filter(x=>x!==c);S.placed[k].push(c);
-    bin.querySelector('.placed').insertAdjacentHTML('beforeend',chipHTML(c,k));
+    bin.querySelector('.placed').insertAdjacentHTML('beforeend',chipHTML(c,k));layoutBin(k);
     sel=null;drawPool();progress();say(k);
     if(!S.cards.length)setTimeout(finish,900);
   }else{
