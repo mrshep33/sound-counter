@@ -203,7 +203,6 @@ function layoutBin(k){
 addEventListener('resize',relayout);
 function place(id,k){
   const c=S.cards.find(x=>x.id===id);if(!c||S.phase!=='sort')return;
-  resetFeedback();
   S.cards=S.cards.filter(x=>x!==c);S.placed[k].push(c);c.at=k;
   document.querySelector(`.bin[data-k="${k}"] .placed`).insertAdjacentHTML('beforeend',chipHTML(c,k));layoutBin(k);
   sel=null;drawPool();drawCtl();say(k);
@@ -212,29 +211,20 @@ function place(id,k){
 function unplace(id){
   if(S.phase!=='sort')return;
   for(const k of bins){const i=S.placed[k].findIndex(c=>c.id===id);if(i<0)continue;
-    resetFeedback();
-    const [c]=S.placed[k].splice(i,1);c.at=null;S.cards.push(c);
+      const [c]=S.placed[k].splice(i,1);c.at=null;S.cards.push(c);
     document.querySelector(`.bin[data-k="${k}"] .placed`).innerHTML=S.placed[k].map(x=>chipHTML(x,k)).join('');layoutBin(k);
     sel=null;drawPool();drawCtl();return}
 }
 function moveChip(id,k){
   for(const j of bins){const i=S.placed[j].findIndex(c=>c.id===id);if(i<0)continue;
-    resetFeedback();
-    const [c]=S.placed[j].splice(i,1);S.placed[k].push(c);c.at=k;if(j!==k)say(k);renderChips();return}
+      const [c]=S.placed[j].splice(i,1);S.placed[k].push(c);c.at=k;if(j!==k)say(k);renderChips();return}
 }
 const renderChips=()=>{bins.forEach(k=>{document.querySelector(`.bin[data-k="${k}"] .placed`).innerHTML=S.placed[k].map(c=>chipHTML(c,k)).join('');layoutBin(k)})};
 function drawCtl(){
   $('ctl').innerHTML=S.phase==='done'?'<button class="cb" id="again">Sort again</button>'
    :`${S.scored&&!S.hinted?'<button class="cb sec" id="hint">Hint</button>':''}<button class="cb" id="chk" ${S.cards.length?'disabled':''}>Check</button>`;
 }
-/* Any change after a Check clears the score and the hint, so the learner re-sorts and checks again. */
-function resetFeedback(){
-  if(!S.scored&&!S.hinted)return;
-  const marked=S.hinted;S.scored=false;S.hinted=false;
-  for(const k of bins)for(const c of S.placed[k])c.wrong=false;
-  $('how').textContent='Connect the word to its vowel sound.';$('how').classList.remove('score');
-  if(marked)renderChips();
-}
+/* Score and hint marks stay put while words are moved; only the next Check resets them. */
 function check(){
   if(S.cards.length||S.phase!=='sort')return;
   S.right=0;S.scored=true;S.hinted=false;
