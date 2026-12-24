@@ -13,8 +13,8 @@ html,body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
 .link{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:30;border:0;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#d6fafa,#66cccc 58%,#3fa3a3);color:#06403f;font-weight:700;font-size:11px;line-height:1.1;padding:0;box-shadow:inset -3px -4px 8px #0003,0 3px 8px #0003}
-main{max-width:1000px;margin:0 auto;padding:14px 16px 8px}
-#play{min-height:calc(100dvh - 24px);display:flex;flex-direction:column}
+main{max-width:1000px;margin:0 auto;padding:14px 16px 40px}
+#play{min-height:calc(100dvh - 54px);display:flex;flex-direction:column}
 #play .pool{margin:0 auto 16px}
 .lead{color:var(--soft);margin:0 0 16px;text-align:center}
 /* sound bubbles (same look as the Sound Chart) */
@@ -46,7 +46,7 @@ main{max-width:1000px;margin:0 auto;padding:14px 16px 8px}
 .go:disabled{opacity:.4;cursor:default}
 .msg{text-align:center;color:var(--ink);min-height:1.5em;margin:6px 0 0;font-size:20px;font-weight:700}
 /* play */
-.bar{display:flex;align-items:center;gap:12px;justify-content:center;margin:0 0 8px}
+.bar{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;justify-content:center;pointer-events:none}
 .track{width:min(300px,50vw);height:6px;background:var(--line);border-radius:3px;overflow:hidden}
 .fill{height:100%;width:0;background:var(--acc);transition:width .25s}
 .bins{width:100%;display:grid;gap:8px;margin:0 auto;justify-items:center;align-items:start;grid-template-columns:repeat(var(--n),1fr)}
@@ -91,7 +91,7 @@ main{max-width:1000px;margin:0 auto;padding:14px 16px 8px}
 </section>
 <section id="play" hidden>
   <div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="count"></span></div>
-  <p class="lead" id="how" style="margin:0 0 10px">Which sound does the word have?</p>
+  <p class="lead" id="how" style="margin:0 0 10px;font-weight:700">Connect the word to its vowel sound.</p>
   <div class="pool" id="pool"></div>
   <div class="bins" id="bins"></div>
 </section>
@@ -140,7 +140,7 @@ $('presets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!
 $('grid').addEventListener('click',e=>{if(e.target.closest('#go')&&!$('go').disabled)start()});
 /* play */
 function start(){
-  $('how').textContent='Which sound does the word have?';
+  $('how').textContent='Connect the word to its vowel sound.';
   const by={};bins.forEach(b=>by[b]=[]);pool().forEach(f=>by[f.acc[0]].push(f));bins.forEach(b=>shuffle(by[b]));
   const take=[];const per=Math.ceil(ROUND/bins.length);
   bins.forEach(b=>take.push(...by[b].splice(0,per)));
