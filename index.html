@@ -121,7 +121,13 @@ body.spl #sw{height:var(--rs);margin:6px 0 0}
 .gap:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 #pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(380px,100%)}
 #pick[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr));width:min(270px,72vw,40vh)}
-#pick button{font:inherit;position:relative;aspect-ratio:1;overflow:hidden;padding:0;border:0;border-radius:50%;background:var(--tint,var(--btn));box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;color:var(--ink);cursor:pointer;animation:drift var(--bd,7s) ease-in-out var(--bl,0s) infinite;--x:3px;--y:-4px;transition:transform .2s}
+#pick button{font:inherit;position:relative;aspect-ratio:1;overflow:hidden;padding:0;border:0;border-radius:50%;background:var(--tint,var(--btn));box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004;color:var(--ink);cursor:pointer;transition:transform .2s}
+#pick .pw{position:relative;animation:drift var(--bd,7s) ease-in-out var(--bl,0s) infinite;--x:3px;--y:-4px}
+#pick .pw>button{width:100%}
+#pick .pl{position:absolute;right:4%;top:4%;z-index:2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 82%,transparent);color:var(--ink);box-shadow:0 2px 6px #0005;cursor:pointer;font-style:normal}
+#pick .pl::after{content:'';position:absolute;inset:-8px}
+#pick .pl svg{width:58%;height:58%;display:block;pointer-events:none}
+#pick .pl:hover,#pick .pl:focus-visible{background:var(--acc);color:var(--bg);outline:none}
 #pick button[data-g="4"]{border:2px solid #996666}
 #pick button:hover:not(:disabled){transform:scale(1.05)}
 #pick img{position:absolute;left:50%;top:42%;width:76%;height:76%;object-fit:contain;transform:translate(-50%,-50%);clip-path:inset(0 round var(--cr,50%));pointer-events:none}
@@ -163,7 +169,7 @@ body.spl #sw{height:var(--rs);margin:6px 0 0}
 #mlegend .dash{width:24px;height:14px;border-radius:4px;border:2px dashed var(--soft)}
 #mback,#mdemo{font:inherit;font-size:16px;font-weight:600;border-radius:12px;padding:12px 22px;min-height:48px;cursor:pointer;border:1px solid var(--line);background:none;color:var(--ink)}
 #mback{background:var(--ink);color:var(--bg);border:0}
-@media(prefers-reduced-motion:reduce){#fill{transition:none}#opts button,#pick button,#word .gs,.gap::before{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#fill{transition:none}#opts button,#pick button,#pick .pw,#word .gs,.gap::before{animation:none!important}}
 #sbtn{font:inherit;font-size:14px;border:0;border-radius:10px;background:var(--btn);color:var(--ink);padding:8px 14px;min-height:36px;cursor:pointer}
 #sbtn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 body:not(.chart) header{border:0;padding:0;min-height:0}
@@ -415,7 +421,7 @@ function fitWord(){const w=$('word');if(!w||w.hidden)return;w.style.fontSize='';
   const avail=(document.querySelector('main').clientWidth||innerWidth)-32,need=w.scrollWidth;
   if(need>avail&&avail>0){const cur=parseFloat(getComputedStyle(w).fontSize);w.style.fontSize=Math.max(20,Math.floor(cur*avail/need*.98))+'px'}}
 addEventListener('resize',()=>fitWord());
-function buildPick(W){const alts=[...new Set(Object.values(W.alt).flat())].filter(k=>!W.set.includes(k)),own=[...W.set,...alts];const opts=shuffle([...own,...shuffle(Object.keys(LAB).filter(k=>!own.includes(k))).slice(0,Math.max((W.set.length>=4?6:4)-own.length,1))]);$('pick').dataset.n=opts.length;$('pick').innerHTML=opts.map((k,i)=>`<button data-k="${k}" data-g="${GRP.findIndex(g=>g[1].includes(k))}" aria-pressed="false" style="--tint:${PTINT[GRP.findIndex(g=>g[1].includes(k))]};--bd:${(6+i*.8).toFixed(1)}s;--bl:-${(i*1.6).toFixed(1)}s${CR[k]!=null?';--cr:'+CR[k]+'%':''}"><img src="${IMG[k]}" alt=""><span>${lab(k)}</span></button>`).join('')}
+function buildPick(W){const alts=[...new Set(Object.values(W.alt).flat())].filter(k=>!W.set.includes(k)),own=[...W.set,...alts];const opts=shuffle([...own,...shuffle(Object.keys(LAB).filter(k=>!own.includes(k))).slice(0,Math.max((W.set.length>=4?6:4)-own.length,1))]);$('pick').dataset.n=opts.length;$('pick').innerHTML=opts.map((k,i)=>`<div class="pw" style="--tint:${PTINT[GRP.findIndex(g=>g[1].includes(k))]};--bd:${(6+i*.8).toFixed(1)}s;--bl:-${(i*1.6).toFixed(1)}s${CR[k]!=null?';--cr:'+CR[k]+'%':''}"><button data-k="${k}" data-g="${GRP.findIndex(g=>g[1].includes(k))}" aria-pressed="false"><img src="${IMG[k]}" alt=""><span>${lab(k)}</span></button><i class="pl" role="button" tabindex="0" data-k="${k}" aria-label="Hear ${lab(k)}"><svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><path d="M6 18h8l10-8v28l-10-8H6z"/><path d="M31 17a10 10 0 010 14M36 11a18 18 0 010 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></i></div>`).join('')}
 function finish(good,ans,extra){
   answered=true;const W=WORDS[S.order[S.i]];
   log({w:W.w,mode:S.mode,ans,ok:good,ms:Date.now()-shownAt,t:Date.now(),...(extra||{})});
@@ -441,7 +447,7 @@ function toID(){
   buildPick(W);$('pick').hidden=false;fitWord();
 }
 function doneID(W){
-  for(const b of $('pick').children)b.disabled=true;
+  for(const b of $('pick').querySelectorAll('button'))b.disabled=true;
   const alts=Object.entries(W.alt).map(([a,r])=>`${lab(a)} or ${r.map(lab).join(' or ')}`);
   $('note').textContent=why(W)+(alts.length?` Different people say this word differently, so these all count: ${alts.join('; ')}.`:'');
   if(usedAlt.length){$('note').hidden=false;$('why').hidden=true}else $('why').hidden=false;
@@ -462,7 +468,7 @@ function check(){
     reveal(W,true);finish(good,[...got].join(','));
   }else{
     const want=new Set(W.set);good=want.size===picked.size&&[...want].every(x=>picked.has(x));
-    for(const b of $('pick').children){b.disabled=true;const k=b.dataset.k;if(want.has(k)){b.className='ok';b.setAttribute('aria-label',lab(k)+', correct')}else if(picked.has(k)){b.className='no';b.setAttribute('aria-label',lab(k)+', not in the word')}}
+    for(const b of $('pick').querySelectorAll('button')){b.disabled=true;const k=b.dataset.k;if(want.has(k)){b.className='ok';b.setAttribute('aria-label',lab(k)+', correct')}else if(picked.has(k)){b.className='no';b.setAttribute('aria-label',lab(k)+', not in the word')}}
     reveal(W,false);finish(good,[...picked].join(','));
   }
 }
@@ -504,7 +510,10 @@ function end(){
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==S.mode){clearTimeout(timer);S=fresh(b.dataset.m);draw()}});
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.n)});
 $('sw').addEventListener('click',e=>{const b=e.target.closest('.gap');if(b&&!answered)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
-$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||answered)return;const k=b.dataset.k;
+/* a small speaker on each picture bubble lets learners hear the sound without it counting as an answer */
+const hearPl=e=>{const pl=e.target.closest('.pl');if(!pl)return false;sayIt(pl.dataset.k);const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!rm&&pl.animate)pl.animate([{scale:1},{scale:1.3},{scale:1}],{duration:240,easing:'ease-out'});return true};
+$('pick').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.pl')){e.preventDefault();e.stopPropagation();hearPl(e)}},true);
+$('pick').addEventListener('click',e=>{if(hearPl(e))return;const b=e.target.closest('button');if(!b||answered)return;const k=b.dataset.k;
   if(S.mode==='combo'){const W=WORDS[S.order[S.i]];if(b.disabled)return;b.disabled=true;
     const tg=W.set.find(x=>!found.has(x)&&(x===k||(W.alt[x]||[]).includes(k)));
     if(tg){sayIt(k);found.add(tg);if(!wrong)firstOK.add(tg);if(k!==tg)usedAlt.push(k);b.className='ok';b.setAttribute('aria-label',lab(k)+', correct');for(const sp of $('word').querySelectorAll('.gs'))if(sp.dataset.k.split(' ').includes(tg)){sp.classList.remove('todo');sp.classList.add('hit')}}
