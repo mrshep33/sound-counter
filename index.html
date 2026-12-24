@@ -1059,15 +1059,16 @@ function closeSubs(){clearTimeout(subT);for(const b of balls.filter(x=>x.menu===
 /* Practice opens two little bubbles: one for counting vowels, one for splitting syllables. */
 function openSubs(){
   const p=balls.find(x=>x.menu==='practice');if(!p)return;
-  const F=$('field'),W=F.clientWidth,H=F.clientHeight,mb=Math.max(66,Math.min(92,W*.085+30)),d=Math.round(mb*1.3),r=d/2,rm=matchMedia('(prefers-reduced-motion:reduce)').matches,gap=10;
-  /* Practice lives at the top; its option bubbles fan out below it, bigger, in rows that can grow as modes are added */
-  const modes=[['vowels','Vowels'],['syl','Syllables']],per=Math.max(1,Math.floor((W-16+gap)/(d+gap)));
+  const F=$('field'),W=F.clientWidth,mb=Math.max(66,Math.min(92,W*.085+30)),d=Math.round(Math.max(54,mb*.74)),r=d/2,rm=matchMedia('(prefers-reduced-motion:reduce)').matches,gap=8;
+  /* small option bubbles sit in a tight row right beside Practice (and wrap under that row as modes are added), so little else has to move */
+  const px=p.tx!=null?p.tx:p.x,py=p.ty!=null?p.ty:p.y,x0=px+p.r+gap+r,per=Math.max(1,Math.floor((W-12-(x0-r)+gap)/(d+gap)));
+  const modes=[['vowels','Vowels'],['syl','Syllables']];
   modes.forEach(([k,t],i)=>{
-    const row=Math.floor(i/per),inRow=Math.min(per,modes.length-row*per),col=i-row*per,x0=W/2-((inRow-1)*(d+gap))/2;
+    const row=Math.floor(i/per),col=i-row*per;
     const el=document.createElement('button');el.className='bub mb';el.dataset.menu='psub';el.dataset.mode=k;el.innerHTML=`<b>${t}</b>`;el.setAttribute('aria-label','Practice: '+t);
-    el.style.width=el.style.height=d+'px';el.style.setProperty('--d',d+'px');el.style.fontSize='1.1em';F.appendChild(el);
-    balls.push({el,menu:'psub',g:0,mass:40,r,x:p.x,y:p.y+p.r*.5,vx:0,vy:0,tx:x0+col*(d+gap),ty:p.r*2+20+r+row*(d+gap)});
-    if(!rm&&el.animate)el.animate([{scale:.2},{scale:1.15,offset:.6},{scale:1}],{duration:380,easing:'ease-out'})});
+    el.style.width=el.style.height=d+'px';el.style.setProperty('--d',d+'px');el.style.fontSize='.82em';F.appendChild(el);
+    balls.push({el,menu:'psub',g:0,mass:8,r,x:px+p.r*.4,y:py,vx:0,vy:0,tx:x0+col*(d+gap),ty:py+row*(d+gap)});
+    if(!rm&&el.animate)el.animate([{scale:.2},{scale:1.1,offset:.6},{scale:1}],{duration:320,easing:'ease-out'})});
   startPhysics();subT=setTimeout(closeSubs,12000)}
 function startPractice(k){closeSubs();S=fresh(k==='syl'?'syl':'combo');setSounds(false)}
 function menuAct(b){const m=b.dataset.menu;
