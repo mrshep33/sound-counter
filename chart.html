@@ -83,9 +83,13 @@ body.nopics .tile b{font-size:calc(var(--m)*.34)}
 @media(prefers-color-scheme:dark){.tile{color:#2B1B1B}.g4{color:var(--ink)}}
 
 /* panel */
-dialog#pop{width:min(94vw,680px);max-height:88dvh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--btn);color:var(--ink)}
+dialog#pop{width:min(92vw,460px);max-height:94dvh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--btn);color:var(--ink)}
 dialog#pop::backdrop{background:rgba(0,0,0,.45)}
-#panel{padding:14px 16px 18px}
+#panel{padding:14px 14px 18px;position:relative}
+.top{display:flex;justify-content:center;position:relative;min-height:150px}
+.top .tile{width:150px;height:150px;--th:150px;--m:150px;cursor:pointer}
+.top .side{position:absolute;right:0;top:0;display:flex;flex-direction:column;gap:10px}
+.top .tag{position:absolute;left:0;right:0;bottom:-18px;text-align:center;font-size:12px;color:var(--soft)}
 .ph{display:flex;align-items:center;gap:10px}
 .ph img{width:44px;height:44px;object-fit:contain}
 body.nopics .ph img,body.nopics .ph small{display:none}
@@ -95,11 +99,11 @@ body.nopics .ph img,body.nopics .ph small{display:none}
 .ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:inline-flex;align-items:center;justify-content:center;padding:0;font-weight:700;font-size:15px}
 .ib[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 #close{font-size:22px;line-height:1}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.sep{flex-basis:100%;font-size:12px;color:var(--soft);margin:2px 0 -2px}
-.sc2{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 12px 8px;min-width:84px;text-align:center}
-.sc2 .gr{font-size:22px;font-weight:700}
-.sc2 .wd{font-size:14px;color:var(--soft);margin-top:1px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
+.sep{grid-column:1/-1;font-size:12px;color:var(--soft);margin:2px 0 -2px}
+.sc2{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 10px 14px;text-align:center}
+.sc2 .gr{font-size:30px;font-weight:700}
+.sc2 .wd{font-size:19px;color:var(--soft);margin-top:4px}
 .sc2 .wd i{font-style:normal;color:var(--hl);font-weight:800}
 .sc2 .pc{display:none;font-size:12px;margin-top:4px}
 .sc2 .bar2{height:4px;border-radius:2px;background:var(--line);margin-top:3px;overflow:hidden}
@@ -242,15 +246,15 @@ function renderPanel(k){
   const d=SP[k],s=[...d.s].sort((a,b)=>(pctOf(d,b)??-1)-(pctOf(d,a)??-1)||b[2]-a[2]);
   const common=s.filter(x=>pctOf(d,x)!=null),rare=s.filter(x=>pctOf(d,x)==null);
   const P=$('panel');P.classList.toggle('pct',pct);
-  P.innerHTML=`<div class="ph"><img src="${IMG[k]}" alt=""><div class="sp"><div class="sy">${lab(k)}</div><small>${d.n}</small></div>
-    <button type="button" class="ib spk" id="hear" aria-label="Hear ${lab(k)}">${ICON_ON}</button>
-    <button type="button" class="ib" id="pbtn" aria-pressed="${pct}" aria-label="Show how often each spelling is used">%</button>
-    <button type="button" class="ib" id="close" aria-label="Close">×</button></div>
+  const gi=GRP.findIndex(g=>g[1].includes(k));
+  P.innerHTML=`<div class="top"><button type="button" class="tile g${gi}" id="hear" aria-label="Hear ${lab(k)}"><img src="${IMG[k]}" alt=""><b>${lab(k)}</b></button><div class="side">
+    <button type="button" class="ib" id="close" aria-label="Close">×</button>
+    <button type="button" class="ib" id="pbtn" aria-pressed="${pct}" aria-label="Show how often each spelling is used">%</button></div></div>
     <div class="chips">${common.map(x=>chipHTML(k,d,x)).join('')}${rare.length?`<div class="sep">Less common spellings</div>`+rare.map(x=>chipHTML(k,d,x)).join(''):''}</div>`;
-  $('hear').onclick=()=>say(k);
+  $('hear').onclick=()=>{say(k);$('hear').classList.add('hit');setTimeout(()=>$('hear').classList.remove('hit'),450)};
   $('pbtn').onclick=()=>{pct=!pct;P.classList.toggle('pct',pct);$('pbtn').setAttribute('aria-pressed',pct)};
   $('close').onclick=()=>$('pop').close()}
-function openPop(k){cur=k;renderPanel(k);if(!$('pop').open)$('pop').showModal();say(k)}
+function openPop(k){cur=k;renderPanel(k);if(!$('pop').open)$('pop').showModal()}
 if(store.get('soundcounter.chartview','boxes')==='table')setView(true);
 $('credbtn').addEventListener('click',()=>$('cred').showModal());
 </script>
