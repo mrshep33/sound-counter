@@ -11,6 +11,7 @@
 :root{color-scheme:light dark;--bg:#FFFEF0;--ink:#3A2424;--soft:#7A5252;--line:#E6D3D3;--btn:#F6E7E7;--acc:#2A7F7F;--onacc:#fff;--g:6px}
 @media(prefers-color-scheme:dark){:root{--bg:#2B1B1B;--ink:#FFF8D6;--soft:#D9B8B8;--line:#4A3333;--btn:#3A2626;--acc:#66CCCC;--onacc:#2B1B1B}}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -30,7 +31,7 @@ h1{flex:1;min-width:0;font-size:clamp(12px,3.2vw,17px);font-weight:600;margin:0 
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--btn)}
 .seg button{border:0;background:none;min-height:36px;padding:0 14px;font-size:13px;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
-body.tbl #boardwrap,body.tbl #panel{display:none}
+body.tbl #boardwrap{display:none}
 #tablewrap{flex:1;min-height:0;overflow:auto;padding:0 8px 8px}
 #tablewrap[hidden]{display:none}
 table{border-collapse:separate;border-spacing:0;width:100%;max-width:1400px;margin:0 auto;font-size:16px}
@@ -55,35 +56,33 @@ tr.playing td{background:color-mix(in srgb,var(--acc) 12%,transparent)}
 footer{padding:4px 16px 8px;font-size:13px;color:var(--soft);text-align:center}
 #credbtn{font:inherit;font-size:13px;color:var(--soft);background:none;border:0;padding:6px 4px;text-decoration:underline}
 
-/* layout: board fills what is left, panel under it (phone) or beside it (wide) */
+/* layout: the board fills the whole screen; spellings open in a pop-up on double tap */
 main{flex:1;min-height:0;display:flex;flex-direction:column}
-#boardwrap{flex:1;min-height:0;container-type:size;display:flex;justify-content:center}
-#board{--t:min(calc((100cqw - 24px - 4*var(--g))/5),calc((100cqh - 4*26px - 3*10px)/4),150px);display:flex;flex-direction:column;gap:10px;align-items:center;padding-top:2px}
-.grp{width:calc(5*var(--t) + 4*var(--g))}
-.grp h2{font-size:clamp(11px,1.6vw,13px);font-weight:600;color:var(--soft);margin:0 0 3px;letter-spacing:.02em;height:20px;line-height:20px;white-space:nowrap}
-.row{display:grid;grid-template-columns:repeat(5,var(--t));gap:var(--g)}
-.last{display:grid;grid-template-columns:repeat(5,var(--t));column-gap:var(--g)}
+#boardwrap{flex:1;min-height:0;container-type:size;padding:0 12px}
+#board{--g:8px;--tw:calc((100cqw - 4*var(--g))/5);--th:calc((100cqh - 4*26px - 3*8px)/4);--m:min(var(--tw),var(--th));height:100%;display:flex;flex-direction:column;gap:8px}
+.grp{width:100%}
+.grp h2{font-size:clamp(12px,1.7vw,18px);font-weight:600;color:var(--soft);margin:0;letter-spacing:.02em;height:26px;line-height:26px;white-space:nowrap}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--g)}
+.last{display:grid;grid-template-columns:repeat(5,1fr);column-gap:var(--g)}
 .last .rc{grid-column:1/4}.last .sc{grid-column:5}
-.last .rc .row,.last .sc .row{display:grid;grid-template-columns:subgrid}
-.last .rc .row{grid-template-columns:repeat(3,var(--t))}.last .sc .row{grid-template-columns:var(--t)}
-.last .rc{width:auto}
-.tile{height:var(--t);border:2px solid transparent;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px;background:var(--c)}
-.tile img{width:60%;height:auto;max-height:58%;object-fit:contain;pointer-events:none}
-.tile b{font-weight:600;font-size:calc(var(--t)*.25);line-height:1.1;white-space:nowrap}
+.last .rc .row{grid-template-columns:repeat(3,1fr)}.last .sc .row{grid-template-columns:1fr}
+.tile{height:var(--th);width:100%;border:2px solid transparent;border-radius:calc(var(--m)*.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--m)*.02);padding:2px;background:var(--c);touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tile img{width:calc(var(--m)*.52);height:calc(var(--m)*.52);object-fit:contain;pointer-events:none}
+.tile b{font-weight:600;font-size:calc(var(--m)*.22);line-height:1.1;white-space:nowrap;pointer-events:none}
 body.nopics .tile img{display:none}
-body.nopics .tile b{font-size:calc(var(--t)*.36)}
-.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
+body.nopics .tile b{font-size:calc(var(--m)*.34)}
+.tile.hit{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--acc)}
 .g0{--c:color-mix(in srgb,#66CCCC 42%,var(--bg))}
 .g1{--c:color-mix(in srgb,#CC9999 42%,var(--bg))}
 .g2{--c:color-mix(in srgb,#FFFF99 60%,var(--bg))}
 .g3{--c:color-mix(in srgb,#E3B8B8 74%,var(--bg))}
 .g4{--c:var(--bg);border-color:#996666;border-style:dashed}
-.g4[aria-pressed=true]{border-style:solid;border-color:var(--ink)}
 @media(prefers-color-scheme:dark){.tile{color:#2B1B1B}.g4{color:var(--ink)}}
 
 /* panel */
-#panel{flex:none;margin:0 10px 6px;border:1px solid var(--line);background:var(--btn);border-radius:16px;padding:10px 12px;max-height:44dvh;overflow:auto}
-#panel[hidden]{display:none}
+dialog#pop{width:min(94vw,680px);max-height:88dvh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--btn);color:var(--ink)}
+dialog#pop::backdrop{background:rgba(0,0,0,.45)}
+#panel{padding:14px 16px 18px}
 .ph{display:flex;align-items:center;gap:10px}
 .ph img{width:44px;height:44px;object-fit:contain}
 body.nopics .ph img,body.nopics .ph small{display:none}
@@ -106,25 +105,12 @@ body.nopics .ph img,body.nopics .ph small{display:none}
 .less{opacity:.85}
 
 @media(max-width:899px){
-  #panel{padding:8px 10px;max-height:38dvh}
-  .ph img{width:36px;height:36px}.ph .sy{font-size:22px}.ib{width:40px;height:40px}
-  .chips{gap:6px;margin-top:8px}
-  .sc2{display:flex;align-items:baseline;gap:7px;padding:4px 10px;min-width:0;text-align:left;border-radius:10px}
-  .sc2 .gr{font-size:18px}.sc2 .wd{font-size:13px}.sc2 .wd br{display:none}
-  .sc2 .pc{margin:0}.sc2 .bar2{display:none}
     table{font-size:14px}th,td{padding:5px 5px}td.pic img{width:34px;height:34px}
   td.snd button{min-width:50px;font-size:16px;padding:4px 6px}
   #tablewrap table{min-width:820px}th.gh{font-size:12px}table{font-size:15px}
 }
-/* wide screens: panel always visible beside the board */
-@media(min-width:900px) and (min-height:480px){
-  main{flex-direction:row}
-  #boardwrap{flex:0 0 58%}
-  #panel{flex:1;margin:4px 14px 8px 0;max-height:none;padding:16px 18px;align-self:stretch}
-  .ph img{width:72px;height:72px}.ph .sy{font-size:38px}
-  #close{display:none}
-  .sc2{padding:10px 16px 12px}.sc2 .gr{font-size:30px}.sc2 .wd{font-size:17px}
-}
+/* pop-up chips are roomy */
+.ph img{width:64px;height:64px}.ph .sy{font-size:34px}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);max-width:min(92vw,460px)}
 dialog a{color:var(--acc)}
 @media(prefers-reduced-motion:no-preference){.tile{transition:box-shadow .12s}}
@@ -142,10 +128,10 @@ dialog a{color:var(--acc)}
 </div>
 <main>
   <div id="boardwrap"><div id="board"></div></div>
-  <section id="panel" aria-live="polite" hidden></section>
   <div id="tablewrap" hidden></div>
 </main>
 <footer>Made by Mr. Shep · <button id="credbtn" type="button">Credits</button></footer>
+<dialog id="pop" aria-label="Spellings"><div id="panel"></div></dialog>
 <dialog id="cred"><h2>Credits</h2><ul><li>Words: <a href="https://github.com/rspeer/wordfreq">wordfreq</a> by Robyn Speer, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li><li>Spelling frequencies: Fry (2004) and CORE’s <i>Teaching Reading Sourcebook</i> (Honig, Diamond &amp; Gutlohn), both based on Hanna et al. (1966).</li></ul><form method="dialog"><button class="chip">Close</button></form></dialog>
 <script>
 /*DATA*/
@@ -156,14 +142,19 @@ const lab=k=>LAB[k]||'/'+k+'/';
 const SPKI='<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h8l10-8v28l-10-8H6z" fill="currentColor" stroke="none"/>';
 const ICON_ON=SPKI+'<path d="M31 17a10 10 0 010 14M36 11a18 18 0 010 26"/></svg>',ICON_OFF=SPKI+'<path d="M32 18l12 12M44 18L32 30"/></svg>';
 let muted=store.get('soundcounter.sound','all')==='mute',cur=null,pct=false,lastSay=null;
-const wide=()=>matchMedia('(min-width:900px) and (min-height:480px)').matches;
 
 /* board */
-function tile(k,g){return`<button type="button" class="tile g${g}" data-k="${k}" aria-pressed="false" aria-label="${lab(k)}, ${SP[k].n}"><img src="${IMG[k]}" alt=""><b>${lab(k)}</b></button>`}
+function tile(k,g){return`<button type="button" class="tile g${g}" data-k="${k}" aria-label="${lab(k)}, ${SP[k].n}" title="Tap to hear. Double-tap for spellings."><img src="${IMG[k]}" alt=""><b>${lab(k)}</b></button>`}
 function groupHTML(i){const[name,keys]=GRP[i];return`<h2>${name}</h2><div class="row">${keys.map(k=>tile(k,i)).join('')}</div>`}
 $('board').innerHTML=[0,1,2].map(i=>`<section class="grp">${groupHTML(i)}</section>`).join('')+
   `<div class="grp last"><section class="rc">${groupHTML(3)}</section><section class="sc">${groupHTML(4)}</section></div>`;
-$('board').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)choose(b.dataset.k)});
+/* one tap = hear the sound, nothing opens. Double tap (or Shift+Enter / i on a keyboard) = pop-up with the rest. */
+let lastTap={k:null,t:0};
+$('board').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;const k=b.dataset.k,now=Date.now();
+  if(lastTap.k===k&&now-lastTap.t<400){lastTap={k:null,t:0};openPop(k);return}
+  lastTap={k,t:now};say(k);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),450)});
+$('board').addEventListener('keydown',e=>{const b=e.target.closest('.tile');if(b&&((e.key==='Enter'&&e.shiftKey)||e.key==='i')){e.preventDefault();openPop(b.dataset.k)}});
+$('pop').addEventListener('click',e=>{if(e.target===$('pop'))$('pop').close()});
 
 /* sound */
 function say(k){if(muted)return;try{if(lastSay){lastSay.pause();lastSay=null}const a=new Audio(AUDIO(k));lastSay=a;a.play().catch(()=>{})}catch(_){}}
@@ -200,7 +191,7 @@ function buildTable(){
   $('tablewrap').innerHTML=h+'</tbody></table>';
   $('tablewrap').addEventListener('click',e=>{const b=e.target.closest('td.snd button');if(!b)return;say(b.dataset.k);const r=b.closest('tr');document.querySelectorAll('tr.playing').forEach(x=>x.classList.remove('playing'));r.classList.add('playing');setTimeout(()=>r.classList.remove('playing'),900)})}
 function setView(t){document.body.classList.toggle('tbl',t);$('vb').setAttribute('aria-pressed',!t);$('vt').setAttribute('aria-pressed',t);$('tablewrap').hidden=!t;$('tpct').hidden=!t;store.set('soundcounter.chartview',t?'table':'boxes');
-  if(t){if(!$('tbl'))buildTable()}else if(cur)renderPanel(cur)}
+  if(t){if(!$('tbl'))buildTable()}}
 $('vb').onclick=()=>setView(false);$('vt').onclick=()=>setView(true);
 $('tpct').onclick=()=>{pct=!pct;$('tpct').setAttribute('aria-pressed',pct);$('tbl').classList.toggle('pct',pct)};
 
@@ -216,7 +207,7 @@ function chipHTML(k,d,x){
 function renderPanel(k){
   const d=SP[k],s=[...d.s].sort((a,b)=>(pctOf(d,b)??-1)-(pctOf(d,a)??-1)||b[2]-a[2]);
   const common=s.filter(x=>pctOf(d,x)!=null),rare=s.filter(x=>pctOf(d,x)==null);
-  const P=$('panel');P.classList.toggle('pct',pct);P.hidden=false;
+  const P=$('panel');P.classList.toggle('pct',pct);
   P.innerHTML=`<div class="ph"><img src="${IMG[k]}" alt=""><div class="sp"><div class="sy">${lab(k)}</div><small>${d.n}</small></div>
     <button type="button" class="ib spk" id="hear" aria-label="Hear ${lab(k)}">${ICON_ON}</button>
     <button type="button" class="ib" id="pbtn" aria-pressed="${pct}" aria-label="Show how often each spelling is used">%</button>
@@ -224,14 +215,10 @@ function renderPanel(k){
     <div class="chips">${common.map(x=>chipHTML(k,d,x)).join('')}${rare.length?`<div class="sep">Less common spellings</div>`+rare.map(x=>chipHTML(k,d,x)).join(''):''}</div>`;
   $('hear').onclick=()=>say(k);
   $('pbtn').onclick=()=>{pct=!pct;P.classList.toggle('pct',pct);$('pbtn').setAttribute('aria-pressed',pct)};
-  $('close').onclick=()=>choose(null)}
-function choose(k){
-  cur=k;document.querySelectorAll('.tile').forEach(t=>t.setAttribute('aria-pressed',t.dataset.k===k));
-  if(k){renderPanel(k);say(k)}else $('panel').hidden=true}
-if(wide())choose('short_a');
+  $('close').onclick=()=>$('pop').close()}
+function openPop(k){cur=k;renderPanel(k);if(!$('pop').open)$('pop').showModal();say(k)}
 if(store.get('soundcounter.chartview','boxes')==='table')setView(true);
 $('credbtn').addEventListener('click',()=>$('cred').showModal());
-addEventListener('keydown',e=>{if(e.key==='Escape'&&cur&&!wide())choose(null)});
 </script>
 </body>
 </html>
