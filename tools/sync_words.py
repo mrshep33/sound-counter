@@ -22,7 +22,7 @@ SYM={'ə':'schwa','ă':'short_a','ĕ':'short_e','ĭ':'short_i','ŏ':'short_o','�
 TYPE_KEY={'closed':'closed','open':'open','silent e':'vce','vowel + consonant + e':'vce','vowel team':'team','r-controlled':'r','consonant-le':'cle','consonant + le':'cle','rule breaker':'rule','rule-breaker':'rule'}
 NO_TYPES={'none','skip'}   # a word marked none is left out of the syllable game
 KEYS=set(TYPE_KEY.values())
-HOLD={'there','national'}   # see WORD-NOTES.md
+HOLD={'national','very'}   # see WORD-NOTES.md
 VOWELS=set(SYM.values())
 def snd(tok):
     return '+'.join('/'.join(SYM.get(x.strip(),x.strip()) for x in part.split('/')) for part in tok.split('+'))
