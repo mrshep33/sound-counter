@@ -76,16 +76,9 @@ main{max-width:980px;margin:0 auto;padding:10px 16px 8px}
 @keyframes wig{25%{translate:-5px 0}75%{translate:5px 0}}
 @keyframes pul{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 55%,transparent)}}
 @media(prefers-reduced-motion:reduce){.placed .w{animation:none}.bin.wrong,.card.wrong,.bin.hint{animation:none}.fill{transition:none}}
-/* end */
-.end{text-align:center}
-.end h2{margin:8px 0 4px}
-.rows{max-width:520px;margin:14px auto;text-align:left;display:grid;gap:6px}
-.row{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 12px}
-.row .bi{--d:44px}
-.row .w{margin-right:2px}
-.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
-.btns .go{margin:0}
-.btns .alt{background:var(--btn);color:var(--ink);border:1px solid var(--line)}
+/* done */
+.again{border:0;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#d6fafa,#66cccc 58%,#3fa3a3);color:#06403f;font-weight:700;font-size:15px;box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004}
+.w.miss{outline:2px dashed var(--no);outline-offset:2px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -103,12 +96,6 @@ main{max-width:980px;margin:0 auto;padding:10px 16px 8px}
   <p class="lead" id="how" style="margin:0 0 10px">Which sound does the word have?</p>
   <div class="pool" id="pool"></div>
   <div class="bins" id="bins"></div>
-</section>
-<section id="end" class="end" hidden>
-  <h2 id="etitle"></h2>
-  <p class="lead" id="esub"></p>
-  <div class="rows" id="rows"></div>
-  <div class="btns"><button class="go" id="again">Sort again</button><button class="go alt" id="change">Change sounds</button></div>
 </section>
 </main>
 <script>
@@ -155,13 +142,14 @@ $('presets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!
 $('grid').addEventListener('click',e=>{if(e.target.closest('#go')&&!$('go').disabled)start()});
 /* play */
 function start(){
+  $('how').textContent='Which sound does the word have?';
   const by={};bins.forEach(b=>by[b]=[]);pool().forEach(f=>by[f.acc[0]].push(f));bins.forEach(b=>shuffle(by[b]));
   const take=[];const per=Math.ceil(ROUND/bins.length);
   bins.forEach(b=>take.push(...by[b].splice(0,per)));
   const rest=shuffle(bins.flatMap(b=>by[b]));while(take.length<ROUND&&rest.length)take.push(rest.pop());
   S={cards:shuffle(take.slice(0,ROUND)).map((f,i)=>({...f,id:i,miss:0})),placed:{},first:0,total:0,missed:[]};
   S.total=S.cards.length;bins.forEach(b=>S.placed[b]=[]);sel=null;
-  $('setup').hidden=true;$('end').hidden=true;$('play').hidden=false;$('back').hidden=false;
+  $('setup').hidden=true;$('play').hidden=false;$('back').hidden=false;
   $('bins').dataset.n=bins.length;$('bins').style.setProperty('--n',bins.length);
   $('bins').innerHTML=bins.map(b=>`<div class="bin" data-k="${b}"><button aria-label="${LAB[b]}: tap to place the selected word, or to hear the sound">${bub(b)}</button><div class="placed"></div></div>`).join('');
   drawPool();progress();
@@ -172,7 +160,7 @@ function drawPool(){
 }
 function progress(){const d=S.total-S.cards.length;$('fill').style.width=100*d/S.total+'%';$('count').textContent=d+' / '+S.total}
 const flash=(el,cls,ms)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms)};
-function chipHTML(c,k){const hit=c.sis;return`<span class="w" style="--d:${Math.max(40,Math.round(show(c.W.w).length*8+20))}px">`+c.W.segs.map((s,i)=>hit.has(i)?`<u>${s[0]}</u>`:s[0]).join('')+'</span>'}
+function chipHTML(c,k){const hit=c.sis;return`<span class="w${c.miss?' miss':''}" style="--d:${Math.max(40,Math.round(show(c.W.w).length*8+20))}px">`+c.W.segs.map((s,i)=>hit.has(i)?`<u>${s[0]}</u>`:s[0]).join('')+'</span>'}
 /* Placed words cling in a tight cluster under the sound bubble (like the octopus egg's bubbles): each new bubble
    settles at the free spot touching the others that is closest to the bottom-centre of the big bubble. */
 function layoutBin(k){
@@ -224,14 +212,12 @@ const endDrag=e=>{if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null
 addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
 /* end */
 function finish(){
-  $('play').hidden=true;$('end').hidden=false;
-  $('etitle').textContent=S.first===S.total?'All sorted on the first try!':'All sorted!';
-  $('esub').textContent=`${S.first} of ${S.total} words went in the right bin on the first try.`;
-  $('rows').innerHTML=S.missed.length?`<p class="lead" style="margin:0">Words to look at again:</p>`+S.missed.map(({c,k})=>`<div class="row">${bub(k)}<span class="w">${show(c.W.w)}</span></div>`).join(''):'';
+  $('how').textContent=S.first===S.total?`All ${S.total} sorted on the first try!`:`${S.first} of ${S.total} on the first try. Dashed words needed another try.`;
+  $('pool').innerHTML='<button class="again" id="again">Sort again</button>';
+  $('again').addEventListener('click',start);
 }
-$('again').addEventListener('click',start);
-const toSetup=()=>{$('play').hidden=true;$('end').hidden=true;$('setup').hidden=false;$('back').hidden=true;syncSetup()};
-$('change').addEventListener('click',toSetup);$('back').addEventListener('click',toSetup);
+const toSetup=()=>{$('play').hidden=true;$('setup').hidden=false;$('back').hidden=true;syncSetup()};
+$('back').addEventListener('click',toSetup);
 drawSetup();bins=PRESETS[1][1].slice();syncSetup();start();
 </script>
 </body>
