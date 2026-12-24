@@ -53,6 +53,15 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 @keyframes wig{20%{transform:translateX(-6px) rotate(-4deg)}40%{transform:translateX(6px) rotate(4deg)}60%{transform:translateX(-4px) rotate(-2deg)}80%{transform:translateX(4px)}}
 #opts button:disabled{cursor:default}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#adv{display:flex;align-items:center;gap:14px}#adv[hidden]{display:none}
+.ab{border:0;font:inherit;border-radius:50%;display:grid;place-items:center;position:relative;width:58px;height:58px;background:var(--ok);color:var(--okink);box-shadow:inset -3px -5px 8px #0002,0 3px 8px #0004;cursor:pointer;padding:0}
+.ab svg{width:46%;height:46%;display:block}
+.ab.am{width:80px;height:80px;background:var(--btn);color:var(--ink);cursor:default}
+.am svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.am circle{fill:none;stroke-width:6}.am .tr{stroke:#0003}.am .pr{stroke:var(--acc);stroke-linecap:round}
+.am span{position:relative;font-size:28px;font-weight:700}
+#adv.paused .pr{stroke:var(--no)}
+.act:has(#adv:not([hidden])) #next{display:none}
 #next{font:inherit;font-size:17px;font-weight:600;border:0;border-radius:12px;background:var(--ink);color:var(--bg);padding:12px 28px;min-height:48px;cursor:pointer;visibility:hidden}
 #end{display:none;flex-direction:column;align-items:center;gap:18px;width:min(560px,100%)}
 #score{font-size:clamp(48px,12vw,84px);font-weight:700;line-height:1.05;margin:0}
@@ -340,7 +349,7 @@ body:not(.chart) main{padding-top:calc(clamp(28px,11vh,110px) + 56px)}
 <div id="opts"></div>
 <div id="pick" hidden></div>
 <div id="types" hidden></div>
-<div class="act"><button id="check" hidden>Check</button><button id="next">Next</button></div>
+<div class="act"><button id="check" hidden>Check</button><button id="next">Next</button><div id="adv" hidden><button class="ab" id="apause" aria-label="Pause"></button><div class="ab am" role="timer"><svg viewBox="0 0 104 104" aria-hidden="true"><circle class="tr" cx="52" cy="52" r="46"/><circle class="pr" id="apr" cx="52" cy="52" r="46" stroke-dasharray="289"/></svg><span id="an"></span></div><button class="ab" id="anext" aria-label="Next word"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4l10 8-10 8z"/><rect x="16" y="4" width="3.5" height="16" rx="1.5"/></svg></button></div></div>
 </div>
 <section id="end">
 <p id="score"></p>
@@ -409,7 +418,7 @@ function draw(){
   $('boxes').innerHTML='';$('why').hidden=true;$('note').hidden=true;
   $('reveal').style.minHeight=m==='combo'?'0':'';  stage=1;const c1=m==='count'||m==='combo';
   const sp=m==='split'||m==='syl';$('word').hidden=sp;$('sw').hidden=!sp;$('syls').hidden=true;$('types').hidden=true;$('opts').hidden=!c1;$('pick').hidden=m!=='id';$('check').hidden=c1;
-  document.body.classList.toggle('spl',sp);$('next').style.visibility='hidden';$('check').disabled=false;
+  document.body.classList.toggle('spl',sp);stopAdv();$('next').style.visibility='hidden';$('check').disabled=false;
   answered=false;shownAt=Date.now();picked=new Set();
   $('word').textContent=show(W.w);fitWord();
   if(c1)$('opts').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" aria-label="${n}" style="--bd:${(6.2+n*.9).toFixed(1)}s;--bl:-${(n*1.7).toFixed(1)}s">${n}</button>`).join('');
@@ -422,12 +431,21 @@ function fitWord(){const w=$('word');if(!w||w.hidden)return;w.style.fontSize='';
   if(need>avail&&avail>0){const cur=parseFloat(getComputedStyle(w).fontSize);w.style.fontSize=Math.max(20,Math.floor(cur*avail/need*.98))+'px'}}
 addEventListener('resize',()=>fitWord());
 function buildPick(W){const alts=[...new Set(Object.values(W.alt).flat())].filter(k=>!W.set.includes(k)),own=[...W.set,...alts];const opts=shuffle([...own,...shuffle(Object.keys(LAB).filter(k=>!own.includes(k))).slice(0,Math.max((W.set.length>=4?6:4)-own.length,1))]);$('pick').dataset.n=opts.length;$('pick').innerHTML=opts.map((k,i)=>`<div class="pw" style="--tint:${PTINT[GRP.findIndex(g=>g[1].includes(k))]};--bd:${(6+i*.8).toFixed(1)}s;--bl:-${(i*1.6).toFixed(1)}s${CR[k]!=null?';--cr:'+CR[k]+'%':''}"><button data-k="${k}" data-g="${GRP.findIndex(g=>g[1].includes(k))}" aria-pressed="false"><img src="${IMG[k]}" alt=""><span>${lab(k)}</span></button><i class="pl" role="button" tabindex="0" data-k="${k}" aria-label="Hear ${lab(k)}"><svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><path d="M6 18h8l10-8v28l-10-8H6z"/><path d="M31 17a10 10 0 010 14M36 11a18 18 0 010 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></i></div>`).join('')}
+/* after a fully right word: pause / countdown / next bubbles, five seconds, so a teacher can stop and teach from the screen */
+const ADV=5,PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>';
+let advT=0,advLeft=0,advPaused=false;
+function advDraw(){$('an').textContent=Math.ceil(advLeft);$('apr').style.strokeDashoffset=289*(1-advLeft/ADV);$('adv').classList.toggle('paused',advPaused);$('apause').innerHTML=advPaused?PLAY:PAUSE;$('apause').setAttribute('aria-label',advPaused?'Resume':'Pause')}
+function stopAdv(){clearInterval(advT);advT=0;$('adv').hidden=true;advPaused=false}
+function startAdv(){stopAdv();advLeft=ADV;$('next').style.visibility='hidden';$('adv').hidden=false;advDraw();let t=Date.now();
+  advT=setInterval(()=>{const n=Date.now(),d=(n-t)/1000;t=n;if(advPaused)return;advLeft-=d;if(advLeft<=0){stopAdv();next();return}advDraw()},100)}
+$('apause').addEventListener('click',()=>{advPaused=!advPaused;advDraw()});
+$('anext').addEventListener('click',()=>{stopAdv();next()});
 function finish(good,ans,extra){
   answered=true;const W=WORDS[S.order[S.i]];
   log({w:W.w,mode:S.mode,ans,ok:good,ms:Date.now()-shownAt,t:Date.now(),...(extra||{})});
   if(good)S.right++;else S.miss.push(S.order[S.i]);
   $('next').style.visibility='visible';
-  if(good)timer=setTimeout(next,3200);else $('next').focus();
+  if(good)startAdv();else $('next').focus();
 }
 function pick(n){
   if(answered)return;
@@ -495,7 +513,7 @@ $('types').addEventListener('click',e=>{
       $('note').textContent=ch.map((c,i)=>`${c} (${TNAME[W.types[i]]})`).join(' · ');$('note').hidden=false;
       finish(splitGood&&tWrong===0,splitAns+'|'+tWrong,{types:W.types,splitOK:splitGood,typeWrong:tWrong})}
   }else{tWrong++;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');setTimeout(()=>b.classList.remove('no'),900)}});
-function next(){if(stage===1.5)return;clearTimeout(timer);if(!answered)return;S.i++;
+function next(){if(stage===1.5)return;clearTimeout(timer);stopAdv();if(!answered)return;S.i++;
   /* Practice never ends: when the batch runs out, deal a new one that skips the last ~70 words shown. */
   if(S.i>=S.order.length){S.seen=(S.seen||[]).concat(S.order).slice(-70);const nx=fresh(S.mode,new Set(S.seen));S.order=nx.order;S.size=S.order.length;S.i=0}
   draw()}
@@ -523,7 +541,7 @@ $('pick').addEventListener('click',e=>{if(hearPl(e))return;const b=e.target.clos
   picked.has(k)?picked.delete(k):picked.add(k);b.setAttribute('aria-pressed',picked.has(k))});
 $('check').addEventListener('click',check);
 $('next').addEventListener('click',next);
-$('why').addEventListener('click',()=>{clearTimeout(timer);$('note').hidden=false;$('why').hidden=true});
+$('why').addEventListener('click',()=>{clearTimeout(timer);if(advT){stopAdv();$('next').style.visibility='visible'}$('note').hidden=false;$('why').hidden=true});
 $('again').addEventListener('click',()=>{S=fresh(S.mode);draw()});
 
 const GROUPS=[['Short vowels',['short_a','short_e','short_i','short_o','short_u']],['Long vowels',['long_a','long_e','long_i','long_o','long_u']],['Other vowels',['aw','oi','oolong','ooshort','ow']],['Vowels with r, and schwa',['ar','er','or','schwa']]];
