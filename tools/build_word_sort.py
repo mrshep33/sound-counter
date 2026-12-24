@@ -11,7 +11,10 @@ lab = get('LAB')[len('const LAB='):].rstrip(';')
 LAB = dict(re.findall(r"(\w+):'([^']*)'", lab))
 words = []
 for w, p, *_ in raw:
-    if w == 'their' and p == 'th=th ei=short_e r=r': p = 'th=th ei=long_a r=r'  # Shep 2026-12-23: long a like cake (main still has short e)
+    # Shep's rulings not yet in main's word list (only applied while main still has the old coding)
+    PATCH = {'their': ('th=th ei=short_e r=r', 'th=th ei=long_a r=r'),      # 2026-12-23 long a like cake
+             'escape': ('e=short_i s=s c=k a=long_a p=p e=-', 'e=schwa s=s c=k a=long_a p=p e=-')}  # 2026-12-23 schwa
+    if w in PATCH and p == PATCH[w][0]: p = PATCH[w][1]
     segs, alt = [], {}
     for s in p.split(' '):
         g, f = s.split('=')
