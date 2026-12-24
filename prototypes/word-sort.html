@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Word Sort (test version)</title>
 <style>
-:root{color-scheme:light dark;--bg:#FFFEF0;--ink:#3A2424;--soft:#7A5252;--line:#E6D3D3;--btn:#F6E7E7;--acc:#2A7F7F;--ok:#66CCCC;--okink:#3A2424;--no:#C2692B;--card:#FFFFFF}
-@media(prefers-color-scheme:dark){:root{--bg:#2B1B1B;--ink:#FFF8D6;--soft:#D9B8B8;--line:#4A3333;--btn:#3A2626;--acc:#66CCCC;--ok:#66CCCC;--okink:#2B1B1B;--no:#E59A63;--card:#3A2626}}
+:root{color-scheme:light dark;--gp:100%;--gv0:#C4EEEA;--gv1:#EDD6CF;--gv2:#F8D1AA;--gv3:#FFF5B2;--gv4:#E6E2E0;--bg:#FFFEF0;--ink:#3A2424;--soft:#7A5252;--line:#E6D3D3;--btn:#F6E7E7;--acc:#2A7F7F;--ok:#66CCCC;--okink:#3A2424;--no:#C2692B;--card:#FFFFFF}
+@media(prefers-color-scheme:dark){:root{--gp:62%;--bg:#2B1B1B;--ink:#FFF8D6;--soft:#D9B8B8;--line:#4A3333;--btn:#3A2626;--acc:#66CCCC;--ok:#66CCCC;--okink:#2B1B1B;--no:#E59A63;--card:#3A2626}}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -19,11 +19,11 @@ main{max-width:1000px;margin:0 auto;padding:14px 16px 40px}
 .lead{color:var(--soft);margin:0 0 16px;text-align:center}
 /* sound bubbles (same look as the Sound Chart) */
 .bi{position:relative;display:block;width:var(--d,76px);height:var(--d,76px);border-radius:50%;overflow:hidden;border:1px solid var(--line);background:var(--btn);flex:none}
-.bi[data-g="0"]{background:color-mix(in srgb,#66CCCC 42%,var(--bg))}
-.bi[data-g="1"]{background:color-mix(in srgb,#CC9999 42%,var(--bg))}
-.bi[data-g="2"]{background:color-mix(in srgb,#FFFF99 60%,var(--bg))}
-.bi[data-g="3"]{background:color-mix(in srgb,#E3B8B8 74%,var(--bg))}
-.bi[data-g="4"]{background:var(--bg);border:2px solid #996666}
+.bi[data-g="0"]{background:color-mix(in srgb,var(--gv0) var(--gp),var(--bg))}
+.bi[data-g="1"]{background:color-mix(in srgb,var(--gv1) var(--gp),var(--bg))}
+.bi[data-g="2"]{background:color-mix(in srgb,var(--gv2) var(--gp),var(--bg))}
+.bi[data-g="3"]{background:color-mix(in srgb,var(--gv3) var(--gp),var(--bg))}
+.bi[data-g="4"]{background:color-mix(in srgb,var(--gv4) var(--gp),var(--bg));border:2px solid #996666}
 .bi img{clip-path:inset(0 round var(--cr,50%));position:absolute;left:50%;top:42%;width:78%;height:78%;object-fit:contain;transform:translate(-50%,-50%) scale(var(--ps,1))}
 .bi b{position:absolute;left:50%;bottom:4%;translate:-50% 0;font-size:clamp(11px,calc(var(--d,76px)*.17),22px);font-weight:700;line-height:1.15;padding:1px .4em;border-radius:999px;background:color-mix(in srgb,var(--btn) 80%,transparent);white-space:nowrap}
 /* setup */
