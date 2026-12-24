@@ -46,24 +46,26 @@ main{max-width:1000px;margin:0 auto;padding:14px 16px 40px}
 .go:disabled{opacity:.4;cursor:default}
 .msg{text-align:center;color:var(--ink);min-height:1.5em;margin:6px 0 0;font-size:20px;font-weight:700}
 /* play */
-.bar{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;justify-content:center;pointer-events:none}
-.track{width:min(300px,50vw);height:6px;background:var(--line);border-radius:3px;overflow:hidden}
-.fill{height:100%;width:0;background:var(--acc);transition:width .25s}
-.bins{width:100%;display:grid;gap:8px;margin:0 auto;justify-items:center;align-items:start;grid-template-columns:repeat(var(--n),1fr)}
-.bin{border:2px solid transparent;border-radius:24px;padding:2px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:border-color .15s,background .15s}
+.ctl{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;justify-content:center;pointer-events:none}
+.ctl>*{pointer-events:auto}
+.cb{border:0;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#d6fafa,#66cccc 58%,#3fa3a3);color:#06403f;font-weight:700;font-size:15px;box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004}
+.cb.sec{width:54px;height:54px;font-size:12px;background:var(--btn);color:var(--soft);box-shadow:none;border:1px solid var(--line)}
+.cb:disabled{opacity:.35;box-shadow:none;cursor:default}
+#how.score{font-size:30px!important}
+.bins{width:100%;display:flex;justify-content:center;margin:0 auto}
+.or{align-self:flex-start;margin-top:calc(var(--D,170px)/2 - 16px);font-size:20px;font-weight:600;color:var(--soft);padding:0 10px}
+.bin{flex:1 1 0;padding:2px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .bin>button{border:0;background:none;display:flex;justify-content:center;padding:2px;border-radius:50%}
 
 .bin>button{width:100%}
 .bin .bi{width:var(--D,170px);height:auto;aspect-ratio:1;container-type:inline-size}
 .bin .bi b{font-size:14cqw}
-.armed .bin{border-style:dashed;border-color:var(--acc)}
-.bin.over{background:color-mix(in srgb,var(--ok) 30%,var(--bg));border-style:solid;border-color:var(--ok)}
-.bin.wrong{border:2px dashed var(--no);animation:wig .35s}
-.bin.hint{border-color:var(--ok);animation:pul .8s 3}
+.armed .bin .bi{outline:3px dashed var(--acc);outline-offset:4px}
+.bin.over .bi{outline:4px solid var(--ok);outline-offset:4px}
 .placed{position:relative;width:100%;height:0}
 .placed .w{position:absolute;margin:0;animation:rise .4s ease-out}
 @keyframes rise{from{translate:0 -34px;scale:.5;opacity:0}}
-.w{border-radius:50%;width:var(--d,44px);height:var(--d,44px);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:14px;background:var(--ok);color:var(--okink);line-height:1;position:relative;box-shadow:inset -3px -4px 8px #0002}
+.w{border:0;cursor:pointer;border-radius:50%;width:var(--d,44px);height:var(--d,44px);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:14px;background:var(--ok);color:var(--okink);line-height:1;position:relative;box-shadow:inset -3px -4px 8px #0002}
 .w u{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;font-weight:700}
 .pool{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:center;min-height:56px;touch-action:none}
 .card{border:2px solid var(--line);background:var(--btn);border-radius:50%;width:var(--d);height:var(--d);padding:0;display:grid;place-items:center;font-size:clamp(15px,4vw,20px);font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:inset -3px -4px 8px #0001}
@@ -72,7 +74,7 @@ main{max-width:1000px;margin:0 auto;padding:14px 16px 40px}
 .card.drag{position:fixed;z-index:20;pointer-events:none;box-shadow:0 8px 24px #0004;transform:scale(1.06)}
 @keyframes wig{25%{translate:-5px 0}75%{translate:5px 0}}
 @keyframes pul{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 55%,transparent)}}
-@media(prefers-reduced-motion:reduce){.placed .w{animation:none}.bin.wrong,.card.wrong,.bin.hint{animation:none}.fill{transition:none}}
+@media(prefers-reduced-motion:reduce){.placed .w{animation:none}}
 @media(max-width:600px){.track{width:150px}#how{padding-right:66px;font-size:14px;text-align:center}}
 /* done */
 .again{border:0;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#d6fafa,#66cccc 58%,#3fa3a3);color:#06403f;font-weight:700;font-size:15px;box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004}
@@ -90,7 +92,7 @@ main{max-width:1000px;margin:0 auto;padding:14px 16px 40px}
   <div class="grid" id="grid"></div>
 </section>
 <section id="play" hidden>
-  <div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="count"></span></div>
+  <div class="ctl" id="ctl"></div>
   <p class="lead" id="how" style="margin:0 0 10px;font-weight:700">Connect the word to its vowel sound.</p>
   <div class="pool" id="pool"></div>
   <div class="bins" id="bins"></div>
@@ -104,7 +106,7 @@ const bub=(k,d)=>`<span class="bi" data-g="${GRP.findIndex(g=>g[1].includes(k))}
 const ORDER=['short_a','short_e','short_i','short_o','short_u','long_a','long_e','long_i','long_o','long_u','aw','oi','oolong','ooshort','ow','schwa','ar','er','or'];
 const GROUPS=[['Short vowels',0,5],['Long vowels',5,10],['Other vowels',10,15],['Schwa and r-controlled',15,19]];
 const PRESETS=[['Short a / short o',['short_a','short_o']],['Short i / short e',['short_i','short_e']],['Short u / short o',['short_u','short_o']],['Long a / long e / long i',['long_a','long_e','long_i']]];
-const ROUND=12,$=i=>document.getElementById(i),shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const ROUND=7,$=i=>document.getElementById(i),shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const show=w=>w==='i'?'I':w;
 /* Each word: vowel positions; position i has options [preferred, ...also-accepted] (the game's "/" notation). */
 const WORDS=WORDS_RAW.map(([w,segs,alt])=>{const pos=[];segs.forEach((s,si)=>s[1].forEach(p=>{if(p in LAB)pos.push({k:p,si,opts:[p,...(alt[p]||[])]})}));return{w,segs,pos}});
@@ -140,17 +142,17 @@ $('presets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!
 $('grid').addEventListener('click',e=>{if(e.target.closest('#go')&&!$('go').disabled)start()});
 /* play */
 function start(){
-  $('how').textContent='Connect the word to its vowel sound.';
+  $('how').textContent='Connect the word to its vowel sound.';$('how').classList.remove('score');
   const by={};bins.forEach(b=>by[b]=[]);pool().forEach(f=>by[f.acc[0]].push(f));bins.forEach(b=>shuffle(by[b]));
   const take=[];const per=Math.ceil(ROUND/bins.length);
   bins.forEach(b=>take.push(...by[b].splice(0,per)));
   const rest=shuffle(bins.flatMap(b=>by[b]));while(take.length<ROUND&&rest.length)take.push(rest.pop());
-  S={cards:shuffle(take.slice(0,ROUND)).map((f,i)=>({...f,id:i,miss:0})),placed:{},first:0,total:0,missed:[]};
+  S={cards:shuffle(take.slice(0,ROUND)).map((f,i)=>({...f,id:i,at:null,wrong:false})),placed:{},total:0,phase:'sort'};
   S.total=S.cards.length;bins.forEach(b=>S.placed[b]=[]);sel=null;
   $('setup').hidden=true;$('play').hidden=false;$('back').hidden=false;
-  $('bins').dataset.n=bins.length;$('bins').style.setProperty('--n',bins.length);
-  $('bins').innerHTML=bins.map(b=>`<div class="bin" data-k="${b}"><button aria-label="${LAB[b]}: tap to place the selected word, or to hear the sound">${bub(b)}</button><div class="placed"></div></div>`).join('');
-  drawPool();progress();fitLayout();
+  
+  $('bins').innerHTML=bins.map(b=>`<div class="bin" data-k="${b}"><button aria-label="${LAB[b]}: tap to place the selected word, or to hear the sound">${bub(b)}</button><div class="placed"></div></div>`).join('<span class="or">or</span>');
+  drawPool();drawCtl();fitLayout();
 }
 const scale=()=>Math.max(1,Math.min(innerWidth/390,innerHeight/711,1.2));
 let CS=1;   /* chip scale: grows with the sound bubbles */
@@ -158,8 +160,8 @@ let CS=1;   /* chip scale: grows with the sound bubbles */
 function fitLayout(){
   const pl=$('pool'),cw=$('play').clientWidth,f=scale();pl.style.maxWidth='';
   const total=[...pl.children].reduce((a,c)=>a+c.offsetWidth+6,0);
-  if(total)pl.style.maxWidth=Math.min(cw,Math.max(280*f,Math.ceil(total/2.7)))+'px';
-  const n=bins.length,bw=Math.min(cw,1000),colW=(bw-8*(n-1))/n,top=pl.getBoundingClientRect().bottom+scrollY;
+  if(total)pl.style.maxWidth=Math.min(cw,Math.max(280*f,Math.ceil(total/1.8)))+'px';
+  const n=bins.length,bw=Math.min(cw,1000),colW=(bw-40*(n-1))/n,top=pl.getBoundingClientRect().bottom+scrollY;
   const reserve=(n===2?170:140)*f,D=Math.max(90,Math.min(colW-6,380,innerHeight-top-12-reserve));
   $('bins').style.maxWidth=Math.min(bw,n*(D+110))+'px';$('bins').style.setProperty('--D',Math.round(D)+'px');CS=Math.max(1,Math.min(D/170,1.7));
 }
@@ -171,9 +173,8 @@ function drawPool(){
   $('pool').innerHTML=S.cards.map(c=>`<button class="card" data-id="${c.id}" aria-pressed="${sel===c.id}" style="--d:${Math.round(scale()*Math.max(48,show(c.W.w).length*9.5+20))}px;font-size:${(16*scale()).toFixed(1)}px">${show(c.W.w)}</button>`).join('');
   document.body.classList.toggle('armed',sel!==null);
 }
-function progress(){const d=S.total-S.cards.length;$('fill').style.width=100*d/S.total+'%';$('count').textContent=d+' / '+S.total}
 const flash=(el,cls,ms)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms)};
-function chipHTML(c,k){const hit=c.sis;return`<span class="w${c.miss?' miss':''}" style="--d:${Math.round(CS*Math.max(40,show(c.W.w).length*8+20))}px;font-size:${(14*CS).toFixed(1)}px">`+c.W.segs.map((s,i)=>hit.has(i)?`<u>${s[0]}</u>`:s[0]).join('')+'</span>'}
+function chipHTML(c,k){const hit=c.sis;return`<button class="w${c.wrong?' miss':''}" data-id="${c.id}" aria-label="${show(c.W.w)}" style="--d:${Math.round(CS*Math.max(40,show(c.W.w).length*8+20))}px;font-size:${(14*CS).toFixed(1)}px">`+c.W.segs.map((s,i)=>hit.has(i)?`<u>${s[0]}</u>`:s[0]).join('')+'</button>'}
 /* Placed words cling in a tight cluster under the sound bubble (like the octopus egg's bubbles): each new bubble
    settles at the free spot touching the others that is closest to the bottom-centre of the big bubble. */
 function layoutBin(k){
@@ -193,22 +194,42 @@ function layoutBin(k){
 }
 addEventListener('resize',relayout);
 function place(id,k){
-  const c=S.cards.find(x=>x.id===id);if(!c)return;
-  const bin=document.querySelector(`.bin[data-k="${k}"]`),card=document.querySelector(`.card[data-id="${id}"]`);
-  if(c.acc.includes(k)){
-    if(!c.miss)S.first++;else S.missed.push({c,k});
-    S.cards=S.cards.filter(x=>x!==c);S.placed[k].push(c);
-    bin.querySelector('.placed').insertAdjacentHTML('beforeend',chipHTML(c,k));layoutBin(k);
-    sel=null;drawPool();progress();say(k);
-    if(!S.cards.length)setTimeout(finish,900);
-  }else{
-    c.miss++;
-    if(card)flash(card,'wrong',400);flash(bin,'wrong',400);
-    if(c.miss>=2){const g=document.querySelector(`.bin[data-k="${c.acc[0]}"]`);flash(g,'hint',2500)}
-  }
+  const c=S.cards.find(x=>x.id===id);if(!c||S.phase!=='sort')return;
+  S.cards=S.cards.filter(x=>x!==c);S.placed[k].push(c);c.at=k;
+  document.querySelector(`.bin[data-k="${k}"] .placed`).insertAdjacentHTML('beforeend',chipHTML(c,k));layoutBin(k);
+  sel=null;drawPool();drawCtl();say(k);
+}
+/* Nothing says right or wrong until the learner taps Check (or Reveal). Tapping a placed word takes it back. */
+function unplace(id){
+  if(S.phase!=='sort')return;
+  for(const k of bins){const i=S.placed[k].findIndex(c=>c.id===id);if(i<0)continue;
+    const [c]=S.placed[k].splice(i,1);c.at=null;S.cards.push(c);
+    document.querySelector(`.bin[data-k="${k}"] .placed`).innerHTML=S.placed[k].map(x=>chipHTML(x,k)).join('');layoutBin(k);
+    sel=null;drawPool();drawCtl();return}
+}
+const renderChips=()=>{bins.forEach(k=>{document.querySelector(`.bin[data-k="${k}"] .placed`).innerHTML=S.placed[k].map(c=>chipHTML(c,k)).join('');layoutBin(k)})};
+function drawCtl(){
+  const sec=n=>`<button class="cb sec" id="rev">Reveal</button>`;
+  $('ctl').innerHTML=S.phase==='sort'?`<button class="cb sec" id="rev">Reveal</button><button class="cb" id="chk" ${S.cards.length?'disabled':''}>Check</button>`
+   :`${S.phase==='checked'&&S.total>S.right?'<button class="cb sec" id="rev">Reveal</button>':''}<button class="cb" id="again">Sort again</button>`;
+}
+function check(){
+  if(S.cards.length||S.phase!=='sort')return;
+  S.phase='checked';S.right=0;
+  for(const k of bins)for(const c of S.placed[k]){c.wrong=!c.acc.includes(k);if(!c.wrong)S.right++}
+  $('how').textContent=`${S.right}/${S.total}`;$('how').classList.add('score');
+  renderChips();drawCtl();
+}
+function reveal(){
+  const was=S.phase;S.phase='revealed';
+  S.cards.forEach(c=>{S.placed[c.acc[0]].push(c);c.at=c.acc[0]});S.cards=[];
+  for(const k of bins.slice())for(const c of S.placed[k].slice())if(!c.acc.includes(k)){S.placed[k].splice(S.placed[k].indexOf(c),1);S.placed[c.acc[0]].push(c);c.at=c.acc[0]}
+  if(was==='sort')$('how').textContent='Here is how the words sort.';
+  drawPool();renderChips();drawCtl();
 }
 $('pool').addEventListener('click',e=>{if(dragMoved)return;const b=e.target.closest('.card');if(!b)return;const id=+b.dataset.id;sel=sel===id?null:id;drawPool()});
-$('bins').addEventListener('click',e=>{const b=e.target.closest('.bin>button');if(!b)return;const k=b.parentNode.dataset.k;if(sel===null)say(k);else place(sel,k)});
+$('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='chk')check();else if(b.id==='rev')reveal();else if(b.id==='again')start()});
+$('bins').addEventListener('click',e=>{const w=e.target.closest('.w');if(w){unplace(+w.dataset.id);return}const b=e.target.closest('.bin>button');if(!b)return;const k=b.parentNode.dataset.k;if(sel===null)say(k);else place(sel,k)});
 /* drag a card onto a bin (a tap still selects) */
 let drag=null,dragMoved=false;
 $('pool').addEventListener('pointerdown',e=>{const b=e.target.closest('.card');if(!b||e.button>0)return;const r=b.getBoundingClientRect();drag={b,id:+b.dataset.id,x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,w:r.width,h:r.height,on:false,pid:e.pointerId};dragMoved=false});
@@ -223,12 +244,6 @@ const endDrag=e=>{if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null
     if(over)place(d.id,over.dataset.k);else drawPool();
     setTimeout(()=>dragMoved=false,0)}};
 addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
-/* end */
-function finish(){
-  $('how').textContent=S.first===S.total?`All ${S.total} sorted on the first try!`:`${S.first} of ${S.total} on the first try. Dashed words needed another try.`;
-  $('pool').innerHTML='<button class="again" id="again">Sort again</button>';
-  $('again').addEventListener('click',start);
-}
 const toSetup=()=>{$('play').hidden=true;$('setup').hidden=false;$('back').hidden=true;syncSetup()};
 $('back').addEventListener('click',toSetup);
 drawSetup();bins=PRESETS[1][1].slice();syncSetup();start();
