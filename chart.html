@@ -39,7 +39,7 @@ th,td{padding:6px 10px;text-align:center;vertical-align:middle;border-bottom:4px
 th:first-child,td:first-child{border-left:0}
 th.sec,td.sec{border-left:2px solid color-mix(in srgb,var(--ink) 55%,transparent)}
 th.gh{border-bottom:4px solid color-mix(in srgb,var(--ink) 38%,transparent)}
-tr.hd th{border-top:9px solid var(--ink)}tr.hd:first-child th{border-top:0}tr.glast td{border-bottom:0}
+tr.hd th{border-top:4px solid color-mix(in srgb,var(--ink) 38%,transparent)}tr.hd:first-child th{border-top:0}tr.glast td{border-bottom:0}
 th.gh{background:var(--c);font-size:13px;font-weight:700;color:var(--ink)}
 th.first{font-size:15px;text-align:center}
 @media(prefers-color-scheme:dark){th.gh{color:#2B1B1B}tr.g4 th.gh{color:var(--ink)}}
@@ -52,11 +52,11 @@ td.snd{position:sticky;left:0;z-index:1;background:var(--bg)}td.snd button{displ
 td:empty{padding:0}.spl{display:inline-block;margin:2px 12px 2px 0;white-space:nowrap}
 tr.playing td.snd{background:var(--bg)}
 .spl{display:inline-block;margin:2px 12px 2px 0}
-.spl{font-size:1.3em;font-weight:500;color:color-mix(in srgb,var(--ink) 62%,var(--bg))}.spl i{font-style:normal;color:var(--hl);font-weight:800}
-.spl em{display:none;font-style:normal;font-size:.55em;font-weight:400;color:var(--soft);margin-left:6px}
+.spl{font-size:1.4em;font-weight:500;color:color-mix(in srgb,var(--ink) 62%,var(--bg))}.spl i{font-style:normal;color:var(--hl);font-weight:800}
+.spl.lw{font-size:1.2em}.spl em{display:none;font-style:normal;font-size:.55em;font-weight:400;color:var(--soft);margin-left:6px}
 table.pct .spl em{display:block;margin:1px 0 0;font-size:.5em;line-height:1.15;white-space:normal;max-width:5.5em;margin-left:auto;margin-right:auto}
 tr.playing td{background:color-mix(in srgb,var(--acc) 12%,transparent)}
-@media(min-width:900px){table{font-size:clamp(14px,1.45vw,21px)}th.gh{font-size:15px}td.pic img{width:60px;height:60px}td.snd button{font-size:24px;min-height:52px}}
+@media(min-width:900px){table{font-size:clamp(15px,1.5vw,22px)}th.gh{font-size:15px}td.pic img{width:52px;height:52px}td.snd button{font-size:24px;min-height:52px}}
 footer{padding:4px 16px 8px;font-size:13px;color:var(--soft);text-align:center}
 #credbtn{font:inherit;font-size:13px;color:var(--soft);background:none;border:0;padding:6px 4px;text-decoration:underline}
 
@@ -212,7 +212,7 @@ function wordHTML(tok){let h='',inH=false;tok.forEach(([c,f])=>{if(f&&!inH){h+='
 function pctFor(k,tok){/* percentage of the highlighted spelling, from the live app's data (if it has one) */
   const parts=[];let cur='';tok.forEach(([c,f])=>{if(f)cur+=c;else if(cur){parts.push(cur);cur=''}});if(cur)parts.push(cur);
   const g=parts.map(strip).join('_'),d=SP[k];const x=d.s.find(y=>y[0]===g);return x?pctTxt(pctOf(d,x)):''}
-function wordsCell(k,segs){return tokens(segs).map(t=>`<span class="spl">${wordHTML(t)}<em>${pctFor(k,t)}</em></span>`).join('')}
+function wordsCell(k,segs){return tokens(segs).map(t=>{const w=wordHTML(t);return`<span class="spl${w.replace(/<[^>]*>/g,'').length>=8?' lw':''}">${w}<em>${pctFor(k,t)}</em></span>`}).join('')}
 function buildTable(){
   const np=document.body.classList.contains('nopics')?1:0;
   let h='<table id="tbl"><tbody>';
