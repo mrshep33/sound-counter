@@ -35,10 +35,11 @@ body.tbl #boardwrap{display:none}
 #tablewrap{flex:1;min-height:0;overflow:auto;padding:0 8px 8px}
 #tablewrap[hidden]{display:none}
 table{border-collapse:separate;border-spacing:0;width:100%;max-width:1400px;margin:0 auto;font-size:16px}
-th,td{padding:6px 10px;text-align:center;vertical-align:middle;border-bottom:2px solid color-mix(in srgb,var(--ink) 38%,transparent);border-left:1px solid var(--grid)}
+th,td{padding:6px 10px;text-align:center;vertical-align:middle;border-bottom:4px solid color-mix(in srgb,var(--ink) 38%,transparent);border-left:2px solid var(--grid)}
 th:first-child,td:first-child{border-left:0}
-th.sec,td.sec{border-left:3px solid var(--soft)}
-th.gh{border-bottom:2px solid var(--soft)}
+th.sec,td.sec{border-left:2px solid color-mix(in srgb,var(--ink) 55%,transparent)}
+th.gh{border-bottom:4px solid color-mix(in srgb,var(--ink) 38%,transparent)}
+tr.hd th{border-top:9px solid var(--ink)}tr.hd:first-child th{border-top:0}tr.glast td{border-bottom:0}
 th.gh{background:var(--c);font-size:13px;font-weight:700;color:var(--ink)}
 th.first{font-size:15px;text-align:center}
 @media(prefers-color-scheme:dark){th.gh{color:#2B1B1B}tr.g4 th.gh{color:var(--ink)}}
@@ -190,12 +191,12 @@ function buildTable(){
   const np=document.body.classList.contains('nopics')?1:0;
   let h='<table id="tbl"><tbody>';
   SHEET.forEach(g=>{
-    h+=`<tr class="g${g.g}"><th class="gh first" colspan="${3-np}">${g.name}</th>`;
+    h+=`<tr class="g${g.g} hd"><th class="gh first" colspan="${3-np}">${g.name}</th>`;
     if(g.hdr.length)h+=g.hdr.map(([n,a,b],i)=>`<th class="gh sec ty ty-${TYPE_OF(n)}" colspan="${COLS.indexOf(b)-COLS.indexOf(a)+1}">${n}</th>`).join('');else h+=`<th class="gh" colspan="8"></th>`;
     h+='</tr>';
     const starts=new Set(g.hdr.map(x=>x[1])),tyOf={};g.hdr.forEach(([n,a,b])=>{for(let q=COLS.indexOf(a);q<=COLS.indexOf(b);q++)tyOf[COLS[q]]=TYPE_OF(n)});
-    g.rows.forEach(r=>{
-      h+=`<tr class="g${g.g}"><td class="snd"><button type="button" data-k="${r.k}" aria-label="Hear ${r.sym}">${r.sym}</button></td><td class="pic"><img src="${IMG[r.k]}" alt=""></td><td class="kw">${wordsCell(r.k,r.kw)}</td>`+
+    g.rows.forEach((r,ri)=>{
+      h+=`<tr class="g${g.g}${ri==g.rows.length-1?' glast':''}"><td class="snd"><button type="button" data-k="${r.k}" aria-label="Hear ${r.sym}">${r.sym}</button></td><td class="pic"><img src="${IMG[r.k]}" alt=""></td><td class="kw">${wordsCell(r.k,r.kw)}</td>`+
       (()=>{let skip=0;return[...COLS].map(c=>{if(skip>0){skip--;return''}const v=r.cells[c];const tcl=`ty ty-${tyOf[c]||'none'}${starts.has(c)?' sec':''}`;if(!v)return`<td class="${tcl}"></td>`;const note=v.map(x=>x[0]).join('');if(/ sounds like /.test(note)){skip=2;return`<td class="note ${tcl}" colspan="3">${note}</td>`}return`<td class="${tcl}">${wordsCell(r.k,v)}</td>`}).join('')})()+'</tr>'});
   });
   $('tablewrap').innerHTML=h+'</tbody></table>';
