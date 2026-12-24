@@ -53,8 +53,11 @@ main{max-width:1000px;margin:0 auto;padding:14px 16px 40px}
 .cb:disabled{opacity:.35;box-shadow:none;cursor:default}
 #how.score{font-size:30px!important}
 .bins{width:100%;display:flex;justify-content:center;margin:0 auto}
+.spk{position:absolute;top:2px;left:calc(50% + var(--D,170px)/2 - 34px);z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--acc);display:grid;place-items:center;padding:0;box-shadow:0 2px 6px #0004}
+.bin>button.spk{width:40px;height:40px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--line)}
+.spk svg{width:20px;height:20px;fill:currentColor}
 .or{align-self:flex-start;margin-top:calc(var(--D,170px)/2 - 16px);font-size:20px;font-weight:600;color:var(--soft);padding:0 10px}
-.bin{flex:1 1 0;padding:2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bin{position:relative;flex:1 1 0;padding:2px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .bin>button{border:0;background:none;display:flex;justify-content:center;padding:2px;border-radius:50%}
 
 .bin>button{width:100%}
@@ -159,7 +162,7 @@ function start(){
   S.total=S.cards.length;bins.forEach(b=>S.placed[b]=[]);sel=null;
   $('setup').hidden=true;$('play').hidden=false;$('back').hidden=false;
   
-  $('bins').innerHTML=bins.map(b=>`<div class="bin" data-k="${b}"><button aria-label="${LAB[b]}: tap to place the selected word, or to hear the sound">${bub(b)}</button><div class="placed"></div></div>`).join('<span class="or">or</span>');
+  $('bins').innerHTML=bins.map(b=>`<div class="bin" data-k="${b}"><button aria-label="${LAB[b]}: tap to place the selected word, or to hear the sound">${bub(b)}</button><button class="spk" aria-label="Hear ${LAB[b]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button><div class="placed"></div></div>`).join('<span class="or">or</span>');
   drawPool();drawCtl();fitLayout();
 }
 const scale=()=>Math.max(1,Math.min(innerWidth/390,innerHeight/600,1.6));
@@ -240,7 +243,7 @@ function hint(){
 }
 $('pool').addEventListener('click',e=>{if(dragMoved)return;const b=e.target.closest('.card');if(!b)return;const id=+b.dataset.id;sel=sel===id?null:id;drawPool()});
 $('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='chk')check();else if(b.id==='hint')hint();else if(b.id==='again')start()});
-$('bins').addEventListener('click',e=>{if(dragMoved)return;const w=e.target.closest('.w');if(w){unplace(+w.dataset.id);return}const b=e.target.closest('.bin>button');if(!b)return;const k=b.parentNode.dataset.k;if(sel===null)say(k);else place(sel,k)});
+$('bins').addEventListener('click',e=>{if(dragMoved)return;const sp=e.target.closest('.spk');if(sp){say(sp.parentNode.dataset.k);return}const w=e.target.closest('.w');if(w){unplace(+w.dataset.id);return}const b=e.target.closest('.bin>button');if(!b)return;const k=b.parentNode.dataset.k;if(sel===null)say(k);else place(sel,k)});
 /* drag a card onto a bin (a tap still selects) */
 let drag=null,dragMoved=false;
 const grab=e=>{const b=e.target.closest('.card,.w');if(!b||e.button>0||S.phase!=='sort')return;const r=b.getBoundingClientRect();drag={b,chip:b.classList.contains('w'),id:+b.dataset.id,x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,w:r.width,h:r.height,on:false,pid:e.pointerId};dragMoved=false};
