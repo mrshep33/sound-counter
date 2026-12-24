@@ -155,7 +155,7 @@ function start(){
   const take=[];const per=Math.ceil(ROUND/bins.length);
   bins.forEach(b=>take.push(...by[b].splice(0,per)));
   const rest=shuffle(bins.flatMap(b=>by[b]));while(take.length<ROUND&&rest.length)take.push(rest.pop());
-  S={cards:shuffle(take.slice(0,ROUND)).map((f,i)=>({...f,id:i,at:null,wrong:false})),placed:{},total:0,phase:'sort'};
+  S={cards:shuffle(take.slice(0,ROUND)).map((f,i)=>({...f,id:i,at:null,wrong:false})),placed:{},total:0,phase:'sort',scored:false,hinted:false};
   S.total=S.cards.length;bins.forEach(b=>S.placed[b]=[]);sel=null;
   $('setup').hidden=true;$('play').hidden=false;$('back').hidden=false;
   
@@ -182,7 +182,7 @@ function drawPool(){
   document.body.classList.toggle('armed',sel!==null);
 }
 const flash=(el,cls,ms)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms)};
-function chipHTML(c,k){const hit=c.sis;return`<button class="w${c.wrong?' miss':''}" data-id="${c.id}" aria-label="${show(c.W.w)}" style="--d:${Math.round(CS*Math.max(40,show(c.W.w).length*8+20))}px;font-size:${(14*CS).toFixed(1)}px">`+c.W.segs.map((s,i)=>hit.has(i)?`<u>${s[0]}</u>`:s[0]).join('')+'</button>'}
+function chipHTML(c,k){const hit=c.sis;return`<button class="w${c.wrong?' miss':''}" data-id="${c.id}" aria-label="${show(c.W.w)}" style="--d:${Math.round(CS*Math.max(40,show(c.W.w).length*8+20))}px;font-size:${(14*CS).toFixed(1)}px">`+show(c.W.w)+'</button>'}
 /* Placed words cling in a tight cluster under the sound bubble (like the octopus egg's bubbles): each new bubble
    settles at the free spot touching the others that is closest to the bottom-centre of the big bubble. */
 function layoutBin(k){
@@ -203,44 +203,53 @@ function layoutBin(k){
 addEventListener('resize',relayout);
 function place(id,k){
   const c=S.cards.find(x=>x.id===id);if(!c||S.phase!=='sort')return;
+  resetFeedback();
   S.cards=S.cards.filter(x=>x!==c);S.placed[k].push(c);c.at=k;
   document.querySelector(`.bin[data-k="${k}"] .placed`).insertAdjacentHTML('beforeend',chipHTML(c,k));layoutBin(k);
   sel=null;drawPool();drawCtl();say(k);
 }
-/* Nothing says right or wrong until the learner taps Check (or Reveal). Tapping a placed word takes it back. */
+/* Nothing says right or wrong until the learner taps Check (Hint comes after a Check that is not perfect). Tapping a placed word takes it back. */
 function unplace(id){
   if(S.phase!=='sort')return;
   for(const k of bins){const i=S.placed[k].findIndex(c=>c.id===id);if(i<0)continue;
+    resetFeedback();
     const [c]=S.placed[k].splice(i,1);c.at=null;S.cards.push(c);
     document.querySelector(`.bin[data-k="${k}"] .placed`).innerHTML=S.placed[k].map(x=>chipHTML(x,k)).join('');layoutBin(k);
     sel=null;drawPool();drawCtl();return}
 }
 function moveChip(id,k){
   for(const j of bins){const i=S.placed[j].findIndex(c=>c.id===id);if(i<0)continue;
+    resetFeedback();
     const [c]=S.placed[j].splice(i,1);S.placed[k].push(c);c.at=k;if(j!==k)say(k);renderChips();return}
 }
 const renderChips=()=>{bins.forEach(k=>{document.querySelector(`.bin[data-k="${k}"] .placed`).innerHTML=S.placed[k].map(c=>chipHTML(c,k)).join('');layoutBin(k)})};
 function drawCtl(){
-  const sec=n=>`<button class="cb sec" id="rev">Reveal</button>`;
-  $('ctl').innerHTML=S.phase==='sort'?`<button class="cb sec" id="rev">Reveal</button><button class="cb" id="chk" ${S.cards.length?'disabled':''}>Check</button>`
-   :`${S.phase==='checked'&&S.total>S.right?'<button class="cb sec" id="rev">Reveal</button>':''}<button class="cb" id="again">Sort again</button>`;
+  $('ctl').innerHTML=S.phase==='done'?'<button class="cb" id="again">Sort again</button>'
+   :`${S.scored&&!S.hinted?'<button class="cb sec" id="hint">Hint</button>':''}<button class="cb" id="chk" ${S.cards.length?'disabled':''}>Check</button>`;
+}
+/* Any change after a Check clears the score and the hint, so the learner re-sorts and checks again. */
+function resetFeedback(){
+  if(!S.scored&&!S.hinted)return;
+  const marked=S.hinted;S.scored=false;S.hinted=false;
+  for(const k of bins)for(const c of S.placed[k])c.wrong=false;
+  $('how').textContent='Connect the word to its vowel sound.';$('how').classList.remove('score');
+  if(marked)renderChips();
 }
 function check(){
   if(S.cards.length||S.phase!=='sort')return;
-  S.phase='checked';S.right=0;
-  for(const k of bins)for(const c of S.placed[k]){c.wrong=!c.acc.includes(k);if(!c.wrong)S.right++}
+  S.right=0;S.scored=true;S.hinted=false;
+  for(const k of bins)for(const c of S.placed[k]){c.wrong=false;if(c.acc.includes(k))S.right++}
   $('how').textContent=`${S.right}/${S.total}`;$('how').classList.add('score');
+  if(S.right===S.total)S.phase='done';
   renderChips();drawCtl();
 }
-function reveal(){
-  const was=S.phase;S.phase='revealed';
-  S.cards.forEach(c=>{S.placed[c.acc[0]].push(c);c.at=c.acc[0]});S.cards=[];
-  for(const k of bins.slice())for(const c of S.placed[k].slice())if(!c.acc.includes(k)){S.placed[k].splice(S.placed[k].indexOf(c),1);S.placed[c.acc[0]].push(c);c.at=c.acc[0]}
-  if(was==='sort')$('how').textContent='Here is how the words sort.';
-  drawPool();renderChips();drawCtl();
+function hint(){
+  if(!S.scored||S.hinted)return;S.hinted=true;
+  for(const k of bins)for(const c of S.placed[k])c.wrong=!c.acc.includes(k);
+  renderChips();drawCtl();
 }
 $('pool').addEventListener('click',e=>{if(dragMoved)return;const b=e.target.closest('.card');if(!b)return;const id=+b.dataset.id;sel=sel===id?null:id;drawPool()});
-$('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='chk')check();else if(b.id==='rev')reveal();else if(b.id==='again')start()});
+$('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='chk')check();else if(b.id==='hint')hint();else if(b.id==='again')start()});
 $('bins').addEventListener('click',e=>{if(dragMoved)return;const w=e.target.closest('.w');if(w){unplace(+w.dataset.id);return}const b=e.target.closest('.bin>button');if(!b)return;const k=b.parentNode.dataset.k;if(sel===null)say(k);else place(sel,k)});
 /* drag a card onto a bin (a tap still selects) */
 let drag=null,dragMoved=false;
