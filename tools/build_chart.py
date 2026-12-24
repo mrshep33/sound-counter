@@ -8,7 +8,9 @@ idx = (root / 'index.html').read_text()
 def line(prefix):
     m = re.search(r'^' + re.escape(prefix) + r'.*$', idx, re.M); assert m, prefix; return m.group(0)
 sp = re.search(r'^const SP=\{.*?^\};', idx, re.M | re.S).group(0)
-data = '\n'.join([line('const IMG='), line('const LAB='), sp, line('const pctOf='), line('const pctTxt=')])
+import json
+sheet = 'const SHEET=' + json.dumps(json.load(open(root / 'tools' / 'classroom_sheet.json')), ensure_ascii=False) + ';'
+data = '\n'.join([line('const IMG='), line('const LAB='), sp, line('const pctOf='), line('const pctTxt='), sheet])
 tpl = (root / 'tools' / 'chart_template.html').read_text()
 def make(audio_js):
     return tpl.replace('/*DATA*/', data + '\n' + audio_js)

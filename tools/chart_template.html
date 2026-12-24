@@ -42,7 +42,10 @@ td.snd{width:1%;white-space:nowrap}
 td.snd button{border:0;border-radius:10px;background:var(--c);padding:6px 10px;font-weight:700;font-size:18px;min-width:56px;min-height:44px}
 td.pic{width:1%;padding:2px 6px}td.pic img{width:44px;height:44px;object-fit:contain;display:block}
 body.nopics td.pic,body.nopics th.pic{display:none}
-td.kw{width:1%;white-space:nowrap;color:var(--soft)}
+td.kw{white-space:nowrap}td.note{font-size:.6em;color:var(--soft);font-style:italic}
+td.snd{position:sticky;left:0;z-index:1;background:var(--bg)}td.snd button{display:block}
+td:empty{padding:0}.spl{display:inline-block;margin:2px 12px 2px 0;white-space:nowrap}
+tr.playing td.snd{background:var(--bg)}
 .spl{display:inline-block;margin:2px 12px 2px 0}
 .spl{font-size:1.3em;font-weight:600}.spl span{color:var(--ink)}.spl i{font-style:normal;color:var(--acc);font-weight:700}
 .spl em{display:none;font-style:normal;font-size:.55em;font-weight:400;color:var(--soft);margin-left:6px}
@@ -109,10 +112,9 @@ body.nopics .ph img,body.nopics .ph small{display:none}
   .sc2{display:flex;align-items:baseline;gap:7px;padding:4px 10px;min-width:0;text-align:left;border-radius:10px}
   .sc2 .gr{font-size:18px}.sc2 .wd{font-size:13px}.sc2 .wd br{display:none}
   .sc2 .pc{margin:0}.sc2 .bar2{display:none}
-  th.kwh,td.kw{display:none}
-  table{font-size:14px}th,td{padding:5px 5px}td.pic img{width:34px;height:34px}
+    table{font-size:14px}th,td{padding:5px 5px}td.pic img{width:34px;height:34px}
   td.snd button{min-width:50px;font-size:16px;padding:4px 6px}
-  table{table-layout:fixed}td.snd{width:64px}td.pic{width:42px}th.first{width:106px}th.gh{font-size:12px}.spl{display:block;margin:3px 0;font-size:1.2em}table.pct .spl em{display:block;margin:0}td{overflow-wrap:anywhere}
+  #tablewrap table{min-width:820px}th.gh{font-size:12px}table{font-size:15px}
 }
 /* wide screens: panel always visible beside the board */
 @media(min-width:900px) and (min-height:480px){
@@ -174,18 +176,26 @@ function setPics(on){document.body.classList.toggle('nopics',!on);$('pics').setA
 $('pics').addEventListener('click',()=>setPics($('pics').getAttribute('aria-pressed')!=='true'));
 setPics(store.get('soundcounter.chartpics','on')==='on');
 
-/* table view (mimics the classroom sheet: spelling patterns as columns) */
-const COLS=[['Closed syllables','Vowel teams'],['Open syllables','v_e syllables','Vowel teams'],['Vowel teams'],['r-Controlled syllables'],['Spellings']];
-const TORDER=[0,1,3,2,4];/* sheet order: short, long, r-controlled, diphthongs & misfits, schwa */
-function colOf(gi,g){g=String(g);if(gi===0)return g.length===1?0:1;if(gi===1)return g.includes('_')?1:g.length===1?0:2;return 0}
+/* table view: content copied from Shep's classroom sheet (tools/classroom_sheet.json), laid out as in the sheet */
+const COLS='EFGHIJKL';
+const strip=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function tokens(segs){/* split a cell into words, keeping which letters are highlighted */
+  const out=[];let cur=null;
+  segs.forEach(([t,h])=>[...t].forEach(ch=>{if(/\s/.test(ch)){cur=null;return}if(!cur){cur=[];out.push(cur)}cur.push([ch,h])}));return out}
+function wordHTML(tok){let h='',inH=false;tok.forEach(([c,f])=>{if(f&&!inH){h+='<i>';inH=true}if(!f&&inH){h+='</i>';inH=false}h+=c});return h+(inH?'</i>':'')}
+function pctFor(k,tok){/* percentage of the highlighted spelling, from the live app's data (if it has one) */
+  const parts=[];let cur='';tok.forEach(([c,f])=>{if(f)cur+=c;else if(cur){parts.push(cur);cur=''}});if(cur)parts.push(cur);
+  const g=parts.map(strip).join('_'),d=SP[k];const x=d.s.find(y=>y[0]===g);return x?pctTxt(pctOf(d,x)):''}
+function wordsCell(k,segs){return tokens(segs).map(t=>`<span class="spl">${wordHTML(t)}<em>${pctFor(k,t)}</em></span>`).join('')}
 function buildTable(){
   let h='<table id="tbl"><tbody>';
-  TORDER.forEach(gi=>{const name=GRP[gi][0],keys=GRP[gi][1],cn=COLS[gi],span=i=>i===cn.length-1?` colspan="${4-cn.length}"`:'';
-    h+=`<tr class="g${gi}"><th class="gh first" colspan="2">${name}</th><th class="gh kwh">Key word</th>`+cn.map((c,i)=>`<th class="gh"${span(i)}>${c}</th>`).join('')+'</tr>';
-    keys.forEach(k=>{const d=SP[k],cells=cn.map(()=>[]);
-      [...d.s].sort((a,b)=>(pctOf(d,b)??-1)-(pctOf(d,a)??-1)||b[2]-a[2]).forEach(x=>cells[colOf(gi,x[0])].push(x));
-      h+=`<tr class="g${gi}"><td class="snd"><button type="button" data-k="${k}" aria-label="Hear ${lab(k)}, ${d.n}">${lab(k)}</button></td><td class="pic"><img src="${IMG[k]}" alt=""></td><td class="kw">${d.n}</td>`+
-      cells.map((c,i)=>`<td${span(i)}>${c.map(x=>{const p=pctOf(d,x),w=String(x[1]).split(',').map(s=>hl(s.trim(),x[0])).join(', ');return`<span class="spl"><span>${w}</span><em>${pctTxt(p)}</em></span>`}).join('')}</td>`).join('')+'</tr>'});
+  SHEET.forEach(g=>{
+    h+=`<tr class="g${g.g}"><th class="gh first" colspan="3">${g.name}</th>`;
+    if(g.hdr.length)h+=g.hdr.map(([n,a,b])=>`<th class="gh" colspan="${COLS.indexOf(b)-COLS.indexOf(a)+1}">${n}</th>`).join('');else h+=`<th class="gh" colspan="8"></th>`;
+    h+='</tr>';
+    g.rows.forEach(r=>{
+      h+=`<tr class="g${g.g}"><td class="snd"><button type="button" data-k="${r.k}" aria-label="Hear ${r.sym}">${r.sym}</button></td><td class="pic"><img src="${IMG[r.k]}" alt=""></td><td class="kw">${wordsCell(r.k,r.kw)}</td>`+
+      (()=>{let skip=0;return[...COLS].map(c=>{if(skip>0){skip--;return''}const v=r.cells[c];if(!v)return'<td></td>';const note=v.map(x=>x[0]).join('');if(/ sounds like /.test(note)){skip=2;return`<td class="note" colspan="3">${note}</td>`}return`<td>${wordsCell(r.k,v)}</td>`}).join('')})()+'</tr>'});
   });
   $('tablewrap').innerHTML=h+'</tbody></table>';
   $('tablewrap').addEventListener('click',e=>{const b=e.target.closest('td.snd button');if(!b)return;say(b.dataset.k);const r=b.closest('tr');document.querySelectorAll('tr.playing').forEach(x=>x.classList.remove('playing'));r.classList.add('playing');setTimeout(()=>r.classList.remove('playing'),900)})}
