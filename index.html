@@ -594,7 +594,7 @@ function groupLayout(W,H){
   return{D,pos,tit}}
 function sizeBalls(){endRise();
   const F=$('field'),W=F.clientWidth,H=F.clientHeight;F.querySelectorAll('.glab').forEach(e=>e.remove());
-  const sb=balls.filter(b=>!b.menu),mb=Math.max(66,Math.min(92,W*.085+30)),MS={practice:mb,sort:mb*.84,by:Math.max(34,mb*.5),bump:Math.max(66,mb*.98),saver:Math.max(62,mb*.9),all:Math.max(62,mb*.92),psub:Math.max(58,mb*.86)};balls.filter(b=>b.menu).forEach(b=>{const d=MS[b.menu];b.r=d/2;b.tx=null;b.el.style.width=b.el.style.height=d+'px';b.el.style.setProperty('--d',d+'px')});
+  const sb=balls.filter(b=>!b.menu),mb=Math.max(66,Math.min(92,W*.085+30)),MS={practice:mb,sort:mb*.84,by:Math.max(34,mb*.5),bump:Math.max(66,mb*.98),saver:Math.max(62,mb*.9),all:Math.max(62,mb*.92),psub:Math.max(58,mb*.86)};balls.filter(b=>b.menu).forEach(b=>{const d=MS[b.menu];b.r=d/2;b.tx=b.menu==='practice'?W/2:null;b.ty=b.menu==='practice'?d/2+10:null;b.el.style.width=b.el.style.height=d+'px';b.el.style.setProperty('--d',d+'px')});
   if(grouped){
     const gOf=k=>GRP.findIndex(g=>g[1].includes(k));
     const ab=balls.find(b=>b.menu==='all'),sbt=balls.find(b=>b.menu==='sort');
@@ -629,7 +629,7 @@ function drawField(){
   F.insertAdjacentHTML('beforeend',`<button class="bub mb" data-menu="sort"><b>${grouped?'Unsort':'Sort'}</b></button><button class="bub mb" data-menu="practice"><b>Practice</b></button><button class="bub mb" data-menu="by" aria-label="by Mr. Shep, credits"><b>by Mr. Shep</b></button><button class="bub mb" data-menu="bump" aria-pressed="${!gOff}" aria-label="Bump sounds"><b>${gOff?'Bump Sounds Off':'Bump Sounds On'}</b></button><button class="bub mb pop" data-menu="all" aria-label="Show all vowels"><b>All Vowels</b></button><button class="bub mb" data-menu="saver" aria-label="Start screensaver"><b><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="12" width="48" height="40" rx="7"/><path d="M8 22c5-3 8-3 12 0s8 3 12 0 8-3 12 0 8 3 12 0"/><ellipse cx="29" cy="37" rx="10" ry="6.5"/><path d="M39 37l9-7v14z"/><circle cx="24" cy="35.5" r="1.4" fill="currentColor" stroke="none"/><path d="M15 52V42M15 46c-3-2-3-5-2-7"/><circle cx="43" cy="26" r="1.8"/></svg></b></button>`);
   const els=[...F.children];
   balls=ORDER.map((k,i)=>({el:els[i],k,kind:KIND[k],r:free[i]/2,x:free[i]/2+(p[i][0]-x0)/(x1-x0)*(W-free[i]),y:free[i]/2+(p[i][1]-y0)/(y1-y0)*(H-free[i]),vx:0,vy:0})).map(b=>(b.hx=b.x,b.hy=b.y,b));
-  const mk=(i,m,g,mass,x,y)=>({el:els[i],menu:m,g,mass,r:20,x,y,vx:0,vy:0});balls.push(mk(19,'sort',-.32,.4,W/2,H*.2),mk(20,'practice',.38,5,W*.3,H*.8),mk(21,'by',.5,40,W*.7,H*.85),mk(22,'bump',-.32,.4,W*.86,H*.1),Object.assign(mk(23,'all',-.32,.4,W/2,H*.12),{out:true}),mk(24,'saver',.3,3,W*.4,H*.78));
+  const mk=(i,m,g,mass,x,y)=>({el:els[i],menu:m,g,mass,r:20,x,y,vx:0,vy:0});balls.push(mk(19,'sort',-.32,.4,W/2,H*.2),mk(20,'practice',.38,60,W/2,50),mk(21,'by',.5,40,W*.7,H*.85),mk(22,'bump',-.32,.4,W*.86,H*.1),Object.assign(mk(23,'all',-.32,.4,W/2,H*.12),{out:true}),mk(24,'saver',.3,3,W*.4,H*.78));
   sizeBalls();if(saver)applySaver();render();startPhysics();
 }
 const render=()=>{for(const b of balls)b.el.style.translate=`${b.x-b.r}px ${b.y-b.r}px`};
@@ -862,7 +862,7 @@ function startPhysics(){
     for(const b of balls){if(b===D||b.out)continue;
       if(!rm&&b.tx==null){b.vx+=(Math.random()-.5)*.03*dt;b.vy+=(Math.random()-.5)*.03*dt;if(!b.menu)persTick(b,now,balls,H,dt)}
       if(b.tx!=null){b.vx+=(b.tx-b.x)*.006*dt;b.vy+=(b.ty-b.y)*.006*dt;const f2=Math.pow(.955,dt);b.vx*=f2;b.vy*=f2}
-      if(b.menu&&b.tx==null){b.vy+=b.g*dt;if(b.menu==='sort'||b.menu==='all')b.vx+=(W/2-b.x)*.003*dt;else if(b.menu==='bump')b.vx+=(W-b.r-14-b.x)*.003*dt}const f=Math.pow(.992,dt);b.vx*=f;b.vy*=f;const sp=Math.hypot(b.vx,b.vy);if(sp>28){b.vx*=28/sp;b.vy*=28/sp}
+      if(b.menu&&b.tx==null){b.vy+=b.g*dt;if(b.menu==='sort'||b.menu==='all')b.vx+=(W*.2-b.x)*.003*dt;else if(b.menu==='bump')b.vx+=(W-b.r-14-b.x)*.003*dt}const f=Math.pow(.992,dt);b.vx*=f;b.vy*=f;const sp=Math.hypot(b.vx,b.vy);if(sp>28){b.vx*=28/sp;b.vy*=28/sp}
       b.x+=b.vx*dt;b.y+=b.vy*dt;
       if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx)*.8}if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx)*.8}
       if(b.menu==='rise'){if(b.y<-b.r*2)setTimeout(endRise,0)}else if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy)*.8}if(b.y>H-b.r){b.y=H-b.r;b.vy=-Math.abs(b.vy)*.8}}
@@ -1047,14 +1047,12 @@ $('saverback').addEventListener('click',stopSaver);
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)fsOn=true;else if(fsOn){fsOn=false;stopSaver()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&saver)wakeOn()});
 var subT=0;
-function closeSubs(){clearTimeout(subT);for(const b of balls.filter(x=>x.menu==='psub')){b.el.remove();balls.splice(balls.indexOf(b),1)}
-  const p=balls.find(x=>x.menu==='practice');if(p&&p.m0!=null){p.mass=p.m0;p.m0=null;p.tx=null;p.ty=null}}
+function closeSubs(){clearTimeout(subT);for(const b of balls.filter(x=>x.menu==='psub')){b.el.remove();balls.splice(balls.indexOf(b),1)}}
 /* Practice opens two little bubbles: one for counting vowels, one for splitting syllables. */
 function openSubs(){
   const p=balls.find(x=>x.menu==='practice');if(!p)return;
   const F=$('field'),W=F.clientWidth,H=F.clientHeight,mb=Math.max(66,Math.min(92,W*.085+30)),d=Math.round(mb*1.3),r=d/2,rm=matchMedia('(prefers-reduced-motion:reduce)').matches,gap=10;
-  /* Practice rises to the top and the option bubbles fan out below it, bigger, in rows that can grow as modes are added */
-  if(p.m0==null)p.m0=p.mass;p.mass=60;p.tx=W/2;p.ty=p.r+10;
+  /* Practice lives at the top; its option bubbles fan out below it, bigger, in rows that can grow as modes are added */
   const modes=[['vowels','Vowels'],['syl','Syllables']],per=Math.max(1,Math.floor((W-16+gap)/(d+gap)));
   modes.forEach(([k,t],i)=>{
     const row=Math.floor(i/per),inRow=Math.min(per,modes.length-row*per),col=i-row*per,x0=W/2-((inRow-1)*(d+gap))/2;
