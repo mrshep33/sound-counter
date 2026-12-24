@@ -114,7 +114,13 @@ const show=w=>w==='i'?'I':w;
 const WORDS=WORDS_RAW.map(([w,segs,alt])=>{const pos=[];segs.forEach((s,si)=>s[1].forEach(p=>{if(p in LAB)pos.push({k:p,si,opts:[p,...(alt[p]||[])]})}));return{w,segs,pos}});
 let bins=[],sel=null,S=null,lim=0;
 /* sound */
-let cur=null;const say=k=>{try{if(cur){cur.pause()}cur=new Audio(AUD[k]);cur.play().catch(()=>{})}catch(_){}};
+/* Sound: Web Audio (reliable on iPad once the first tap has woken it), with a plain <audio> fallback. */
+let cur=null,AC=null,SRCN=null;const BUF={};
+const wake=()=>{if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();
+  Object.keys(AUD).forEach(k=>fetch(AUD[k]).then(r=>r.arrayBuffer()).then(ab=>new Promise((ok,no)=>{const q=AC.decodeAudioData(ab,ok,no);q&&q.catch&&q.catch(no)})).then(b=>{BUF[k]=b}).catch(()=>{}))}catch(_){AC=null}};
+addEventListener('pointerdown',wake,{capture:true});
+const say=k=>{try{if(AC&&BUF[k]){if(AC.state==='suspended')AC.resume();if(SRCN){try{SRCN.stop()}catch(_){}}const n=AC.createBufferSource();n.buffer=BUF[k];n.connect(AC.destination);n.start();SRCN=n;return}
+  if(cur)cur.pause();cur=new Audio(AUD[k]);cur.play().catch(()=>{})}catch(_){}};
 /* which words can be sorted into these bins, and into which bin(s)? */
 function fit(W){
   const m=W.pos.map(p=>({p,acc:p.opts.filter(k=>bins.includes(k))})).filter(x=>x.acc.length);
@@ -156,15 +162,15 @@ function start(){
   $('bins').innerHTML=bins.map(b=>`<div class="bin" data-k="${b}"><button aria-label="${LAB[b]}: tap to place the selected word, or to hear the sound">${bub(b)}</button><div class="placed"></div></div>`).join('<span class="or">or</span>');
   drawPool();drawCtl();fitLayout();
 }
-const scale=()=>Math.max(1,Math.min(innerWidth/390,innerHeight/711,1.2));
+const scale=()=>Math.max(1,Math.min(innerWidth/390,innerHeight/600,1.6));
 let CS=1;   /* chip scale: grows with the sound bubbles */
 /* Fit to the screen: word bubbles wrap into about 3 rows (short drags), sound bubbles as big as the space allows. */
 function fitLayout(){
   const pl=$('pool'),cw=$('play').clientWidth,f=scale();pl.style.maxWidth='';
   const total=[...pl.children].reduce((a,c)=>a+c.offsetWidth+6,0);
-  if(total)pl.style.maxWidth=Math.min(cw,Math.max(280*f,Math.ceil(total/1.8)))+'px';
+  if(total)pl.style.maxWidth=Math.min(cw,Math.max(280*f,Math.ceil(total/1.5)))+'px';
   const n=bins.length,bw=Math.min(cw,1000),colW=(bw-40*(n-1))/n,top=pl.getBoundingClientRect().bottom+scrollY;
-  const reserve=(n===2?170:140)*f,D=Math.max(90,Math.min(colW-6,380,innerHeight-top-12-reserve));
+  const reserve=(n===2?170:140)*f,D=Math.max(90,Math.min(colW-6,250,innerHeight-top-12-reserve));
   $('bins').style.maxWidth=Math.min(bw,n*(D+110))+'px';$('bins').style.setProperty('--D',Math.round(D)+'px');CS=Math.max(1,Math.min(D/170,1.7));
 }
 function relayout(){if(!S||$('play').hidden)return;
@@ -172,7 +178,7 @@ function relayout(){if(!S||$('play').hidden)return;
   bins.forEach(k=>{document.querySelector(`.bin[data-k="${k}"] .placed`).innerHTML=S.placed[k].map(c=>chipHTML(c,k)).join('')});
   fitLayout();bins.forEach(layoutBin)}
 function drawPool(){
-  $('pool').innerHTML=S.cards.map(c=>`<button class="card" data-id="${c.id}" aria-pressed="${sel===c.id}" style="--d:${Math.round(scale()*Math.max(48,show(c.W.w).length*9.5+20))}px;font-size:${(16*scale()).toFixed(1)}px">${show(c.W.w)}</button>`).join('');
+  $('pool').innerHTML=S.cards.map(c=>`<button class="card" data-id="${c.id}" aria-pressed="${sel===c.id}" style="--d:${Math.round(scale()*Math.max(52,show(c.W.w).length*10.5+22))}px;font-size:${(17*scale()).toFixed(1)}px">${show(c.W.w)}</button>`).join('');
   document.body.classList.toggle('armed',sel!==null);
 }
 const flash=(el,cls,ms)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms)};
