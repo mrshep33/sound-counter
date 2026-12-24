@@ -13,11 +13,6 @@ LAB = dict(re.findall(r"(\w+):'([^']*)'", lab))
 EXCLUDE = {'very'}
 words = []
 for w, p, *_ in raw:
-    # Shep's rulings not yet in main's word list (only applied while main still has the old coding)
-    PATCH = {'their': ('th=th ei=short_e r=r', 'th=th ei=long_a r=r'),      # 2026-12-23 long a like cake
-             'escape': ('e=short_i s=s c=k a=long_a p=p e=-', 'e=schwa s=s c=k a=long_a p=p e=-')}  # 2026-12-23 schwa
-    if w in ('all', 'also', 'always', 'already'): p = p.replace('a=aw/short_o', 'a=aw')   # Shep 2026-12-24: al- words are /aw/ only (game still accepts short o too)
-    if w in PATCH and p == PATCH[w][0]: p = PATCH[w][1]
     if w in EXCLUDE: continue
     segs, alt = [], {}
     for s in p.split(' '):

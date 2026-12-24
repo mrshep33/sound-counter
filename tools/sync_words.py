@@ -30,8 +30,9 @@ def entry(r):
     g=[x.strip() for x in r[7].split('|')]; p=[x.strip() for x in r[8].split('|')]
     assert len(g)==len(p),(r[1],'graphemes/sounds do not line up')
     segs=[f"{a}={'-' if b=='-' else snd(b)}" for a,b in zip(g,p)]
-    m=re.match(r'\s*(\d)\w* vowel:\s*(.+)',r[12] or '')
-    if m:   # alternates for the Nth vowel sound
+    for part in (r[12] or '').split(';'):   # e.g. "1st vowel: ŏ; 2nd vowel: ĭ"
+        m=re.match(r'\s*(\d)\w* vowel:\s*(.+)',part)
+        if not m: continue
         idx=int(m.group(1))-1; alts=[SYM[x.strip()] for x in m.group(2).split(',')]
         n=-1
         for i,s in enumerate(segs):
