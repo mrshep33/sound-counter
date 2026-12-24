@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#FFFEF0;--ink:#3A2424;--soft:#7A5252;--line:#E6D3D3;--btn:#F6E7E7;--acc:#2A7F7F;--onacc:#fff;--g:6px}
-@media(prefers-color-scheme:dark){:root{--bg:#2B1B1B;--ink:#FFF8D6;--soft:#D9B8B8;--line:#4A3333;--btn:#3A2626;--acc:#66CCCC;--onacc:#2B1B1B}}
+:root{color-scheme:light dark;--hl:#0A4FD6;--grid:color-mix(in srgb,#3A2424 28%,transparent);--bg:#FFFEF0;--ink:#3A2424;--soft:#7A5252;--line:#E6D3D3;--btn:#F6E7E7;--acc:#2A7F7F;--onacc:#fff;--g:6px}
+@media(prefers-color-scheme:dark){:root{--hl:#7FE8FF;--grid:color-mix(in srgb,#FFF8D6 30%,transparent);--bg:#2B1B1B;--ink:#FFF8D6;--soft:#D9B8B8;--line:#4A3333;--btn:#3A2626;--acc:#66CCCC;--onacc:#2B1B1B}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
@@ -35,7 +35,10 @@ body.tbl #boardwrap{display:none}
 #tablewrap{flex:1;min-height:0;overflow:auto;padding:0 8px 8px}
 #tablewrap[hidden]{display:none}
 table{border-collapse:separate;border-spacing:0;width:100%;max-width:1400px;margin:0 auto;font-size:16px}
-th,td{padding:6px 8px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}
+th,td{padding:6px 10px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--grid);border-left:1px solid var(--grid)}
+th:first-child,td:first-child{border-left:0}
+th.sec,td.sec{border-left:3px solid var(--soft)}
+th.gh{border-bottom:2px solid var(--soft)}
 th.gh{background:var(--c);font-size:13px;font-weight:700;color:var(--ink)}
 th.first{font-size:15px}
 @media(prefers-color-scheme:dark){th.gh{color:#2B1B1B}tr.g4 th.gh{color:var(--ink)}}
@@ -48,11 +51,11 @@ td.snd{position:sticky;left:0;z-index:1;background:var(--bg)}td.snd button{displ
 td:empty{padding:0}.spl{display:inline-block;margin:2px 12px 2px 0;white-space:nowrap}
 tr.playing td.snd{background:var(--bg)}
 .spl{display:inline-block;margin:2px 12px 2px 0}
-.spl{font-size:1.3em;font-weight:600}.spl span{color:var(--ink)}.spl i{font-style:normal;color:var(--acc);font-weight:700}
+.spl{font-size:1.3em;font-weight:500;color:color-mix(in srgb,var(--ink) 62%,var(--bg))}.spl i{font-style:normal;color:var(--hl);font-weight:800}
 .spl em{display:none;font-style:normal;font-size:.55em;font-weight:400;color:var(--soft);margin-left:6px}
 table.pct .spl em{display:inline}
 tr.playing td{background:color-mix(in srgb,var(--acc) 12%,transparent)}
-@media(min-width:900px){table{font-size:21px}th.gh{font-size:15px}td.pic img{width:60px;height:60px}td.snd button{font-size:24px;min-height:52px}}
+@media(min-width:900px){table{font-size:clamp(14px,1.45vw,21px)}th.gh{font-size:15px}td.pic img{width:60px;height:60px}td.snd button{font-size:24px;min-height:52px}}
 footer{padding:4px 16px 8px;font-size:13px;color:var(--soft);text-align:center}
 #credbtn{font:inherit;font-size:13px;color:var(--soft);background:none;border:0;padding:6px 4px;text-decoration:underline}
 
@@ -97,7 +100,7 @@ body.nopics .ph img,body.nopics .ph small{display:none}
 .sc2{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 12px 8px;min-width:84px;text-align:center}
 .sc2 .gr{font-size:22px;font-weight:700}
 .sc2 .wd{font-size:14px;color:var(--soft);margin-top:1px}
-.sc2 .wd i{font-style:normal;color:var(--acc);font-weight:700}
+.sc2 .wd i{font-style:normal;color:var(--hl);font-weight:800}
 .sc2 .pc{display:none;font-size:12px;margin-top:4px}
 .sc2 .bar2{height:4px;border-radius:2px;background:var(--line);margin-top:3px;overflow:hidden}
 .sc2 .bar2 span{display:block;height:100%;background:var(--acc)}
@@ -163,7 +166,7 @@ $('snd').addEventListener('click',()=>{muted=!muted;store.set('soundcounter.soun
 paintSnd();
 
 /* pictures toggle */
-function setPics(on){document.body.classList.toggle('nopics',!on);$('pics').setAttribute('aria-pressed',on);store.set('soundcounter.chartpics',on?'on':'off')}
+function setPics(on){document.body.classList.toggle('nopics',!on);if(window.rebuildTable)rebuildTable();$('pics').setAttribute('aria-pressed',on);store.set('soundcounter.chartpics',on?'on':'off')}
 $('pics').addEventListener('click',()=>setPics($('pics').getAttribute('aria-pressed')!=='true'));
 setPics(store.get('soundcounter.chartpics','on')==='on');
 
@@ -179,17 +182,22 @@ function pctFor(k,tok){/* percentage of the highlighted spelling, from the live 
   const g=parts.map(strip).join('_'),d=SP[k];const x=d.s.find(y=>y[0]===g);return x?pctTxt(pctOf(d,x)):''}
 function wordsCell(k,segs){return tokens(segs).map(t=>`<span class="spl">${wordHTML(t)}<em>${pctFor(k,t)}</em></span>`).join('')}
 function buildTable(){
+  const np=document.body.classList.contains('nopics')?1:0;
   let h='<table id="tbl"><tbody>';
   SHEET.forEach(g=>{
-    h+=`<tr class="g${g.g}"><th class="gh first" colspan="3">${g.name}</th>`;
-    if(g.hdr.length)h+=g.hdr.map(([n,a,b])=>`<th class="gh" colspan="${COLS.indexOf(b)-COLS.indexOf(a)+1}">${n}</th>`).join('');else h+=`<th class="gh" colspan="8"></th>`;
+    h+=`<tr class="g${g.g}"><th class="gh first" colspan="${3-np}">${g.name}</th>`;
+    if(g.hdr.length)h+=g.hdr.map(([n,a,b],i)=>`<th class="gh sec" colspan="${COLS.indexOf(b)-COLS.indexOf(a)+1}">${n}</th>`).join('');else h+=`<th class="gh" colspan="8"></th>`;
     h+='</tr>';
+    const starts=new Set(g.hdr.map(x=>x[1]));
     g.rows.forEach(r=>{
       h+=`<tr class="g${g.g}"><td class="snd"><button type="button" data-k="${r.k}" aria-label="Hear ${r.sym}">${r.sym}</button></td><td class="pic"><img src="${IMG[r.k]}" alt=""></td><td class="kw">${wordsCell(r.k,r.kw)}</td>`+
-      (()=>{let skip=0;return[...COLS].map(c=>{if(skip>0){skip--;return''}const v=r.cells[c];if(!v)return'<td></td>';const note=v.map(x=>x[0]).join('');if(/ sounds like /.test(note)){skip=2;return`<td class="note" colspan="3">${note}</td>`}return`<td>${wordsCell(r.k,v)}</td>`}).join('')})()+'</tr>'});
+      (()=>{let skip=0;return[...COLS].map(c=>{if(skip>0){skip--;return''}const v=r.cells[c];if(!v)return`<td${starts.has(c)?' class="sec"':''}></td>`;const note=v.map(x=>x[0]).join('');if(/ sounds like /.test(note)){skip=2;return`<td class="note${starts.has(c)?' sec':''}" colspan="3">${note}</td>`}return`<td${starts.has(c)?' class="sec"':''}>${wordsCell(r.k,v)}</td>`}).join('')})()+'</tr>'});
   });
   $('tablewrap').innerHTML=h+'</tbody></table>';
-  $('tablewrap').addEventListener('click',e=>{const b=e.target.closest('td.snd button');if(!b)return;say(b.dataset.k);const r=b.closest('tr');document.querySelectorAll('tr.playing').forEach(x=>x.classList.remove('playing'));r.classList.add('playing');setTimeout(()=>r.classList.remove('playing'),900)})}
+  if(pct)$('tbl').classList.add('pct');
+}
+$('tablewrap').addEventListener('click',e=>{const b=e.target.closest('td.snd button');if(!b)return;say(b.dataset.k);const r=b.closest('tr');document.querySelectorAll('tr.playing').forEach(x=>x.classList.remove('playing'));r.classList.add('playing');setTimeout(()=>r.classList.remove('playing'),900)})
+window.rebuildTable=()=>{if($('tbl')){buildTable()}};
 function setView(t){document.body.classList.toggle('tbl',t);$('vb').setAttribute('aria-pressed',!t);$('vt').setAttribute('aria-pressed',t);$('tablewrap').hidden=!t;$('tpct').hidden=!t;store.set('soundcounter.chartview',t?'table':'boxes');
   if(t){if(!$('tbl'))buildTable()}}
 $('vb').onclick=()=>setView(false);$('vt').onclick=()=>setView(true);
