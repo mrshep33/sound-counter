@@ -78,6 +78,8 @@ main{max-width:1000px;margin:0 auto;padding:14px 16px 40px}
 @media(max-width:600px){.track{width:150px}#how{padding-right:66px;font-size:14px;text-align:center}}
 /* done */
 .again{border:0;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#d6fafa,#66cccc 58%,#3fa3a3);color:#06403f;font-weight:700;font-size:15px;box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004}
+.w{touch-action:none;user-select:none;-webkit-user-select:none}
+.w.drag{position:fixed!important;z-index:20;pointer-events:none;animation:none!important;box-shadow:0 8px 24px #0004;scale:1.08}
 .w.miss{outline:2px dashed var(--no);outline-offset:2px}
 [hidden]{display:none!important}
 </style>
@@ -207,6 +209,10 @@ function unplace(id){
     document.querySelector(`.bin[data-k="${k}"] .placed`).innerHTML=S.placed[k].map(x=>chipHTML(x,k)).join('');layoutBin(k);
     sel=null;drawPool();drawCtl();return}
 }
+function moveChip(id,k){
+  for(const j of bins){const i=S.placed[j].findIndex(c=>c.id===id);if(i<0)continue;
+    const [c]=S.placed[j].splice(i,1);S.placed[k].push(c);c.at=k;if(j!==k)say(k);renderChips();return}
+}
 const renderChips=()=>{bins.forEach(k=>{document.querySelector(`.bin[data-k="${k}"] .placed`).innerHTML=S.placed[k].map(c=>chipHTML(c,k)).join('');layoutBin(k)})};
 function drawCtl(){
   const sec=n=>`<button class="cb sec" id="rev">Reveal</button>`;
@@ -229,10 +235,11 @@ function reveal(){
 }
 $('pool').addEventListener('click',e=>{if(dragMoved)return;const b=e.target.closest('.card');if(!b)return;const id=+b.dataset.id;sel=sel===id?null:id;drawPool()});
 $('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='chk')check();else if(b.id==='rev')reveal();else if(b.id==='again')start()});
-$('bins').addEventListener('click',e=>{const w=e.target.closest('.w');if(w){unplace(+w.dataset.id);return}const b=e.target.closest('.bin>button');if(!b)return;const k=b.parentNode.dataset.k;if(sel===null)say(k);else place(sel,k)});
+$('bins').addEventListener('click',e=>{if(dragMoved)return;const w=e.target.closest('.w');if(w){unplace(+w.dataset.id);return}const b=e.target.closest('.bin>button');if(!b)return;const k=b.parentNode.dataset.k;if(sel===null)say(k);else place(sel,k)});
 /* drag a card onto a bin (a tap still selects) */
 let drag=null,dragMoved=false;
-$('pool').addEventListener('pointerdown',e=>{const b=e.target.closest('.card');if(!b||e.button>0)return;const r=b.getBoundingClientRect();drag={b,id:+b.dataset.id,x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,w:r.width,h:r.height,on:false,pid:e.pointerId};dragMoved=false});
+const grab=e=>{const b=e.target.closest('.card,.w');if(!b||e.button>0||S.phase!=='sort')return;const r=b.getBoundingClientRect();drag={b,chip:b.classList.contains('w'),id:+b.dataset.id,x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,w:r.width,h:r.height,on:false,pid:e.pointerId};dragMoved=false};
+$('pool').addEventListener('pointerdown',grab);$('bins').addEventListener('pointerdown',grab);
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;
   if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.on=true;dragMoved=true;drag.b.classList.add('drag');drag.b.style.width=drag.w+'px';drag.b.style.height=drag.h+'px';document.body.classList.add('armed')}
   drag.b.style.left=e.clientX-drag.dx+'px';drag.b.style.top=e.clientY-drag.dy+'px';
@@ -241,7 +248,8 @@ addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;
 const endDrag=e=>{if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;
   if(d.on){const over=document.querySelector('.bin.over');document.querySelectorAll('.bin').forEach(n=>n.classList.remove('over'));
     d.b.classList.remove('drag');d.b.style.cssText='';sel=null;
-    if(over)place(d.id,over.dataset.k);else drawPool();
+    if(d.chip){if(over)moveChip(d.id,over.dataset.k);else unplace(d.id)}
+    else if(over)place(d.id,over.dataset.k);else drawPool();
     setTimeout(()=>dragMoved=false,0)}};
 addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
 const toSetup=()=>{$('play').hidden=true;$('setup').hidden=false;$('back').hidden=true;syncSetup()};
