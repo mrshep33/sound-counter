@@ -53,15 +53,20 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 @keyframes wig{20%{transform:translateX(-6px) rotate(-4deg)}40%{transform:translateX(6px) rotate(4deg)}60%{transform:translateX(-4px) rotate(-2deg)}80%{transform:translateX(4px)}}
 #opts button:disabled{cursor:default}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#adv{display:flex;align-items:center;gap:14px}#adv[hidden]{display:none}
-.ab{border:0;font:inherit;border-radius:50%;display:grid;place-items:center;position:relative;width:58px;height:58px;background:var(--ok);color:var(--okink);box-shadow:inset -3px -5px 8px #0002,0 3px 8px #0004;cursor:pointer;padding:0}
+#qa{display:grid;place-items:center;min-height:0}#qa>*{grid-area:1/1}
+body.pr2 #qa{min-height:64px}
+#adv{display:flex;align-items:center;gap:12px}#adv[hidden]{display:none}
+#help{position:fixed;right:max(14px,4vw);top:calc(14px + env(safe-area-inset-top));z-index:60;width:64px;height:64px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;font:inherit;font-size:12px;font-weight:700;line-height:1.05;background:radial-gradient(circle at 32% 26%,#d6fafa,#66cccc 58%,#3fa3a3);color:#06403f;box-shadow:inset -3px -5px 8px #0002,0 3px 8px #0004;cursor:pointer}
+#help[hidden]{display:none}#help span{max-width:3.6em}
+#helptip{position:fixed;right:max(14px,4vw);top:calc(86px + env(safe-area-inset-top));z-index:60;max-width:min(260px,70vw);margin:0;padding:10px 14px;border-radius:18px;background:var(--ink);color:var(--bg);font-size:15px;line-height:1.3;text-align:left;box-shadow:0 4px 12px #0006}
+#helptip[hidden]{display:none}
+.ab{border:0;font:inherit;border-radius:50%;display:grid;place-items:center;position:relative;width:52px;height:52px;background:var(--ok);color:var(--okink);box-shadow:inset -3px -5px 8px #0002,0 3px 8px #0004;cursor:pointer;padding:0}
 .ab svg{width:46%;height:46%;display:block}
-.ab.am{width:80px;height:80px;background:var(--btn);color:var(--ink);cursor:default}
+.ab.am{width:64px;height:64px;background:var(--btn);color:var(--ink);cursor:default}
 .am svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .am circle{fill:none;stroke-width:6}.am .tr{stroke:#0003}.am .pr{stroke:var(--acc);stroke-linecap:round}
-.am span{position:relative;font-size:28px;font-weight:700}
+.am span{position:relative;font-size:24px;font-weight:700}
 #adv.paused .pr{stroke:var(--no)}
-.act:has(#adv:not([hidden])) #next{display:none}
 #next{font:inherit;font-size:17px;font-weight:600;border:0;border-radius:12px;background:var(--ink);color:var(--bg);padding:12px 28px;min-height:48px;cursor:pointer;visibility:hidden}
 #end{display:none;flex-direction:column;align-items:center;gap:18px;width:min(560px,100%)}
 #score{font-size:clamp(48px,12vw,84px);font-weight:700;line-height:1.05;margin:0}
@@ -152,7 +157,15 @@ body.spl #sw{height:var(--rs);margin:6px 0 0}
 #word:has(.gs.todo) .gs:not(.todo):not(.hit){color:var(--soft);opacity:.5;transition:opacity .3s}
 #word .gs.todo{color:var(--ink);animation:pulse2 1.6s ease-in-out infinite}
 @keyframes pulse2{50%{text-shadow:0 0 .28em color-mix(in srgb,var(--ink) 55%,transparent)}}
-#word .gs.hit{color:var(--acc);animation:pulse .5s ease-in-out 4}
+#word .gs.hit{color:var(--acc);animation:lethit 1s ease-out,pulse .5s ease-in-out 1s 3}
+@keyframes lethit{0%{color:#FFFF99;transform:scale(1)}30%{color:#FFFF99;transform:scale(1.14) translateY(-.05em);text-shadow:0 0 .35em #FFFF99aa}100%{color:var(--acc);transform:scale(1);text-shadow:0 0 0 #FFFF9900}}
+@keyframes cring{0%{box-shadow:inset -4px -6px 10px #0003,0 0 0 0 #FFFF99cc}70%{box-shadow:inset -4px -6px 10px #0003,0 0 0 16px #FFFF9900}100%{box-shadow:inset -4px -6px 10px #0003,0 0 0 0 #FFFF9900}}
+@keyframes cwave{0%,100%{transform:translateY(0);color:inherit}35%{transform:translateY(-.1em) scale(1.06);color:#FFFF99;text-shadow:0 0 .3em #FFFF9988}}
+#word.cele .gs{animation:cwave .8s ease-in-out calc(var(--i,0)*90ms) 1}
+#pick button.ok,#opts button.ok{animation:pulse .5s ease-in-out 6,cring 1.1s ease-out 1}
+#types button[data-t].ok{animation:pulse .5s ease-in-out 2,cring 1.1s ease-out 1}
+.gap.ok::before{animation:pulse .5s ease-in-out 6,cring 1.1s ease-out 1}
+@media(prefers-reduced-motion:reduce){#word .gs.hit,#word.cele .gs,#pick button.ok,#opts button.ok,#types button[data-t].ok,.gap.ok::before{animation:none!important}}
 .row small{color:var(--soft);font-size:16px}
 #mbtn{font:inherit;font-size:14px;border:0;border-radius:10px;background:var(--btn);color:var(--ink);padding:8px 14px;min-height:36px;cursor:pointer}
 #mbtn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -345,11 +358,11 @@ body:not(.chart) main{padding-top:calc(clamp(28px,11vh,110px) + 56px)}
 <div id="sw" hidden></div>
 <div id="syls" hidden></div>
 <div id="reveal" aria-live="polite"><div id="boxes"></div><button id="why" hidden>Why?</button><p id="note" hidden></p></div>
-<p id="q"></p>
+<div id="qa"><p id="q"></p><div id="adv" hidden><button class="ab" id="apause" aria-label="Pause"></button><div class="ab am" role="timer"><svg viewBox="0 0 104 104" aria-hidden="true"><circle class="tr" cx="52" cy="52" r="46"/><circle class="pr" id="apr" cx="52" cy="52" r="46" stroke-dasharray="289"/></svg><span id="an"></span></div><button class="ab" id="anext" aria-label="Next word"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4l10 8-10 8z"/><rect x="16" y="4" width="3.5" height="16" rx="1.5"/></svg></button></div></div><button id="help" hidden aria-expanded="false"><span>What to do?</span></button><p id="helptip" hidden role="status"></p>
 <div id="opts"></div>
 <div id="pick" hidden></div>
 <div id="types" hidden></div>
-<div class="act"><button id="check" hidden>Check</button><button id="next">Next</button><div id="adv" hidden><button class="ab" id="apause" aria-label="Pause"></button><div class="ab am" role="timer"><svg viewBox="0 0 104 104" aria-hidden="true"><circle class="tr" cx="52" cy="52" r="46"/><circle class="pr" id="apr" cx="52" cy="52" r="46" stroke-dasharray="289"/></svg><span id="an"></span></div><button class="ab" id="anext" aria-label="Next word"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4l10 8-10 8z"/><rect x="16" y="4" width="3.5" height="16" rx="1.5"/></svg></button></div></div>
+<div class="act"><button id="check" hidden>Check</button><button id="next">Next</button></div>
 </div>
 <section id="end">
 <p id="score"></p>
@@ -404,6 +417,13 @@ const fresh=(mode,ex)=>{
   return{mode,order:shuffle(o).slice(0,ROUND),size:ROUND,i:0,right:0,miss:[],done:false,t0:Date.now()}};
 const LOGKEY='soundcounter.v1.log';
 const log=r=>{try{const k=LOGKEY,a=JSON.parse(localStorage.getItem(k)||'[]');a.push(r);localStorage.setItem(k,JSON.stringify(a.slice(-5000)))}catch(e){}};
+/* instructions show for the first three words, then become a small "What to do?" bubble */
+const qSeen={};let helpTxt='',helpT=0;
+function setQ(t){const el=$('q'),hb=$('help');clearTimeout(helpT);$('helptip').hidden=true;hb.setAttribute('aria-expanded','false');
+  if(!t){el.textContent='';hb.hidden=!helpTxt;return}
+  qSeen[t]=(qSeen[t]||0)+1;helpTxt=t;
+  if(qSeen[t]>3){el.textContent='';hb.hidden=false}else{el.textContent=t;hb.hidden=true}}
+$('help').addEventListener('click',()=>{const tip=$('helptip');if(!tip.hidden){tip.hidden=true;$('help').setAttribute('aria-expanded','false');return}tip.textContent=helpTxt;tip.hidden=false;$('help').setAttribute('aria-expanded','true');clearTimeout(helpT);helpT=setTimeout(()=>{tip.hidden=true;$('help').setAttribute('aria-expanded','false')},7000)});
 function reveal(W,imgs){
   $('boxes').innerHTML=W.segs.map(s=>{const v=s.ph.filter(x=>x in LAB);const c=v.length?'g v':s.ph.length?'g':'g s';return`<div class="${c}"><b>${(W.w==='i'||W.w==="i'm")&&s.g==='i'?'I':s.g}</b>${v.length?`<small>${v.map(lab).join(' ')}</small>`:''}${imgs?v.map(k=>`<img src="${IMG[k]}" alt="${lab(k)}">`).join(''):''}</div>`}).join('');
   $('note').textContent=(S.mode==='split'?W.brk.split('-').join(' · ')+'. ':'')+why(W);
@@ -414,7 +434,7 @@ function draw(){
   $('play').style.display='contents';$('end').style.display='none';
   const m=S.mode,W=WORDS[S.order[S.i]];
   for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===m);
-  $('q').textContent=Q[m];
+  setQ(Q[m]);document.body.classList.toggle('pr2',m==='combo'||m==='syl');
   $('boxes').innerHTML='';$('why').hidden=true;$('note').hidden=true;
   $('reveal').style.minHeight=m==='combo'?'0':'';  stage=1;const c1=m==='count'||m==='combo';
   const sp=m==='split'||m==='syl';$('word').hidden=sp;$('sw').hidden=!sp;$('syls').hidden=true;$('types').hidden=true;$('opts').hidden=!c1;$('pick').hidden=m!=='id';$('check').hidden=c1;
@@ -435,8 +455,8 @@ function buildPick(W){const alts=[...new Set(Object.values(W.alt).flat())].filte
 const ADV=5,PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>';
 let advT=0,advLeft=0,advPaused=false;
 function advDraw(){$('an').textContent=Math.ceil(advLeft);$('apr').style.strokeDashoffset=289*(1-advLeft/ADV);$('adv').classList.toggle('paused',advPaused);$('apause').innerHTML=advPaused?PLAY:PAUSE;$('apause').setAttribute('aria-label',advPaused?'Resume':'Pause')}
-function stopAdv(){clearInterval(advT);advT=0;$('adv').hidden=true;advPaused=false}
-function startAdv(){stopAdv();advLeft=ADV;$('next').style.visibility='hidden';$('adv').hidden=false;advDraw();let t=Date.now();
+function stopAdv(){clearInterval(advT);advT=0;$('adv').hidden=true;advPaused=false;$('q').style.visibility=''}
+function startAdv(){stopAdv();$('q').style.visibility='hidden';advLeft=ADV;$('next').style.visibility='hidden';$('adv').hidden=false;advDraw();let t=Date.now();
   advT=setInterval(()=>{const n=Date.now(),d=(n-t)/1000;t=n;if(advPaused)return;advLeft-=d;if(advLeft<=0){stopAdv();next();return}advDraw()},100)}
 $('apause').addEventListener('click',()=>{advPaused=!advPaused;advDraw()});
 $('anext').addEventListener('click',()=>{stopAdv();next()});
@@ -445,7 +465,7 @@ function finish(good,ans,extra){
   log({w:W.w,mode:S.mode,ans,ok:good,ms:Date.now()-shownAt,t:Date.now(),...(extra||{})});
   if(good)S.right++;else S.miss.push(S.order[S.i]);
   $('next').style.visibility='visible';
-  if(good)startAdv();else $('next').focus();
+  if(good){if(S.mode==='combo'){const w=$('word');w.querySelectorAll('.gs').forEach((g,i)=>g.style.setProperty('--i',i));w.classList.remove('cele');void w.offsetWidth;w.classList.add('cele')}startAdv()}else $('next').focus();
 }
 function pick(n){
   if(answered)return;
@@ -456,8 +476,8 @@ function pick(n){
 }
 function toID(){
   const W=WORDS[S.order[S.i]];stage=2;answered=false;found=new Set();firstOK=new Set();usedAlt=[];wrongKeys=[];wrong=0;
-  $('reveal').style.minHeight='0';$('opts').hidden=true;$('q').textContent=Q.comboID;
-  $('word').textContent='';
+  $('reveal').style.minHeight='0';$('opts').hidden=true;setQ(Q.comboID);
+  $('word').textContent='';$('word').classList.remove('cele');
   /* vowel + consonant + silent e: the final e works with the long vowel, so it lights up with it */
   const LV=['long_a','long_e','long_i','long_o','long_u','oolong'],eOf={};
   W.segs.forEach((s,i)=>{const c=W.segs[i+1],e=W.segs[i+2];if(e&&i+2===W.segs.length-1&&e.g==='e'&&!e.ph.length&&s.g.length===1&&s.ph.length===1&&LV.includes(s.ph[0])&&c.ph.length&&!c.ph.some(x=>x in LAB))eOf[i+2]=s.ph.filter(x=>x in LAB).join(' ')});
@@ -496,7 +516,7 @@ const TNAME=Object.fromEntries(TYPES.map(t=>[t[0],t[1]]));
 let splitGood=false,splitAns='',tIdx=0,tWrong=0;
 function toTypes(){
   const W=WORDS[S.order[S.i]],ch=W.brk.split('-');stage=3;answered=false;tIdx=0;tWrong=0;
-  const swFs=parseFloat(getComputedStyle($('sw')).fontSize)||40;$('sw').hidden=true;$('check').hidden=true;$('q').textContent=Q.syltype;
+  const swFs=parseFloat(getComputedStyle($('sw')).fontSize)||40;$('sw').hidden=true;$('check').hidden=true;setQ(Q.syltype);
   $('types').before($('syls'));$('types').classList.remove('fin');
   $('types').innerHTML=TYPES.map(([k,n,h],i)=>{const a=(-90+i*360/7)*Math.PI/180,R=40;return `<button data-t="${k}" style="left:${(50+R*Math.cos(a)).toFixed(2)}%;top:${(50+R*Math.sin(a)).toFixed(2)}%;--bd:${(6+i*.7).toFixed(1)}s;--bl:-${(i*1.5).toFixed(1)}s">${h||n}</button>`}).join('');
   $('syls').innerHTML=ch.map((c,i)=>`<span class="sy${i?'':' cur'}" data-i="${i}">${c}<small></small></span>`).join('');$('types').appendChild($('syls'));$('syls').hidden=false;$('types').hidden=false;
