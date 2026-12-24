@@ -11,14 +11,11 @@
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:2px max(16px,4vw);border-bottom:1px solid var(--line)}
-h1{font-size:18px;margin:0;font-weight:700}
-h1 small{font-weight:400;color:var(--soft);font-size:13px;margin-left:8px}
 button{font:inherit;color:inherit;cursor:pointer}
-.link{border:0;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#d6fafa,#66cccc 58%,#3fa3a3);color:#06403f;font-weight:700;font-size:11px;line-height:1.1;padding:0;box-shadow:inset -3px -4px 8px #0003,0 3px 8px #0003}
-main{max-width:980px;margin:0 auto;padding:10px 16px 8px}
-#play{min-height:calc(100dvh - 90px);display:flex;flex-direction:column}
-#play .pool{margin-bottom:16px}
+.link{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:30;border:0;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#d6fafa,#66cccc 58%,#3fa3a3);color:#06403f;font-weight:700;font-size:11px;line-height:1.1;padding:0;box-shadow:inset -3px -4px 8px #0003,0 3px 8px #0003}
+main{max-width:1000px;margin:0 auto;padding:14px 16px 8px}
+#play{min-height:calc(100dvh - 24px);display:flex;flex-direction:column}
+#play .pool{margin:0 auto 16px}
 .lead{color:var(--soft);margin:0 0 16px;text-align:center}
 /* sound bubbles (same look as the Sound Chart) */
 .bi{position:relative;display:block;width:var(--d,76px);height:var(--d,76px);border-radius:50%;overflow:hidden;border:1px solid var(--line);background:var(--btn);flex:none}
@@ -52,12 +49,12 @@ main{max-width:980px;margin:0 auto;padding:10px 16px 8px}
 .bar{display:flex;align-items:center;gap:12px;justify-content:center;margin:0 0 8px}
 .track{width:min(300px,50vw);height:6px;background:var(--line);border-radius:3px;overflow:hidden}
 .fill{height:100%;width:0;background:var(--acc);transition:width .25s}
-.bins{display:grid;gap:8px;margin:0;align-items:start;grid-template-columns:repeat(var(--n),1fr)}
+.bins{width:100%;display:grid;gap:8px;margin:0 auto;justify-items:center;align-items:start;grid-template-columns:repeat(var(--n),1fr)}
 .bin{border:2px solid transparent;border-radius:24px;padding:2px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:border-color .15s,background .15s}
 .bin>button{border:0;background:none;display:flex;justify-content:center;padding:2px;border-radius:50%}
 
 .bin>button{width:100%}
-.bin .bi{width:min(100%,170px);height:auto;aspect-ratio:1;container-type:inline-size}
+.bin .bi{width:var(--D,170px);height:auto;aspect-ratio:1;container-type:inline-size}
 .bin .bi b{font-size:14cqw}
 .armed .bin{border-style:dashed;border-color:var(--acc)}
 .bin.over{background:color-mix(in srgb,var(--ok) 30%,var(--bg));border-style:solid;border-color:var(--ok)}
@@ -76,6 +73,7 @@ main{max-width:980px;margin:0 auto;padding:10px 16px 8px}
 @keyframes wig{25%{translate:-5px 0}75%{translate:5px 0}}
 @keyframes pul{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 55%,transparent)}}
 @media(prefers-reduced-motion:reduce){.placed .w{animation:none}.bin.wrong,.card.wrong,.bin.hint{animation:none}.fill{transition:none}}
+@media(max-width:600px){.track{width:150px}#how{padding-right:66px;font-size:14px;text-align:center}}
 /* done */
 .again{border:0;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#d6fafa,#66cccc 58%,#3fa3a3);color:#06403f;font-weight:700;font-size:15px;box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004}
 .w.miss{outline:2px dashed var(--no);outline-offset:2px}
@@ -83,7 +81,7 @@ main{max-width:980px;margin:0 auto;padding:10px 16px 8px}
 </style>
 </head>
 <body>
-<header><h1>Word Sort<small>test version</small></h1><button class="link" id="back" hidden>Change<br>sounds</button></header>
+<button class="link" id="back" hidden>Change<br>sounds</button>
 <main>
 <section id="setup">
   <h2 class="sh">Hard Mode</h2>
@@ -152,15 +150,30 @@ function start(){
   $('setup').hidden=true;$('play').hidden=false;$('back').hidden=false;
   $('bins').dataset.n=bins.length;$('bins').style.setProperty('--n',bins.length);
   $('bins').innerHTML=bins.map(b=>`<div class="bin" data-k="${b}"><button aria-label="${LAB[b]}: tap to place the selected word, or to hear the sound">${bub(b)}</button><div class="placed"></div></div>`).join('');
-  drawPool();progress();
+  drawPool();progress();fitLayout();
 }
+const scale=()=>Math.max(1,Math.min(innerWidth/390,innerHeight/711,1.2));
+let CS=1;   /* chip scale: grows with the sound bubbles */
+/* Fit to the screen: word bubbles wrap into about 3 rows (short drags), sound bubbles as big as the space allows. */
+function fitLayout(){
+  const pl=$('pool'),cw=$('play').clientWidth,f=scale();pl.style.maxWidth='';
+  const total=[...pl.children].reduce((a,c)=>a+c.offsetWidth+6,0);
+  if(total)pl.style.maxWidth=Math.min(cw,Math.max(280*f,Math.ceil(total/2.7)))+'px';
+  const n=bins.length,bw=Math.min(cw,1000),colW=(bw-8*(n-1))/n,top=pl.getBoundingClientRect().bottom+scrollY;
+  const reserve=(n===2?170:140)*f,D=Math.max(90,Math.min(colW-6,380,innerHeight-top-12-reserve));
+  $('bins').style.maxWidth=Math.min(bw,n*(D+110))+'px';$('bins').style.setProperty('--D',Math.round(D)+'px');CS=Math.max(1,Math.min(D/170,1.7));
+}
+function relayout(){if(!S||$('play').hidden)return;
+  if(S.cards.length)drawPool();
+  bins.forEach(k=>{document.querySelector(`.bin[data-k="${k}"] .placed`).innerHTML=S.placed[k].map(c=>chipHTML(c,k)).join('')});
+  fitLayout();bins.forEach(layoutBin)}
 function drawPool(){
-  $('pool').innerHTML=S.cards.map(c=>`<button class="card" data-id="${c.id}" aria-pressed="${sel===c.id}" style="--d:${Math.max(48,Math.round(show(c.W.w).length*9.5+20))}px">${show(c.W.w)}</button>`).join('');
+  $('pool').innerHTML=S.cards.map(c=>`<button class="card" data-id="${c.id}" aria-pressed="${sel===c.id}" style="--d:${Math.round(scale()*Math.max(48,show(c.W.w).length*9.5+20))}px;font-size:${(16*scale()).toFixed(1)}px">${show(c.W.w)}</button>`).join('');
   document.body.classList.toggle('armed',sel!==null);
 }
 function progress(){const d=S.total-S.cards.length;$('fill').style.width=100*d/S.total+'%';$('count').textContent=d+' / '+S.total}
 const flash=(el,cls,ms)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms)};
-function chipHTML(c,k){const hit=c.sis;return`<span class="w${c.miss?' miss':''}" style="--d:${Math.max(40,Math.round(show(c.W.w).length*8+20))}px">`+c.W.segs.map((s,i)=>hit.has(i)?`<u>${s[0]}</u>`:s[0]).join('')+'</span>'}
+function chipHTML(c,k){const hit=c.sis;return`<span class="w${c.miss?' miss':''}" style="--d:${Math.round(CS*Math.max(40,show(c.W.w).length*8+20))}px;font-size:${(14*CS).toFixed(1)}px">`+c.W.segs.map((s,i)=>hit.has(i)?`<u>${s[0]}</u>`:s[0]).join('')+'</span>'}
 /* Placed words cling in a tight cluster under the sound bubble (like the octopus egg's bubbles): each new bubble
    settles at the free spot touching the others that is closest to the bottom-centre of the big bubble. */
 function layoutBin(k){
@@ -178,7 +191,7 @@ function layoutBin(k){
     out.push(best);el.style.left=W/2+best.x-r+'px';el.style.top=best.y-r+'px'});
   box.style.height=Math.max(0,...out.slice(1).map(q=>q.y+q.r))+'px';
 }
-addEventListener('resize',()=>{if(S&&!$('play').hidden)bins.forEach(layoutBin)});
+addEventListener('resize',relayout);
 function place(id,k){
   const c=S.cards.find(x=>x.id===id);if(!c)return;
   const bin=document.querySelector(`.bin[data-k="${k}"]`),card=document.querySelector(`.card[data-id="${id}"]`);
