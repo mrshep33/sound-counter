@@ -43,6 +43,8 @@ main{max-width:980px;margin:0 auto;padding:12px 16px 16px}
 .opts{display:flex;flex-direction:column;align-items:center;gap:6px;margin:16px 0}
 .opts label{display:flex;gap:8px;align-items:center;font-size:15px}
 .opts small{color:var(--soft);text-align:center;max-width:520px}
+.startb{border:0;width:clamp(44px,14.5vw,68px);height:clamp(44px,14.5vw,68px);margin:3px 3px 3px clamp(4px,2vw,12px);border-radius:50%;background:radial-gradient(circle at 32% 26%,#d6fafa,#66cccc 58%,#3fa3a3);color:#06403f;font-weight:700;font-size:clamp(13px,3.6vw,17px);box-shadow:inset -4px -6px 10px #0003,0 4px 10px #0004}
+.startb:disabled{opacity:.35;box-shadow:none;cursor:default}
 .go{display:block;margin:8px auto 0;background:var(--acc);color:var(--okink);border:0;border-radius:14px;padding:12px 32px;font-size:18px;font-weight:600;min-height:48px}
 .go:disabled{opacity:.4;cursor:default}
 .msg{text-align:center;color:var(--ink);min-height:1.5em;margin:6px 0 0;font-size:20px;font-weight:700}
@@ -93,10 +95,8 @@ main{max-width:980px;margin:0 auto;padding:12px 16px 16px}
 <section id="setup">
   <h2 class="sh">Hard Mode</h2>
   <div class="presets" id="presets"></div>
-  <h2 class="sh">Choose Your Own</h2>
+  <h2 class="sh" id="chead">Choose Your Own</h2>
   <div class="grid" id="grid"></div>
-  <p class="msg" id="smsg"></p>
-  <button class="go" id="go" disabled>Start</button>
 </section>
 <section id="play" hidden>
   <div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="count"></span></div>
@@ -140,7 +140,7 @@ function counts(){const c={};bins.forEach(b=>c[b]=0);pool().forEach(f=>c[f.acc[0
 /* setup */
 function drawSetup(){
   $('presets').innerHTML=PRESETS.map(([n,ks],i)=>`<button class="chip" data-p="${i}" aria-label="${n}">${ks.map(k=>bub(k)).join('<span>or</span>')}</button>`).join('');
-  $('grid').innerHTML=[GRP[0][1],GRP[1][1],GRP[2][1],[...GRP[3][1],...GRP[4][1]]].map(ks=>`<div class="grp">${ks.map(k=>`<button class="pick" data-k="${k}" aria-pressed="false" aria-label="${LAB[k]}">${bub(k)}</button>`).join('')}</div>`).join('');
+  $('grid').innerHTML=[GRP[0][1],GRP[1][1],GRP[2][1],[...GRP[3][1],...GRP[4][1]]].map((ks,gi)=>`<div class="grp">${ks.map(k=>`<button class="pick" data-k="${k}" aria-pressed="false" aria-label="${LAB[k]}">${bub(k)}</button>`).join('')}${gi===3?'<button class="startb" id="go" disabled>Start</button>':''}</div>`).join('');
   syncSetup();
 }
 function syncSetup(){
@@ -148,11 +148,11 @@ function syncSetup(){
   const ok=bins.length>=2;$('go').disabled=!ok;
   let m='';
   if(bins.length>=2){const c=counts(),tot=Object.values(c).reduce((a,b)=>a+b,0);if(tot<6){m='Not enough words for these sounds.';$('go').disabled=true}}
-  $('smsg').textContent=m;
+  $('chead').textContent=m||'Choose Your Own';
 }
-$('grid').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;const k=b.dataset.k,i=bins.indexOf(k);if(i>=0)bins.splice(i,1);else if(bins.length<3)bins.push(k);else{$('smsg').textContent='≤ 3';clearTimeout(lim);lim=setTimeout(syncSetup,1200);return}say(k);syncSetup()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;const k=b.dataset.k,i=bins.indexOf(k);if(i>=0)bins.splice(i,1);else if(bins.length<3)bins.push(k);else{$('chead').textContent='≤ 3';clearTimeout(lim);lim=setTimeout(syncSetup,1200);return}say(k);syncSetup()});
 $('presets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;bins=PRESETS[b.dataset.p][1].slice();syncSetup();if(!$('go').disabled)start()});
-$('go').addEventListener('click',start);
+$('grid').addEventListener('click',e=>{if(e.target.closest('#go')&&!$('go').disabled)start()});
 /* play */
 function start(){
   const by={};bins.forEach(b=>by[b]=[]);pool().forEach(f=>by[f.acc[0]].push(f));bins.forEach(b=>shuffle(by[b]));
