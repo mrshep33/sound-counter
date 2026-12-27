@@ -344,12 +344,74 @@ html,body{height:auto}
 .bub.mb[data-menu=all] b{color:var(--bg);background:none;text-shadow:none;font-weight:600}
 body:not(.chart) main{padding-top:calc(clamp(28px,11vh,110px) + 56px)}
 @media(max-height:600px){body:not(.chart) main{padding-top:calc(clamp(8px,3vh,36px) + 60px)}}
+
+/* Boxes: the plain Sound Chart (landing page). Colors come from the settled color guide (--gv0..4). */
+:root{--hl:#0A4FD6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--hl:#7FE8FF}}
+:root[data-theme=dark]{--hl:#7FE8FF}
+body.boxes{height:100dvh;min-height:0;overflow:hidden}
+body.boxes header{display:none}
+body.boxes main{padding:0;gap:0;flex:1;min-height:0;align-items:stretch;text-align:start}
+body.boxes footer{padding:4px 16px 8px;font-size:13px}
+#bx{flex:1;min-height:0;display:flex;flex-direction:column;width:100%}
+#bx[hidden]{display:none}
+#bxtop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(8px,env(safe-area-inset-top)) 12px 6px}
+.bxseg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--btn)}
+.bxseg button{font:inherit;color:inherit;border:0;background:none;min-height:40px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer}
+.bxseg button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+.bxtools{display:flex;gap:6px}
+.bxchip{font:inherit;color:inherit;border:1px solid var(--line);background:var(--btn);border-radius:999px;min-height:40px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer}
+.bxchip[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+#bxwrap{flex:1;min-height:0;container-type:size;padding:0 12px}
+#bxboard{--g:8px;--tw:calc((100cqw - 4*var(--g))/5);--th:calc((100cqh - 4*26px - 3*8px)/4);--m:min(var(--tw),var(--th));height:100%;display:flex;flex-direction:column;gap:8px;text-align:center}
+#bxboard .bxgrp{width:100%}
+#bxboard h2{display:block;font-size:clamp(12px,1.7vw,18px);font-weight:600;color:var(--soft);margin:0;letter-spacing:.02em;height:26px;line-height:26px;white-space:nowrap;text-align:start}
+#bxboard .bxrow{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--g)}
+#bxboard .bxlast{display:grid;grid-template-columns:repeat(5,1fr);column-gap:var(--g)}
+#bxboard .bxlast .bxrc{grid-column:1/4}#bxboard .bxlast .bxsc2{grid-column:5}
+#bxboard .bxlast .bxrc .bxrow{grid-template-columns:repeat(3,1fr)}#bxboard .bxlast .bxsc2 .bxrow{grid-template-columns:1fr}
+.bxt{font:inherit;color:#2B1B1B;height:var(--th);width:100%;border:2px solid transparent;border-radius:calc(var(--m)*.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--m)*.02);padding:2px;background:var(--c);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bxt img{width:calc(var(--m)*.52);height:calc(var(--m)*.52);object-fit:contain;pointer-events:none}
+.bxt b{font-weight:600;font-size:calc(var(--m)*.22);line-height:1.1;white-space:nowrap;pointer-events:none}
+.bxt:focus-visible,.bxchip:focus-visible,.bxseg button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+body.nopics .bxt img{display:none}
+body.nopics .bxt b{font-size:calc(var(--m)*.34)}
+.bxt.hit{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--acc)}
+.bxg0{--c:var(--gv0)}.bxg1{--c:var(--gv1)}.bxg2{--c:var(--gv2)}.bxg3{--c:var(--gv3)}.bxg4{--c:var(--gv4);border-color:#8A8280;border-style:dashed}
+@media(prefers-reduced-motion:no-preference){.bxt{transition:box-shadow .12s}}
+dialog#bxpop,dialog#bxprac{padding:0;border:1px solid var(--line);border-radius:18px;background:var(--btn);color:var(--ink);width:min(92vw,460px);max-height:94dvh;overflow:auto}
+dialog#bxpop::backdrop,dialog#bxprac::backdrop{background:rgba(0,0,0,.45)}
+#bxpanel{padding:14px 14px 18px;position:relative}
+#bxpanel .top{display:flex;justify-content:center;position:relative;min-height:150px}
+#bxpanel .top .bxt{width:150px;height:150px;--m:150px}
+#bxpanel .side{position:absolute;right:0;top:0;display:flex;flex-direction:column;gap:10px}
+.bxib{font:inherit;color:inherit;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:inline-flex;align-items:center;justify-content:center;padding:0;font-weight:700;font-size:15px;cursor:pointer}
+.bxib[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+#bxclose{font-size:22px;line-height:1}
+#bxpanel .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
+#bxpanel .sep{grid-column:1/-1;font-size:12px;color:var(--soft);margin:2px 0 -2px}
+.bxsc{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 10px 14px;text-align:center}
+.bxsc .gr{font-size:30px;font-weight:700}
+.bxsc .wd{font-size:19px;color:var(--soft);margin-top:4px}
+.bxsc .wd i{font-style:normal;color:var(--hl);font-weight:800}
+.bxsc .pc{display:none;font-size:12px;margin-top:4px}
+.bxsc .bar2{height:4px;border-radius:2px;background:var(--line);margin-top:3px;overflow:hidden}
+.bxsc .bar2 span{display:block;height:100%;background:var(--acc)}
+#bxpanel.pct .bxsc .pc{display:block}
+.bxsc.less{opacity:.85}
+#bxprac .in{padding:18px;display:grid;gap:10px}
+#bxprac .in button{font:inherit;color:#2B1B1B;font-size:20px;font-weight:600;min-height:64px;border:0;border-radius:14px;cursor:pointer;background:var(--gv0)}
+#bxprac .in button:nth-child(2){background:var(--gv2)}
+#bxprac .in button:nth-child(3){background:var(--gv1)}
+#boxbtn{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:999px;background:var(--acc);color:var(--onacc);padding:8px 18px;min-height:40px;cursor:pointer;display:none}
+body.chart #boxbtn{display:inline-block}
+@media(max-width:560px){.bxseg button,.bxchip{padding:0 11px;font-size:13px}}
 </style>
 </head>
 <body>
 <header>
 <h1>American English Vowel Sounds</h1>
-<div class="hd"><button id="sbtn" aria-label="Back to the Sound Chart"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="mbtn" aria-pressed="false" hidden>Mastery</button>
+<div class="hd"><button id="boxbtn" type="button">Boxes</button><button id="sbtn" aria-label="Back to the Sound Chart"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="mbtn" aria-pressed="false" hidden>Mastery</button>
 <nav id="modes" aria-label="Mode" hidden><button data-m="count" aria-pressed="true">Count vowel sounds</button><button data-m="split" aria-pressed="false">Split syllables</button><button data-m="id" aria-pressed="false">ID vowel sounds</button><button data-m="combo" aria-pressed="false">Count then ID</button></nav></div>
 </header>
 <main>
@@ -378,6 +440,10 @@ body:not(.chart) main{padding-top:calc(clamp(28px,11vh,110px) + 56px)}
 <div id="mlegend"><span class="ramp"></span><span>shaky</span><span>solid</span><span class="hatch"></span><span>not seen yet</span><span class="dash"></span><span>fewer than 5 tries</span></div>
 <div class="act"><button id="mback">Back to the game</button><button id="mdemo">Preview with example data</button></div>
 </section>
+<section id="bx" hidden>
+<div id="bxtop"><div class="bxseg" role="group" aria-label="Sections"><button type="button" id="bxsc" aria-pressed="true">Sound Charts</button><button type="button" id="bxpr" aria-pressed="false">Practice</button></div><div class="bxtools"><button type="button" class="bxchip" id="bxbub">Bubbles!</button><button type="button" class="bxchip" id="bxpics" aria-pressed="true">Pictures</button></div></div>
+<div id="bxwrap"><div id="bxboard"></div></div>
+</section>
 <section id="snd" hidden>
 <h2>Vowel sounds</h2>
 <p id="snote" hidden></p>
@@ -392,6 +458,8 @@ body:not(.chart) main{padding-top:calc(clamp(28px,11vh,110px) + 56px)}
 <div id="saverhint" role="status">Tap the arrow or press Esc to leave</div>
 <button id="saverback" aria-label="Leave screensaver"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 10L16 24l14 14"/></svg></button>
 <footer>Made by Mr. Shep · <button id="credbtn" type="button">Credits</button></footer>
+<dialog id="bxpop" aria-label="Spellings"><div id="bxpanel"></div></dialog>
+<dialog id="bxprac" aria-label="Practice"><div class="in" id="bxpin"></div></dialog>
 <dialog id="cred"><h2>Credits</h2><ul><li>Words: <a href="https://github.com/rspeer/wordfreq">wordfreq</a> by Robyn Speer, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li><li>Spelling frequencies: Fry (2004) and CORE’s <i>Teaching Reading Sourcebook</i> (Honig, Diamond &amp; Gutlohn), both based on Hanna et al. (1966).</li></ul><form method="dialog"><button>Close</button></form></dialog>
 <script>
 {
@@ -583,7 +651,7 @@ $('seem').addEventListener('click',()=>setView(true));
 addEventListener('keydown',e=>{if(S.done||mview||sview)return;
   if((S.mode==='count'||(S.mode==='combo'&&stage===1))&&/^[1-4]$/.test(e.key))pick(+e.key);
   else if(e.key==='Enter'){if(e.target.closest&&e.target.closest('#sw,#pick,#opts'))return;e.preventDefault();if(answered)next();else if(S.mode==='split'||S.mode==='id')check()}});
-const start=d=>{S=d&&d.order&&d.size===ROUND&&d.mode==='combo'?d:fresh('combo');if(!S.done&&S.i>=S.size)S.done=true;draw();if(!window.__home){window.__home=1;setSounds(true)}};
+const start=d=>{S=d&&d.order&&d.size===ROUND&&d.mode==='combo'?d:fresh('combo');if(!S.done&&S.i>=S.size)S.done=true;draw();if(!window.__home){window.__home=1;setBoxes(true)}};
 const SP={
 short_a:{n:'apple',s:[["a", "cat, apple", 4192, ""], ["ai", "plaid", 0, "n"], ["au", "laugh", 0, "n"]]},
 short_e:{n:'elephant',s:[["e", "fed, elephant", 3316, ""], ["ea", "bread", 139, ""], ["ie", "friend", 0, "n"]]},
@@ -974,7 +1042,7 @@ function openSound(k){
 }
 $('pbtn').addEventListener('click',()=>setPct(!pct,true));
 function closeSound(){cur=null;$('otools').hidden=true;$('orbit').hidden=true;$('orbit').innerHTML='';$('field').hidden=false;$('stools').hidden=false;drawField();$('sback').hidden=true;$('snote').hidden=true;$('snote').textContent='';$('detail').textContent='';const b=document.querySelector('.bub');b&&b.focus({preventScroll:true})}
-function setSounds(on){sview=on;document.body.classList.toggle('chart',on);$('snd').hidden=!on;
+function setSounds(on){hideBx();sview=on;document.body.classList.toggle('chart',on);$('snd').hidden=!on;
   if(on){if(mview)setView(false,false,true);$('play').style.display='none';$('end').style.display='none';$('field').hidden=false;drawField();$('orbit').hidden=true;$('otools').hidden=true;$('sback').hidden=true;$('snote').hidden=true;$('snote').textContent='';$('detail').textContent=''}
   else draw()}
 $('field').addEventListener('click',e=>{if(moved){moved=false;return}const b=e.target.closest('.bub');if(!b)return;if(b.dataset.menu){menuAct(b)}else tapSound(b,e)});
@@ -1130,10 +1198,49 @@ function menuAct(b){const m=b.dataset.menu;
   else if(m==='psub')startPractice(b.dataset.mode)
   else if(m==='by')$('cred').showModal()}
 $('sback').addEventListener('click',closeSound);
-$('sbtn').addEventListener('click',()=>setSounds(!sview));
+$('sbtn').addEventListener('click',()=>setBoxes(true));
 addEventListener('resize',()=>{if(sview&&!cur&&!$('field').hidden)drawField()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&sview&&cur)closeSound()});
 
+/* ---- Boxes: the plain Sound Chart, the landing page. One tap hears the sound; a double tap opens its spellings. ---- */
+const bxTile=(k,g)=>`<button type="button" class="bxt bxg${g}" data-k="${k}" aria-label="${lab(k)}, ${SP[k].n}"><img src="${IMG[k]}" alt=""><b>${lab(k)}</b></button>`;
+const bxGroup=i=>`<h2>${GRP[i][0]}</h2><div class="bxrow">${GRP[i][1].map(k=>bxTile(k,i)).join('')}</div>`;
+$('bxboard').innerHTML=[0,1,2].map(i=>`<section class="bxgrp">${bxGroup(i)}</section>`).join('')+`<div class="bxgrp bxlast"><section class="bxrc">${bxGroup(3)}</section><section class="bxsc2">${bxGroup(4)}</section></div>`;
+let bxTap={k:null,t:0},bxPct=false;
+$('bxboard').addEventListener('click',e=>{const b=e.target.closest('.bxt');if(!b)return;const k=b.dataset.k,now=Date.now();
+  if(bxTap.k===k&&now-bxTap.t<400){bxTap={k:null,t:0};bxOpen(k);return}
+  bxTap={k,t:now};sayIt(k);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),450)});
+$('bxboard').addEventListener('keydown',e=>{const b=e.target.closest('.bxt');if(b&&((e.key==='Enter'&&e.shiftKey)||e.key==='i')){e.preventDefault();bxOpen(b.dataset.k)}});
+$('bxpop').addEventListener('click',e=>{if(e.target===$('bxpop'))$('bxpop').close()});
+$('bxprac').addEventListener('click',e=>{if(e.target===$('bxprac'))$('bxprac').close()});
+function bxHl(word,g){const w=String(word).trim(),lw=w.toLowerCase(),on=new Set();g=String(g);
+  if(g.includes('_')){const[a,b]=g.split('_'),i=lw.indexOf(a);if(i>=0){on.add(i);const j=lw.indexOf(b,i+1);if(j>=0)on.add(j)}}
+  else{const i=lw.indexOf(g);if(i>=0)for(let q=0;q<g.length;q++)on.add(i+q)}
+  return[...w].map((c,i)=>on.has(i)?`<i>${c}</i>`:c).join('')}
+function bxChip(d,x){const p=pctOf(d,x),words=String(x[1]).split(',').map(s=>s.trim()).filter(Boolean);
+  return`<div class="bxsc${p==null?' less':''}"><div class="gr">${x[0]}</div><div class="wd">${words.map(w=>bxHl(w,x[0])).join('<br>')}</div><div class="pc">${pctTxt(p)}${p!=null?`<div class="bar2"><span style="width:${Math.max(2,Math.round(p))}%"></span></div>`:''}</div></div>`}
+function bxOpen(k){const d=SP[k],s=[...d.s].sort((a,b)=>(pctOf(d,b)??-1)-(pctOf(d,a)??-1)||b[2]-a[2]);
+  const common=s.filter(x=>pctOf(d,x)!=null),rare=s.filter(x=>pctOf(d,x)==null),P=$('bxpanel'),gi=GRP.findIndex(g=>g[1].includes(k));
+  P.classList.toggle('pct',bxPct);
+  P.innerHTML=`<div class="top"><button type="button" class="bxt bxg${gi}" id="bxhear" aria-label="Hear ${lab(k)}"><img src="${IMG[k]}" alt=""><b>${lab(k)}</b></button><div class="side"><button type="button" class="bxib" id="bxclose" aria-label="Close">×</button><button type="button" class="bxib" id="bxpbtn" aria-pressed="${bxPct}" aria-label="Show how often each spelling is used">%</button></div></div><div class="chips">${common.map(x=>bxChip(d,x)).join('')}${rare.length?'<div class="sep">Less common spellings</div>'+rare.map(x=>bxChip(d,x)).join(''):''}</div>`;
+  $('bxhear').onclick=()=>{sayIt(k);$('bxhear').classList.add('hit');setTimeout(()=>$('bxhear').classList.remove('hit'),450)};
+  $('bxpbtn').onclick=()=>{bxPct=!bxPct;P.classList.toggle('pct',bxPct);$('bxpbtn').setAttribute('aria-pressed',bxPct)};
+  $('bxclose').onclick=()=>$('bxpop').close();
+  if(!$('bxpop').open)$('bxpop').showModal()}
+function bxPics(on){document.body.classList.toggle('nopics',!on);$('bxpics').setAttribute('aria-pressed',on);try{localStorage.setItem('soundcounter.chartpics',on?'on':'off')}catch(_){}}
+$('bxpics').addEventListener('click',()=>bxPics($('bxpics').getAttribute('aria-pressed')!=='true'));
+{let v='on';try{v=localStorage.getItem('soundcounter.chartpics')||'on'}catch(_){}bxPics(v==='on')}
+const PRACTICE_MODES=[['vowels','Vowels'],['syl','Syllables']];
+$('bxpin').innerHTML=PRACTICE_MODES.map(([k,t])=>`<button type="button" data-mode="${k}">${t}</button>`).join('');
+$('bxpin').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('bxprac').close();startPractice(b.dataset.mode)});
+$('bxpr').addEventListener('click',()=>$('bxprac').showModal());
+$('bxbub').addEventListener('click',()=>setSounds(true));
+$('boxbtn').addEventListener('click',()=>setBoxes(true));
+function hideBx(){$('bx').hidden=true;document.body.classList.remove('boxes')}
+function setBoxes(on){if(!on){hideBx();return}
+  closeSubs&&closeSubs();if(mview)setView(false,false,true);
+  sview=false;document.body.classList.remove('chart');$('snd').hidden=true;$('play').style.display='none';$('end').style.display='none';
+  $('bx').hidden=false;document.body.classList.add('boxes');window.scrollTo(0,0)}
 $('credbtn').addEventListener('click',()=>$('cred').showModal());
 window.claude?.hot?.snapshot(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
