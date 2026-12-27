@@ -412,7 +412,7 @@ body.pxon footer{display:none}
 <div class="act"><button id="mback">Back to the game</button><button id="mdemo">Preview with example data</button></div>
 </section>
 <section id="px" hidden>
-<div id="pxmodes" role="group" aria-label="Kind of question"><button data-t="count" aria-pressed="true">Count</button><button data-t="nth" aria-pressed="false">Which sound</button><button data-t="fl" aria-pressed="false">First &amp; last</button><button data-t="mix" aria-pressed="false">Mix</button></div>
+<div id="pxmodes" role="group" aria-label="Kind of question"><button data-t="count" aria-pressed="true">Count</button><button data-t="nth" aria-pressed="false">Which sound</button><button data-t="fl" aria-pressed="false">First &amp; last</button></div>
 <p id="pxq" aria-live="polite"></p>
 <div id="pxword"></div>
 <div id="pxrows" style="display:contents"></div>
@@ -632,15 +632,16 @@ const pxTint=k=>{const g=VG.findIndex(a=>a.includes(k));return g<0?'':`--t:color
 const pxPic=k=>IMG[k]||PXIMG[k]||'';
 let P={mode:'count',order:[],i:0,seen:[],type:'count',x:null,done:0,need:1,good:true,ans:[],t0:0,last:'',tcount:{}};
 const pxAcc=(x,t,k)=>k===t||(x.W.alt[t]||[]).includes(k);
-function pxDeal(){const ex=new Set(P.seen);let o=shuffle(PXW.map((_,i)=>i).filter(i=>!ex.has(i)));if(o.length<20)o=shuffle(PXW.map((_,i)=>i));P.order=o;P.i=0}
+/* Count and Which sound use words with 5 sounds or fewer (Shep 2026-12-27); First & last uses any word in the library (needs 2+ sounds). */
+const pxOK=(x,m)=>m==='count'?x.seq.length<=5:m==='nth'?x.seq.length>=2&&x.seq.length<=5:x.seq.length>=2;
+function pxDeal(){const ex=new Set(P.seen),all=PXW.map((_,i)=>i).filter(i=>pxOK(PXW[i],P.mode));let o=shuffle(all.filter(i=>!ex.has(i)));if(o.length<20)o=shuffle(all);P.order=o;P.i=0}
 function pxStart(){clearTimeout(timer);stopAdv();sview=false;document.body.classList.remove('chart');document.body.classList.add('pxon');if(mview)setView(false,false,true);
   $('snd').hidden=true;$('play').style.display='none';$('end').style.display='none';$('px').hidden=false;P.seen=[];pxDeal();pxDraw()}
 function pxLeave(){$('px').hidden=true;document.body.classList.remove('pxon')}
 function pxDraw(){
   if(P.i>=P.order.length){P.seen=P.seen.concat(P.order).slice(-70);pxDeal()}
   const x=PXW[P.order[P.i]],N=x.seq.length;P.x=x;
-  let t=P.mode;if(t==='mix'){const c=N>=2?['count','nth','fl']:['count'],f=c.filter(a=>a!==P.last);t=f[Math.random()*f.length|0]}
-  if(N<2&&t!=='count')t='count';
+  const t=P.mode;
   P.type=t;P.last=t;P.done=0;P.need=t==='fl'?2:1;P.good=true;P.ans=[];P.t0=Date.now();P.nth=0;
   for(const b of $('pxmodes').children)b.setAttribute('aria-pressed',b.dataset.t===P.mode);
   P.tcount[t]=(P.tcount[t]||0)+1;
@@ -682,7 +683,7 @@ $('pxrows').addEventListener('click',e=>{
   log({w:x.W.w,mode:'px_'+P.type,ans:P.ans.join('|'),ok:P.good,ms:Date.now()-P.t0,t:Date.now(),...(P.type==='nth'?{nth:P.nth}:{})})});
 function pxNext(){if(P.done<P.need)return;P.i++;pxDraw()}
 $('pxnext').addEventListener('click',pxNext);
-$('pxmodes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.t===P.mode)return;P.mode=b.dataset.t;pxDraw()});
+$('pxmodes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.t===P.mode)return;P.mode=b.dataset.t;P.seen=[];pxDeal();pxDraw()});
 addEventListener('keydown',e=>{if(!document.body.classList.contains('pxon'))return;if((e.key==='Enter'||e.key===' ')&&P.done>=P.need&&!(e.target.closest&&e.target.closest('button:not(#pxnext)'))){e.preventDefault();pxNext()}});
 addEventListener('keydown',e=>{if(S.done||mview||sview||document.body.classList.contains('pxon'))return;
   if((S.mode==='count'||(S.mode==='combo'&&stage===1))&&/^[1-4]$/.test(e.key))pick(+e.key);
