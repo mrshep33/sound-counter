@@ -664,7 +664,19 @@ function pxDraw(){
   else{h=row('First sound',sounds(x.seq[0].k,0))+row('Last sound',sounds(x.seq[N-1].k,1));q=''}
   $('pxq').textContent=q;$('pxrows').innerHTML=h;
   const av=$('px').clientWidth-24;if(w.scrollWidth>w.clientWidth||w.scrollWidth>av){const cur=parseFloat(getComputedStyle(w).fontSize);w.style.fontSize=Math.max(24,Math.floor(cur*Math.min(w.clientWidth,av)/w.scrollWidth*.96))+'px'}}
-function pxDist(x,t){const inW=new Set(x.seq.map(q=>q.k));(x.W.alt[t]||[]).forEach(a=>inW.add(a));const v=VOW.has(t);return shuffle(PXPOOL.filter(k=>VOW.has(k)===v&&!inW.has(k))).slice(0,3)}
+/* Distractors that could really be confused (Shep 2026-12-27: /sh/ is not a plausible answer in "army"; /r/, /ar/, /m/, /n/ are).
+   A: sounds close in the mouth or ear. B: other sounds in this same word (right sound, wrong place). C: sounds that a letter of this word can spell. */
+const PXCONF={t:'d k p th s',d:'t b g j z',k:'g t p',g:'k d j',p:'b t k f',b:'p d v m',m:'n b w',n:'m l d',l:'r w n y',r:'l w y',w:'r y v l',y:'w j r',h:'f th',f:'v th p s h',v:'f b w z',s:'z sh th f',z:'s v j th',sh:'ch s j',ch:'sh j t',j:'ch sh g d',th:'f s v t',
+ short_a:'short_e short_o short_u long_a ar',short_e:'short_i short_a schwa long_a',short_i:'short_e long_e schwa short_u',short_o:'short_u aw or short_a ar',short_u:'short_o schwa ooshort short_a',long_a:'short_a long_e long_i short_e',long_e:'short_i long_a long_i',long_i:'long_a long_e oi short_i',long_o:'oolong aw short_o ow or',long_u:'oolong ooshort long_o',aw:'short_o or long_o oi ow',oi:'long_i aw ow long_o',oolong:'ooshort long_u long_o',ooshort:'oolong short_u',ow:'aw long_o oi',schwa:'short_u short_i short_e er',ar:'or er short_a short_o',er:'ar or schwa',or:'ar er aw long_o'};
+const PXCONFM={};for(const k in PXCONF)PXCONFM[k]=new Set(PXCONF[k].split(' '));for(const k in PXCONF)for(const o of PXCONF[k].split(' '))(PXCONFM[o]=PXCONFM[o]||new Set()).add(k); /* a sound's own list comes first, closest first */
+const PXLET={a:'short_a long_a aw ar schwa',e:'short_e long_e er schwa',i:'short_i long_i',o:'short_o long_o oolong aw or schwa',u:'short_u long_u ooshort',y:'long_i long_e short_i'};
+function pxDist(x,t){
+  const v=VOW.has(t),bad=new Set([t,...(x.W.alt[t]||[])]),ok=k=>!bad.has(k)&&VOW.has(k)===v&&PXPOOL.includes(k);
+  const A=[...(PXCONFM[t]||[])].filter(ok),Bs=[...new Set(x.seq.map(q=>q.k))].filter(k=>!bad.has(k)),B=Bs.filter(ok).length?Bs.filter(ok):Bs; /* a wrong-place sound from the word may cross vowel/consonant when nothing else fits, as /ar/ does for the 2nd sound of army */
+  const C=[...new Set([...x.W.w.replace(/[^a-z]/g,'')].flatMap(ch=>v?(PXLET[ch]||'').split(' ').filter(Boolean):[ch]))].filter(ok);
+  const pick=[],add=(l,n)=>{for(const k of shuffle(l.slice())){if(n<=0)break;if(!pick.includes(k)){pick.push(k);n--}}};
+  add(B,1);add(C,1);if(A.length&&pick.length<3&&!pick.includes(A[0]))pick.push(A[0]);add(A,3-pick.length);add(C,3-pick.length);add(B,3-pick.length);add(PXPOOL.filter(ok),3-pick.length);
+  return pick.slice(0,3)}
 function pxReveal(hl){
   const x=P.x;let c=0;
   $('pxrev').innerHTML=x.W.segs.map(sg=>{
