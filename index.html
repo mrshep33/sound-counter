@@ -379,8 +379,8 @@ body.nopics .bxt b{font-size:calc(var(--m)*.34)}
 .bxt.hit{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--acc)}
 .bxg0{--c:var(--gv0)}.bxg1{--c:var(--gv1)}.bxg2{--c:var(--gv2)}.bxg3{--c:var(--gv3)}.bxg4{--c:var(--gv4);border-color:#8A8280;border-style:dashed}
 @media(prefers-reduced-motion:no-preference){.bxt{transition:box-shadow .12s}}
-dialog#bxpop,dialog#bxprac{padding:0;border:1px solid var(--line);border-radius:18px;background:var(--btn);color:var(--ink);width:min(92vw,460px);max-height:94dvh;overflow:auto}
-dialog#bxpop::backdrop,dialog#bxprac::backdrop{background:rgba(0,0,0,.45)}
+dialog#bxpop{padding:0;border:1px solid var(--line);border-radius:18px;background:var(--btn);color:var(--ink);width:min(92vw,460px);max-height:94dvh;overflow:auto}
+dialog#bxpop::backdrop{background:rgba(0,0,0,.45)}
 #bxpanel{padding:14px 14px 18px;position:relative}
 #bxpanel .top{display:flex;justify-content:center;position:relative;min-height:150px}
 #bxpanel .top .bxt{width:150px;height:150px;--m:150px}
@@ -399,10 +399,13 @@ dialog#bxpop::backdrop,dialog#bxprac::backdrop{background:rgba(0,0,0,.45)}
 .bxsc .bar2 span{display:block;height:100%;background:var(--acc)}
 #bxpanel.pct .bxsc .pc{display:block}
 .bxsc.less{opacity:.85}
-#bxprac .in{padding:18px;display:grid;gap:10px}
-#bxprac .in button{font:inherit;color:#2B1B1B;font-size:20px;font-weight:600;min-height:64px;border:0;border-radius:14px;cursor:pointer;background:var(--gv0)}
-#bxprac .in button:nth-child(2){background:var(--gv2)}
-#bxprac .in button:nth-child(3){background:var(--gv1)}
+#bxtop{position:relative}
+#bxmenu{position:absolute;left:12px;top:calc(100% - 2px);z-index:30;min-width:200px;background:var(--btn);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 8px 24px #0006;display:flex;flex-direction:column;gap:4px}
+#bxmenu[hidden]{display:none}
+#bxmenu button{font:inherit;color:#2B1B1B;text-align:start;font-size:17px;font-weight:600;min-height:48px;padding:0 16px;border:0;border-radius:10px;cursor:pointer;background:var(--gv0)}
+#bxmenu button:nth-child(2){background:var(--gv2)}
+#bxmenu button:nth-child(3){background:var(--gv1)}
+#bxmenu button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #boxbtn{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:999px;background:var(--acc);color:var(--onacc);padding:8px 18px;min-height:40px;cursor:pointer;display:none}
 body.chart #boxbtn{display:inline-block}
 @media(max-width:560px){.bxseg button,.bxchip{padding:0 11px;font-size:13px}}
@@ -441,7 +444,7 @@ body.chart #boxbtn{display:inline-block}
 <div class="act"><button id="mback">Back to the game</button><button id="mdemo">Preview with example data</button></div>
 </section>
 <section id="bx" hidden>
-<div id="bxtop"><div class="bxseg" role="group" aria-label="Sections"><button type="button" id="bxsc" aria-pressed="true">Sound Charts</button><button type="button" id="bxpr" aria-pressed="false">Practice</button></div><div class="bxtools"><button type="button" class="bxchip" id="bxbub">Bubbles!</button><button type="button" class="bxchip" id="bxpics" aria-pressed="true">Pictures</button></div></div>
+<div id="bxtop"><div class="bxseg" role="group" aria-label="Sections"><button type="button" id="bxsc" aria-pressed="true">Sound Charts</button><button type="button" id="bxpr" aria-pressed="false" aria-haspopup="menu" aria-expanded="false">Practice <span aria-hidden="true">▾</span></button></div><div id="bxmenu" role="menu" aria-label="Practice" hidden></div><div class="bxtools"><button type="button" class="bxchip" id="bxbub">Bubbles!</button><button type="button" class="bxchip" id="bxpics" aria-pressed="true">Pictures</button></div></div>
 <div id="bxwrap"><div id="bxboard"></div></div>
 </section>
 <section id="snd" hidden>
@@ -459,7 +462,6 @@ body.chart #boxbtn{display:inline-block}
 <button id="saverback" aria-label="Leave screensaver"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 10L16 24l14 14"/></svg></button>
 <footer>Made by Mr. Shep · <button id="credbtn" type="button">Credits</button></footer>
 <dialog id="bxpop" aria-label="Spellings"><div id="bxpanel"></div></dialog>
-<dialog id="bxprac" aria-label="Practice"><div class="in" id="bxpin"></div></dialog>
 <dialog id="cred"><h2>Credits</h2><ul><li>Words: <a href="https://github.com/rspeer/wordfreq">wordfreq</a> by Robyn Speer, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li><li>Spelling frequencies: Fry (2004) and CORE’s <i>Teaching Reading Sourcebook</i> (Honig, Diamond &amp; Gutlohn), both based on Hanna et al. (1966).</li></ul><form method="dialog"><button>Close</button></form></dialog>
 <script>
 {
@@ -1212,7 +1214,6 @@ $('bxboard').addEventListener('click',e=>{const b=e.target.closest('.bxt');if(!b
   bxTap={k,t:now};sayIt(k);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),450)});
 $('bxboard').addEventListener('keydown',e=>{const b=e.target.closest('.bxt');if(b&&((e.key==='Enter'&&e.shiftKey)||e.key==='i')){e.preventDefault();bxOpen(b.dataset.k)}});
 $('bxpop').addEventListener('click',e=>{if(e.target===$('bxpop'))$('bxpop').close()});
-$('bxprac').addEventListener('click',e=>{if(e.target===$('bxprac'))$('bxprac').close()});
 function bxHl(word,g){const w=String(word).trim(),lw=w.toLowerCase(),on=new Set();g=String(g);
   if(g.includes('_')){const[a,b]=g.split('_'),i=lw.indexOf(a);if(i>=0){on.add(i);const j=lw.indexOf(b,i+1);if(j>=0)on.add(j)}}
   else{const i=lw.indexOf(g);if(i>=0)for(let q=0;q<g.length;q++)on.add(i+q)}
@@ -1231,12 +1232,15 @@ function bxPics(on){document.body.classList.toggle('nopics',!on);$('bxpics').set
 $('bxpics').addEventListener('click',()=>bxPics($('bxpics').getAttribute('aria-pressed')!=='true'));
 {let v='on';try{v=localStorage.getItem('soundcounter.chartpics')||'on'}catch(_){}bxPics(v==='on')}
 const PRACTICE_MODES=[['vowels','Vowels'],['syl','Syllables']];
-$('bxpin').innerHTML=PRACTICE_MODES.map(([k,t])=>`<button type="button" data-mode="${k}">${t}</button>`).join('');
-$('bxpin').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('bxprac').close();startPractice(b.dataset.mode)});
-$('bxpr').addEventListener('click',()=>$('bxprac').showModal());
+$('bxmenu').innerHTML=PRACTICE_MODES.map(([k,t])=>`<button type="button" role="menuitem" data-mode="${k}">${t}</button>`).join('');
+const bxMenu=on=>{$('bxmenu').hidden=!on;$('bxpr').setAttribute('aria-expanded',on);if(on){$('bxmenu').style.left=($('bxpr').getBoundingClientRect().left-$('bxtop').getBoundingClientRect().left)+'px';$('bxmenu').querySelector('button').focus({preventScroll:true})}};
+$('bxmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bxMenu(false);startPractice(b.dataset.mode)});
+$('bxpr').addEventListener('click',e=>{e.stopPropagation();bxMenu($('bxmenu').hidden)});
+document.addEventListener('click',e=>{if(!$('bxmenu').hidden&&!e.target.closest('#bxmenu'))bxMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bxmenu').hidden){bxMenu(false);$('bxpr').focus()}});
 $('bxbub').addEventListener('click',()=>setSounds(true));
 $('boxbtn').addEventListener('click',()=>setBoxes(true));
-function hideBx(){$('bx').hidden=true;document.body.classList.remove('boxes')}
+function hideBx(){bxMenu(false);$('bx').hidden=true;document.body.classList.remove('boxes')}
 function setBoxes(on){if(!on){hideBx();return}
   closeSubs&&closeSubs();if(mview)setView(false,false,true);
   sview=false;document.body.classList.remove('chart');$('snd').hidden=true;$('play').style.display='none';$('end').style.display='none';
