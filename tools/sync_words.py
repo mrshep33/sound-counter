@@ -26,11 +26,28 @@ HOLD={'national','very'}   # see WORD-NOTES.md
 VOWELS=set(SYM.values())
 def snd(tok):
     return '+'.join('/'.join(SYM.get(x.strip(),x.strip()) for x in part.split('/')) for part in tok.split('+'))
-def entry(r):
-    g=[x.strip() for x in r[7].split('|')]; p=[x.strip() for x in r[8].split('|')]
-    assert len(g)==len(p),(r[1],'graphemes/sounds do not line up')
+# Column lookup by header name (the sheet was reordered and renamed 2026-12-24); old names still work.
+NAMES={'use':['Use'],'word':['Word'],'vowels':['# Vowel Sounds','Vowel sounds'],'syllables':['# Syllables','Syllables'],
+ 'breaks':['Syllable Breaks','Syllable breaks'],'phonemes':['# Phonemes'],'sounds':['Phonemes','Sounds'],
+ 'graphemes':['Graphemes'],'alts':['Also Accept Phonemes','Also accept sounds'],'types':['Syllable Types','Syllable types'],
+ 'why':['Graphemes Why','Why? note'],'whynote':['Why? note']}
+def cols(hdr):
+    low=[h.strip().lower() for h in hdr]; out={}
+    for k,names in NAMES.items():
+        for n in names:
+            if n.lower() in low: out[k]=low.index(n.lower()); break
+    need=['use','word','vowels','breaks','sounds','graphemes']
+    miss=[k for k in need if k not in out]
+    assert not miss,('sheet headers not found:',miss,hdr)
+    # "Phonemes" used to be a count; if '# Phonemes' is absent and Phonemes holds a number, it is the old layout
+    return out
+def get(r,C,k):
+    return r[C[k]].strip() if k in C and len(r)>C[k] else ''
+def entry(r,C):
+    g=[x.strip() for x in r[C['graphemes']].split('|')]; p=[x.strip() for x in r[C['sounds']].split('|')]
+    assert len(g)==len(p),(r[C['word']],'graphemes/sounds do not line up')
     segs=[f"{a}={'-' if b=='-' else snd(b)}" for a,b in zip(g,p)]
-    for part in (r[12] or '').split(';'):   # e.g. "1st vowel: ŏ; 2nd vowel: ĭ"
+    for part in (get(r,C,'alts') or '').split(';'):   # e.g. "1st vowel: ŏ; 2nd vowel: ĭ"
         m=re.match(r'\s*(\d)\w* vowel:\s*(.+)',part)
         if not m: continue
         idx=int(m.group(1))-1; alts=[SYM[x.strip()] for x in m.group(2).split(',')]
@@ -40,25 +57,25 @@ def entry(r):
             if any(x.split('/')[0] in VOWELS for x in f.split('+')):
                 n+=1
                 if n==idx: segs[i]=f"{gname}={f}/"+'/'.join(alts); break
-    return [r[1],' '.join(segs),r[9],[],r[5] or r[1]]
+    return [r[C['word']],' '.join(segs),get(r,C,'why') or get(r,C,'whynote'),[],get(r,C,'breaks') or r[C['word']]]
 def main(csvp,html='index.html'):
     allrows=list(csv.reader(open(csvp,encoding='utf-8')));hdr=allrows[0];rows=allrows[1:]
-    tcol=hdr.index('Syllable types') if 'Syllable types' in hdr else None
+    C=cols(hdr); tcol=C.get('types')
     s=open(html,encoding='utf-8').read()
     m=re.search(r'const RAW=(\[.*?\]);\n',s,re.S); raw=json.loads(m.group(1))
     cur={r[0]:r for r in raw}
-    use=[r for r in rows if r[0].strip().upper()=='TRUE' and r[1] not in HOLD]
-    want={r[1] for r in use}
+    use=[r for r in rows if r[C['use']].strip().upper()=='TRUE' and r[C['word']] not in HOLD]
+    want={r[C['word']] for r in use}
     out=[r for r in raw if r[0] in want]
-    sheet_types={r[1]:r[tcol].strip() for r in use if tcol is not None and len(r)>tcol and r[tcol].strip()}
+    sheet_types={r[C['word']]:r[tcol].strip() for r in use if tcol is not None and len(r)>tcol and r[tcol].strip()}
     removed=[r[0] for r in raw if r[0] not in want]
     added=[]
     for r in use:
-        if r[1] in cur: continue
-        e=entry(r)
+        if r[C['word']] in cur: continue
+        e=entry(r,C)
         v=[x.split('/')[0] for seg in e[1].split(' ') for x in seg.split('=',1)[1].split('+') if x.split('/')[0] in VOWELS]
-        assert len(v)==int(float(r[2])),(r[1],'vowel count',len(v),r[2])
-        out.append(e); added.append(r[1])
+        assert len(v)==int(float(r[C['vowels']])),(r[C['word']],'vowel count',len(v),r[C['vowels']])
+        out.append(e); added.append(r[C['word']])
     changed_types=[]
     for e in out:
         n=len((e[4] or e[0]).split('-'))
