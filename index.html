@@ -409,6 +409,43 @@ dialog#bxpop::backdrop{background:rgba(0,0,0,.45)}
 #boxbtn{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:999px;background:var(--acc);color:var(--onacc);padding:8px 18px;min-height:40px;cursor:pointer;display:none}
 body.chart #boxbtn{display:inline-block}
 @media(max-width:560px){.bxseg button,.bxchip{padding:0 11px;font-size:13px}}
+/* Sounds practice: boxy look (Shep 2026-12-26: moving away from bubbles). Square corners, hard drop shadows, Elkonin-style sound boxes. */
+body.pxon main{padding-top:68px;gap:14px}
+body.pxon footer{display:none}
+#px{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(520px,100%)}
+#px[hidden]{display:none}
+#pxmodes{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#pxmodes button{font:inherit;font-size:14px;font-weight:600;padding:6px 12px;border:2px solid var(--line);border-radius:8px;background:none;color:var(--soft);cursor:pointer;min-height:36px}
+#pxmodes button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);background:var(--btn)}
+#pxq{margin:0;color:var(--soft);font-size:18px;font-weight:600;min-height:28px}
+#pxword{border:3px solid var(--ink);border-radius:10px;padding:4px 24px 8px;font-size:clamp(44px,13vw,84px);font-weight:600;line-height:1.1;box-shadow:0 5px 0 var(--ink);white-space:nowrap;max-width:100%}
+#pxword.cele{background:#FFD21F;color:#3A2424;border-color:#3A2424;box-shadow:0 5px 0 #3A2424}
+.pxl{width:100%;margin:0 0 -6px;font-size:12px;font-weight:600;color:var(--soft);text-align:left;text-transform:uppercase;letter-spacing:.08em}
+.pxr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
+.pt,.pn{font:inherit;border:2px solid var(--ink);border-radius:10px;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--ink);background:var(--t,var(--btn));box-shadow:0 4px 0 var(--ink);padding:4px;transition:transform .08s,box-shadow .08s}
+.pt:active:not(:disabled),.pn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.pt img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:6px}
+.pt b{font-size:19px;font-weight:600}
+.pn{font-size:32px;font-weight:600}
+.pt:disabled,.pn:disabled{cursor:default}
+.pt.ok,.pn.ok{background:var(--ok);color:var(--okink);animation:pulse .5s ease-in-out 3}
+.pt.no,.pn.no{background:none;border:3px dashed var(--no);box-shadow:none;color:var(--no);animation:wig .4s ease-in-out 2}
+#pxrev{display:flex;flex-wrap:wrap;gap:10px 8px;justify-content:center;min-height:92px;align-items:flex-start}
+.pg{display:flex;flex-direction:column;align-items:center;gap:3px}
+.pg>b{font-size:22px;font-weight:600}
+.pg.sil>b{opacity:.35}
+.pcs{display:flex;gap:3px}
+.pc{position:relative;min-width:44px;height:46px;padding:0 6px;border:2px solid var(--ink);border-radius:6px;display:flex;align-items:center;justify-content:center;background:var(--t,var(--btn));font-size:17px;font-weight:600}
+.pc i{position:absolute;top:0;left:3px;font-size:9px;font-style:normal;opacity:.65}
+.pc{font:inherit;font-size:17px;font-weight:600;color:var(--ink);cursor:pointer}
+.pc:active{transform:translateY(2px)}
+.pt{position:relative}
+.pt .pl{position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 82%,transparent);color:var(--ink);font-style:normal;cursor:pointer}
+.pt .pl svg{width:15px;height:15px}
+.pc.hl{outline:3px solid var(--acc);outline-offset:2px}
+.pg.sil .pc{border-style:dashed;opacity:.35}
+#pxnext{font:inherit;font-size:17px;font-weight:600;border:2px solid var(--ink);border-radius:10px;background:var(--ink);color:var(--bg);padding:10px 28px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 45%,transparent)}
+@media(prefers-reduced-motion:reduce){.pt.ok,.pn.ok,.pt.no,.pn.no{animation:none}}
 </style>
 </head>
 <body>
@@ -446,6 +483,14 @@ body.chart #boxbtn{display:inline-block}
 <section id="bx" hidden>
 <div id="bxtop"><div class="bxseg" role="group" aria-label="Sections"><button type="button" id="bxsc" aria-pressed="true">Sound Charts</button><button type="button" id="bxpr" aria-pressed="false" aria-haspopup="menu" aria-expanded="false">Practice <span aria-hidden="true">▾</span></button></div><div id="bxmenu" role="menu" aria-label="Practice" hidden></div><div class="bxtools"><button type="button" class="bxchip" id="bxbub">Bubbles!</button><button type="button" class="bxchip" id="bxpics" aria-pressed="true">Pictures</button></div></div>
 <div id="bxwrap"><div id="bxboard"></div></div>
+</section>
+<section id="px" hidden>
+<div id="pxmodes" role="group" aria-label="Kind of question"><button data-t="count" aria-pressed="true">Count</button><button data-t="nth" aria-pressed="false">Which sound</button><button data-t="fl" aria-pressed="false">First &amp; last</button></div>
+<p id="pxq" aria-live="polite"></p>
+<div id="pxword"></div>
+<div id="pxrows" style="display:contents"></div>
+<div id="pxrev" aria-live="polite"></div>
+<div class="act"><button id="pxnext" style="visibility:hidden">Next</button></div>
 </section>
 <section id="snd" hidden>
 <h2>Vowel sounds</h2>
@@ -650,7 +695,88 @@ $('mback').addEventListener('click',()=>setView(false));
 $('mdemo').addEventListener('click',()=>setView(true,true));
 $('seem').addEventListener('click',()=>setView(true));
 
-addEventListener('keydown',e=>{if(S.done||mview||sview)return;
+/* ---- Sounds practice (boxy): count the sounds, find the Nth sound, find the first and last sounds ---- */
+const PXW=WORDS.map(W=>{const seq=[];W.segs.forEach((sg,gi)=>sg.ph.forEach(k=>seq.push({k,gi})));return{W,seq}}).filter(x=>x.seq.length);
+const PXPOOL=[...new Set(PXW.flatMap(x=>x.seq.map(q=>q.k)))],VOW=new Set(Object.keys(LAB));
+const ORD=['','1st','2nd','3rd','4th','5th','6th','7th','8th','9th'];
+const VG=[['short_a','short_e','short_i','short_o','short_u'],['long_a','long_e','long_i','long_o','long_u'],['aw','oi','oolong','ooshort','ow'],['ar','er','or'],['schwa']];
+/* vowel boxes take the settled color guide; consonants stay neutral. A consonant picture can go in PXIMG[k] later. */
+const PXIMG={};
+const pxTint=k=>{const g=VG.findIndex(a=>a.includes(k));return g<0?'':`--t:color-mix(in srgb,var(--gv${g}) var(--gp),var(--bg))`};
+const pxPic=k=>IMG[k]||PXIMG[k]||'';
+let P={mode:'count',order:[],i:0,seen:[],type:'count',x:null,done:0,need:1,good:true,ans:[],t0:0,last:'',tcount:{}};
+const pxAcc=(x,t,k)=>k===t||(x.W.alt[t]||[]).includes(k);
+/* Count and Which sound use words with 5 sounds or fewer (Shep 2026-12-27); First & last uses any word in the library (needs 2+ sounds). */
+const pxOK=(x,m)=>m==='count'?x.seq.length<=5:m==='nth'?x.seq.length>=2&&x.seq.length<=5:x.seq.length>=2;
+function pxDeal(){const ex=new Set(P.seen),all=PXW.map((_,i)=>i).filter(i=>pxOK(PXW[i],P.mode));let o=shuffle(all.filter(i=>!ex.has(i)));if(o.length<20)o=shuffle(all);P.order=o;P.i=0}
+function pxStart(){hideBx();clearTimeout(timer);stopAdv();sview=false;document.body.classList.remove('chart');document.body.classList.add('pxon');if(mview)setView(false,false,true);
+  $('snd').hidden=true;$('play').style.display='none';$('end').style.display='none';$('px').hidden=false;P.seen=[];pxDeal();pxDraw()}
+function pxLeave(){$('px').hidden=true;document.body.classList.remove('pxon')}
+function pxDraw(){
+  if(P.i>=P.order.length){P.seen=P.seen.concat(P.order).slice(-70);pxDeal()}
+  const x=PXW[P.order[P.i]],N=x.seq.length;P.x=x;
+  const t=P.mode;
+  P.type=t;P.last=t;P.done=0;P.need=t==='fl'?2:1;P.good=true;P.ans=[];P.t0=Date.now();P.nth=0;
+  for(const b of $('pxmodes').children)b.setAttribute('aria-pressed',b.dataset.t===P.mode);
+  P.tcount[t]=(P.tcount[t]||0)+1;
+  const w=$('pxword');w.textContent=show(x.W.w);w.classList.remove('cele');w.style.fontSize='';
+  $('pxrev').innerHTML='';$('pxnext').style.visibility='hidden';
+  const row=(lab,tiles)=>(lab?`<p class="pxl">${lab}</p>`:'')+`<div class="pxr">${tiles}</div>`;
+  const snd=(k,r)=>`<button class="pt" data-r="${r}" data-k="${k}" ${pxTint(k)?`style="${pxTint(k)}"`:''} aria-label="${lab(k)}">${pxPic(k)?`<img src="${pxPic(k)}" alt="">`:''}<b>${lab(k)}</b>${HAVE.has(k)?`<i class="pl" role="button" tabindex="0" data-k="${k}" aria-label="Hear ${lab(k)}"><svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><path d="M6 18h8l10-8v28l-10-8H6z"/><path d="M31 17a10 10 0 010 14M36 11a18 18 0 010 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></i>`:''}</button>`;
+  const sounds=(t0,r)=>shuffle([t0,...pxDist(x,t0)]).map(k=>snd(k,r)).join('');
+  let q='',h='';
+  if(t==='count'){
+    const lo=Math.max(1,N-3),st=lo+(Math.random()*(N-lo+1)|0);
+    h=row('',[0,1,2,3].map(i=>`<button class="pn" data-r="0" data-n="${st+i}" aria-label="${st+i}">${st+i}</button>`).join(''));
+    q=P.tcount.count>3?'':'How many sounds?'}
+  else if(t==='nth'){P.nth=1+(Math.random()*N|0);const tk=x.seq[P.nth-1].k;h=row('',sounds(tk,0));q=`${ORD[P.nth]||P.nth+'th'} sound?`}
+  else{h=row('First sound',sounds(x.seq[0].k,0))+row('Last sound',sounds(x.seq[N-1].k,1));q=''}
+  $('pxq').textContent=q;$('pxrows').innerHTML=h;
+  const av=$('px').clientWidth-24;if(w.scrollWidth>w.clientWidth||w.scrollWidth>av){const cur=parseFloat(getComputedStyle(w).fontSize);w.style.fontSize=Math.max(24,Math.floor(cur*Math.min(w.clientWidth,av)/w.scrollWidth*.96))+'px'}}
+/* Distractors that could really be confused (Shep 2026-12-27: /sh/ is not a plausible answer in "army"; /r/, /ar/, /m/, /n/ are).
+   A: sounds close in the mouth or ear. B: other sounds in this same word (right sound, wrong place). C: sounds that a letter of this word can spell. */
+const PXCONF={t:'d k p th s',d:'t b g j z',k:'g t p',g:'k d j',p:'b t k f',b:'p d v m',m:'n b w',n:'m l d',l:'r w n y',r:'l w y',w:'r y v l',y:'w j r',h:'f th',f:'v th p s h',v:'f b w z',s:'z sh th f',z:'s v j th',sh:'ch s j',ch:'sh j t',j:'ch sh g d',th:'f s v t',
+ short_a:'short_e short_o short_u long_a ar',short_e:'short_i short_a schwa long_a',short_i:'short_e long_e schwa short_u',short_o:'short_u aw or short_a ar',short_u:'short_o schwa ooshort short_a',long_a:'short_a long_e long_i short_e',long_e:'short_i long_a long_i',long_i:'long_a long_e oi short_i',long_o:'oolong aw short_o ow or',long_u:'oolong ooshort long_o',aw:'short_o or long_o oi ow',oi:'long_i aw ow long_o',oolong:'ooshort long_u long_o',ooshort:'oolong short_u',ow:'aw long_o oi',schwa:'short_u short_i short_e er',ar:'or er short_a short_o',er:'ar or schwa',or:'ar er aw long_o'};
+const PXCONFM={};for(const k in PXCONF)PXCONFM[k]=new Set(PXCONF[k].split(' '));for(const k in PXCONF)for(const o of PXCONF[k].split(' '))(PXCONFM[o]=PXCONFM[o]||new Set()).add(k); /* a sound's own list comes first, closest first */
+const PXLET={a:'short_a long_a aw ar schwa',e:'short_e long_e er schwa',i:'short_i long_i',o:'short_o long_o oolong aw or schwa',u:'short_u long_u ooshort',y:'long_i long_e short_i'};
+function pxDist(x,t){
+  const v=VOW.has(t),bad=new Set([t,...(x.W.alt[t]||[])]),ok=k=>!bad.has(k)&&VOW.has(k)===v&&PXPOOL.includes(k);
+  const A=[...(PXCONFM[t]||[])].filter(ok),Bs=[...new Set(x.seq.map(q=>q.k))].filter(k=>!bad.has(k)),B=Bs.filter(ok).length?Bs.filter(ok):Bs; /* a wrong-place sound from the word may cross vowel/consonant when nothing else fits, as /ar/ does for the 2nd sound of army */
+  const C=[...new Set([...x.W.w.replace(/[^a-z]/g,'')].flatMap(ch=>v?(PXLET[ch]||'').split(' ').filter(Boolean):[ch]))].filter(ok);
+  const pick=[],add=(l,n)=>{for(const k of shuffle(l.slice())){if(n<=0)break;if(!pick.includes(k)){pick.push(k);n--}}};
+  add(B,1);add(C,1);if(A.length&&pick.length<3&&!pick.includes(A[0]))pick.push(A[0]);add(A,3-pick.length);add(C,3-pick.length);add(B,3-pick.length);add(PXPOOL.filter(ok),3-pick.length);
+  return pick.slice(0,3)}
+function pxReveal(hl){
+  const x=P.x;let c=0;
+  $('pxrev').innerHTML=x.W.segs.map(sg=>{
+    const cells=sg.ph.length?sg.ph.map(k=>{const i=c++;return`<button class="pc${hl.includes(i)?' hl':''}" data-k="${k}" ${pxTint(k)?`style="${pxTint(k)}"`:''} aria-label="Hear ${lab(k)}"><i>${i+1}</i>${lab(k)}</button>`}).join(''):'<span class="pc" aria-hidden="true"><small>–</small></span>';
+    return`<div class="pg${sg.ph.length?'':' sil'}"><b>${(x.W.w==='i'||x.W.w==="i'm")&&sg.g==='i'?'I':sg.g}</b><div class="pcs">${cells}</div></div>`}).join('')}
+/* every sound card is click-to-play: the speaker badge on an answer tile plays it without answering; the boxes in the reveal play when tapped */
+const pxHear=k=>{sayIt(k);const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;return rm};
+$('pxrows').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.pl')){e.preventDefault();e.stopPropagation();sayIt(e.target.closest('.pl').dataset.k)}},true);
+$('pxrev').addEventListener('click',e=>{const b=e.target.closest('.pc[data-k]');if(!b)return;sayIt(b.dataset.k);if(!pxHear(b.dataset.k)&&b.animate)b.animate([{scale:1},{scale:1.15},{scale:1}],{duration:220,easing:'ease-out'})});
+$('pxrows').addEventListener('click',e=>{
+  const pl=e.target.closest('.pl');if(pl){e.stopPropagation();pxHear(pl.dataset.k);return}
+  const b=e.target.closest('.pt,.pn');if(!b||b.disabled)return;
+  const x=P.x,N=x.seq.length,r=+b.dataset.r,row=[...b.parentElement.children];
+  let good,key;
+  if(P.type==='count'){key=+b.dataset.n;good=key===N}
+  else{key=b.dataset.k;const t=P.type==='nth'?x.seq[P.nth-1].k:x.seq[r?N-1:0].k;good=pxAcc(x,t,key);
+    if(good)sayIt(key)}
+  for(const o of row){o.disabled=true;const ok=P.type==='count'?+o.dataset.n===N:pxAcc(x,P.type==='nth'?x.seq[P.nth-1].k:x.seq[r?N-1:0].k,o.dataset.k);
+    if(ok)o.classList.add('ok');else if(o===b)o.classList.add('no')}
+  if(!good)P.good=false;
+  P.ans.push(key);P.done++;
+  if(P.done<P.need)return;
+  pxReveal(P.type==='count'?[]:P.type==='nth'?[P.nth-1]:[0,N-1]);
+  if(P.good)$('pxword').classList.add('cele');
+  $('pxnext').style.visibility='visible';$('pxnext').focus({preventScroll:true});
+  log({w:x.W.w,mode:'px_'+P.type,ans:P.ans.join('|'),ok:P.good,ms:Date.now()-P.t0,t:Date.now(),...(P.type==='nth'?{nth:P.nth}:{})})});
+function pxNext(){if(P.done<P.need)return;P.i++;pxDraw()}
+$('pxnext').addEventListener('click',pxNext);
+$('pxmodes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.t===P.mode)return;P.mode=b.dataset.t;P.seen=[];pxDeal();pxDraw()});
+addEventListener('keydown',e=>{if(!document.body.classList.contains('pxon'))return;if((e.key==='Enter'||e.key===' ')&&P.done>=P.need&&!(e.target.closest&&e.target.closest('button:not(#pxnext)'))){e.preventDefault();pxNext()}});
+addEventListener('keydown',e=>{if(S.done||mview||sview||document.body.classList.contains('pxon'))return;
   if((S.mode==='count'||(S.mode==='combo'&&stage===1))&&/^[1-4]$/.test(e.key))pick(+e.key);
   else if(e.key==='Enter'){if(e.target.closest&&e.target.closest('#sw,#pick,#opts'))return;e.preventDefault();if(answered)next();else if(S.mode==='split'||S.mode==='id')check()}});
 const start=d=>{S=d&&d.order&&d.size===ROUND&&d.mode==='combo'?d:fresh('combo');if(!S.done&&S.i>=S.size)S.done=true;draw();if(!window.__home){window.__home=1;setBoxes(true)}};
@@ -1044,7 +1170,7 @@ function openSound(k){
 }
 $('pbtn').addEventListener('click',()=>setPct(!pct,true));
 function closeSound(){cur=null;$('otools').hidden=true;$('orbit').hidden=true;$('orbit').innerHTML='';$('field').hidden=false;$('stools').hidden=false;drawField();$('sback').hidden=true;$('snote').hidden=true;$('snote').textContent='';$('detail').textContent='';const b=document.querySelector('.bub');b&&b.focus({preventScroll:true})}
-function setSounds(on){hideBx();sview=on;document.body.classList.toggle('chart',on);$('snd').hidden=!on;
+function setSounds(on){hideBx();pxLeave();sview=on;document.body.classList.toggle('chart',on);$('snd').hidden=!on;
   if(on){if(mview)setView(false,false,true);$('play').style.display='none';$('end').style.display='none';$('field').hidden=false;drawField();$('orbit').hidden=true;$('otools').hidden=true;$('sback').hidden=true;$('snote').hidden=true;$('snote').textContent='';$('detail').textContent=''}
   else draw()}
 $('field').addEventListener('click',e=>{if(moved){moved=false;return}const b=e.target.closest('.bub');if(!b)return;if(b.dataset.menu){menuAct(b)}else tapSound(b,e)});
@@ -1179,7 +1305,7 @@ function openSubs(){
   const F=$('field'),W=F.clientWidth,mb=Math.max(66,Math.min(92,W*.085+30)),d=Math.round(Math.max(54,mb*.74)),r=d/2,rm=matchMedia('(prefers-reduced-motion:reduce)').matches,gap=8;
   /* small option bubbles sit in a tight row right beside Practice (and wrap under that row as modes are added), so little else has to move */
   const px=p.tx!=null?p.tx:p.x,py=p.ty!=null?p.ty:p.y,x0=px+p.r+gap+r,per=Math.max(1,Math.floor((W-12-(x0-r)+gap)/(d+gap)));
-  const modes=[['vowels','Vowels'],['syl','Syllables']];
+  const modes=[['vowels','Vowels'],['syl','Syllables'],['sounds','Sounds']];
   modes.forEach(([k,t],i)=>{
     const row=Math.floor(i/per),col=i-row*per;
     const el=document.createElement('button');el.className='bub mb';el.dataset.menu='psub';el.dataset.mode=k;el.innerHTML=`<b>${t}</b>`;el.setAttribute('aria-label','Practice: '+t);
@@ -1187,7 +1313,7 @@ function openSubs(){
     balls.push({el,menu:'psub',g:0,mass:8,r,x:px+p.r*.4,y:py,vx:0,vy:0,tx:x0+col*(d+gap),ty:py+row*(d+gap)});
     if(!rm&&el.animate)el.animate([{scale:.2},{scale:1.1,offset:.6},{scale:1}],{duration:320,easing:'ease-out'})});
   startPhysics();subT=setTimeout(closeSubs,12000)}
-function startPractice(k){closeSubs();S=fresh(k==='syl'?'syl':'combo');setSounds(false)}
+function startPractice(k){closeSubs();if(k==='sounds'){pxStart();return}S=fresh(k==='syl'?'syl':'combo');setSounds(false)}
 function menuAct(b){const m=b.dataset.menu;
   if(LP){LP=0;return}
   if(m==='theme'){const o=['auto','light','dark'];setTheme(o[(o.indexOf(themeNow())+1)%3]);b.firstChild.textContent=THL[themeNow()];if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&b.animate)b.animate([{scale:1},{scale:.85,offset:.25},{scale:1.2,offset:.55},{scale:1}],{duration:340,easing:'ease-out'});return}
@@ -1231,7 +1357,7 @@ function bxOpen(k){const d=SP[k],s=[...d.s].sort((a,b)=>(pctOf(d,b)??-1)-(pctOf(
 function bxPics(on){document.body.classList.toggle('nopics',!on);$('bxpics').setAttribute('aria-pressed',on);try{localStorage.setItem('soundcounter.chartpics',on?'on':'off')}catch(_){}}
 $('bxpics').addEventListener('click',()=>bxPics($('bxpics').getAttribute('aria-pressed')!=='true'));
 {let v='on';try{v=localStorage.getItem('soundcounter.chartpics')||'on'}catch(_){}bxPics(v==='on')}
-const PRACTICE_MODES=[['vowels','Vowels'],['syl','Syllables']];
+const PRACTICE_MODES=[['vowels','Vowels'],['syl','Syllables'],['sounds','Sounds']];
 $('bxmenu').innerHTML=PRACTICE_MODES.map(([k,t])=>`<button type="button" role="menuitem" data-mode="${k}">${t}</button>`).join('');
 const bxMenu=on=>{$('bxmenu').hidden=!on;$('bxpr').setAttribute('aria-expanded',on);if(on){$('bxmenu').style.left=($('bxpr').getBoundingClientRect().left-$('bxtop').getBoundingClientRect().left)+'px';$('bxmenu').querySelector('button').focus({preventScroll:true})}};
 $('bxmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bxMenu(false);startPractice(b.dataset.mode)});
@@ -1242,7 +1368,7 @@ $('bxbub').addEventListener('click',()=>setSounds(true));
 $('boxbtn').addEventListener('click',()=>setBoxes(true));
 function hideBx(){bxMenu(false);$('bx').hidden=true;document.body.classList.remove('boxes')}
 function setBoxes(on){if(!on){hideBx();return}
-  closeSubs&&closeSubs();if(mview)setView(false,false,true);
+  pxLeave();closeSubs&&closeSubs();if(mview)setView(false,false,true);
   sview=false;document.body.classList.remove('chart');$('snd').hidden=true;$('play').style.display='none';$('end').style.display='none';
   $('bx').hidden=false;document.body.classList.add('boxes');window.scrollTo(0,0)}
 $('credbtn').addEventListener('click',()=>$('cred').showModal());
