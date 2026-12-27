@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Vowel table mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#FFFEF0;--ink:#3A2424;--soft:#7A5252;--acc:#2A7F7F;--onacc:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#2B1B1B;--ink:#FFF8D6;--soft:#D9B8B8}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Lexend,system-ui,sans-serif;padding:4px 8px}
+h1{font-size:clamp(12px,2.2vw,17px);font-weight:600;color:var(--soft);text-align:center;margin:2px 0 8px}
+#wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px;max-width:1500px;margin:0 auto;font-size:clamp(9px,min(1.12vw,1.28vh),16px);background:#fff;color:#3A2424;table-layout:fixed}
+td{padding:.12em .3em;text-align:center;vertical-align:middle;overflow-wrap:anywhere}
+tr.hdr td{padding:.3em .3em;font-size:1em}
+tr.hdr b{font-weight:700;color:#1D1212}
+td.hd:first-child b{color:#3A2424}
+.note{font-style:italic;font-weight:400;color:#6B5555;margin-left:.5em}
+td.sym button{font:inherit;font-size:1.5em;font-weight:700;color:#3A2424;background:none;border:0;cursor:pointer;padding:.1em .2em;width:100%;-webkit-tap-highlight-color:transparent}
+td.sym button:focus-visible{outline:3px solid #2A7F7F;outline-offset:-3px}
+td.pic{padding:.25em}td.pic img{width:2.5em;height:2.5em;object-fit:contain;display:block;margin:0 auto}
+td.kw{font-size:1.25em;font-weight:600;color:#3A2424}
+.wl{line-height:1.25}
+.w{font-size:1.3em;color:#6B5555;display:inline-block;margin:.08em .3em}
+.w.lw{font-size:1.02em}
+i{font-style:normal;font-weight:800;color:#0A4FD6}
+tr.playing td.sym{outline:3px solid #2A7F7F;outline-offset:-3px}
+</style></head><body>
+<div id="wrap"><!--TABLE--></div>
+<script>
+/*AUDIO*/
+let last=null;
+document.getElementById('wrap').addEventListener('click',e=>{const b=e.target.closest('td.sym button');if(!b)return;try{if(last){last.pause()}const a=new Audio(AUDIO(b.dataset.k));last=a;a.play().catch(()=>{})}catch(_){}
+const r=b.closest('tr');document.querySelectorAll('tr.playing').forEach(x=>x.classList.remove('playing'));r.classList.add('playing');setTimeout(()=>r.classList.remove('playing'),900)});
+</script></body></html>
