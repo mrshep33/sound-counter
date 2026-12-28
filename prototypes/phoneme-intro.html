@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Phoneme Intro: Short u (prototype)</title>
+<style>
+:root{--bg:#2B1B1B;--ink:#FFF8D6;--soft:#D9B8B8;--line:#6B4A4A;--card:#3A2626;--btn:#4A3232;--acc:#66CCCC;--accink:#06403f;--yay:#FFFF99;--no:#E59A63}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px 6px}
+.seg{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 12px;font-size:14px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accink);font-weight:700}
+.title{font-size:13px;color:var(--soft);text-align:center;flex:1}
+.dots{display:flex;gap:4px;justify-content:center;padding:0 12px 4px}
+.dots i{height:6px;flex:1;max-width:28px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--acc)}.dots i.done{background:var(--yay)}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:6px 14px;min-height:0;text-align:center}
+h1{margin:0;font-size:clamp(17px,4.5vw,26px)}
+.sub{color:var(--soft);font-size:15px;margin:0}
+.big{font-size:clamp(70px,24vw,150px);line-height:1}
+.word{font-size:clamp(44px,15vw,96px);font-weight:700;letter-spacing:.04em;line-height:1.1}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{border:2px solid var(--line);background:var(--btn);border-radius:12px;padding:10px 22px;font-size:clamp(18px,5vw,26px);font-weight:700;min-width:64px}
+.btn:hover{border-color:var(--acc)}
+.btn[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc) inset}
+.btn.ok{background:var(--yay);color:#3A2424;border-color:var(--yay)}
+.btn.bad{animation:sh .3s}
+.btn:disabled{opacity:.5;cursor:default}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.cloze{font-size:clamp(18px,4.8vw,26px);max-width:640px;line-height:2}
+.blank{display:inline-block;min-width:5.5em;border:0;border-bottom:3px solid var(--acc);background:none;font:inherit;font-weight:700;color:var(--yay);padding:0 4px;height:1.6em;vertical-align:bottom}
+.blank.sel{background:#4a3232}
+.blank.ok{color:var(--accink);background:var(--yay);border-radius:6px;border-bottom-color:var(--yay)}
+.letters{display:flex;gap:6px;justify-content:center}
+.ltr{border:2px solid var(--line);background:var(--card);border-radius:10px;font-size:clamp(34px,11vw,72px);font-weight:700;width:clamp(44px,14vw,86px);padding:2px 0}
+.ltr.on{background:var(--yay);color:#3A2424;border-color:var(--yay)}
+.ltr.show{box-shadow:0 0 0 3px var(--acc)}
+.boxes{display:flex;gap:8px;justify-content:center}
+.box{width:clamp(56px,17vw,92px);height:clamp(56px,17vw,92px);border:3px solid var(--line);border-radius:10px;background:var(--card);font-size:clamp(20px,6vw,32px);font-weight:700;color:var(--yay);display:grid;place-items:center}
+.box.sel{border-color:var(--acc)}
+.box.ok{background:var(--yay);color:#3A2424;border-color:var(--yay)}
+.cap{min-height:1.5em;font-size:18px;color:var(--yay);font-weight:600}
+footer{display:flex;gap:10px;justify-content:center;align-items:center;padding:8px 12px max(12px,env(safe-area-inset-bottom))}
+.nav{border:0;border-radius:12px;padding:12px 24px;font-size:18px;font-weight:700;background:var(--acc);color:var(--accink);min-height:48px}
+.nav.sec{background:var(--btn);color:var(--ink);border:2px solid var(--line)}
+.nav:disabled{opacity:.35;cursor:default}
+.celebrate{color:var(--yay);font-weight:700;font-size:22px;min-height:1.4em}
+</style>
+</head>
+<body>
+<header>
+  <div class="seg" id="mode" role="group" aria-label="Mode"><button id="mT" aria-pressed="true">Teacher</button><button id="mL" aria-pressed="false">Learner</button></div>
+  <div class="title">Phoneme of the Day</div>
+</header>
+<div class="dots" id="dots"></div>
+<main id="m"></main>
+<footer id="f"></footer>
+<script>
+/* Phoneme Intro prototype: /u/ like up. Content mirrors the "Short u Warmup - Basic" worksheet. */
+const P={sym:'/u/',key:'up'};
+const STEPS=[
+ {t:'cloze',head:'Notes',
+  parts:['We call this sound ',0,'. /u/ is a ',1,' sound; we let the air ',2,' from our ',3,' when we say it.'],
+  ans:['Short u','vowel','flow','mouths'],bank:['flow','vowel','consonant','mouths','Short u']},
+ {t:'yn',head:'Does the picture word have /u/?',pic:'🌜',yes:false,cap:'moon: no /u/ (it has /oo/)'},
+ {t:'yn',head:'Does the picture word have /u/?',pic:'🪥',yes:true,cap:'toothbrush: /u/ in brush'},
+ {t:'yn',head:'Does the picture word have /u/?',pic:'🌞',yes:true,cap:'sun: /u/'},
+ {t:'yn',head:'Does the picture word have /u/?',pic:'🦄',yes:false,cap:'unicorn: starts with /yoo/, no /u/'},
+ {t:'mark',head:'Mark the letters that say /u/.',w:'sun',on:[1]},
+ {t:'mark',head:'Mark the letters that say /u/.',w:'son',on:[1]},
+ {t:'mark',head:'Mark the letters that say /u/.',w:'some',on:[1]},
+ {t:'mark',head:'Mark the letters that say /u/.',w:'what',on:[2]},
+ {t:'mark',head:'Mark the letters that say /u/.',w:'under',on:[0]},
+ {t:'count',head:'How many /u/ sounds in the word?',w:'music',n:0,cap:'mu-sic: /yoo/ and /i/, no /u/'},
+ {t:'count',head:'How many /u/ sounds in the word?',w:'undue',n:1,cap:'un-due: /u/ then /oo/'},
+ {t:'count',head:'How many /u/ sounds in the word?',w:'undone',n:2,cap:'un-done: /u/ twice'},
+ {t:'split',head:'Word Attack! Split the word into sounds.',w:'none',ph:['n','u','n'],bank:['u','n','m','ē','b']},
+ {t:'split',head:'Word Attack! Split the word into sounds.',w:'numb',ph:['n','u','m'],bank:['u','n','m','ē','b']},
+ {t:'split',head:'Word Attack! Split the word into sounds.',w:'money',ph:['m','u','n','ē'],bank:['u','n','m','ē','b']}
+];
+const BANKLBL={u:'/u/ up',n:'/n/ net',m:'/m/ map','ē':'/ē/ bee',b:'/b/ ball'};
+let mode='T',i=0,st={},done=new Set();
+const $=id=>document.getElementById(id);
+const M=$('m'),F=$('f');
+function el(h){const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
+function setMode(x){mode=x;$('mT').setAttribute('aria-pressed',x==='T');$('mL').setAttribute('aria-pressed',x==='L');st={};render()}
+$('mT').onclick=()=>setMode('T');$('mL').onclick=()=>setMode('L');
+function dots(){$('dots').innerHTML=STEPS.map((_,k)=>`<i class="${done.has(k)?'done':''} ${k===i?'on':''}"></i>`).join('')}
+function foot(opts){ // opts: {show,check,nextOk}
+  F.innerHTML='';
+  const b=(t,c,fn,dis)=>{const x=el(`<button class="nav ${c||''}">${t}</button>`);x.onclick=fn;x.disabled=!!dis;F.appendChild(x)};
+  b('Back','sec',()=>go(-1),i===0);
+  if(mode==='T'&&opts.show)b(st.shown?'Hide':'Show me','',()=>{st.shown=!st.shown;render()});
+  if(mode==='L'&&opts.check)b('Check','',opts.check,opts.checkDis);
+  b(i===STEPS.length-1?'Done':'Next','',()=>go(1),mode==='L'&&!st.ok&&!opts.free);
+}
+function go(d){const n=i+d;if(n<0)return;if(n>=STEPS.length){done.add(i);i=0;st={};render();return}i=n;st={};render()}
+function win(){st.ok=true;done.add(i);render()}
+function render(){
+  const s=STEPS[i];dots();M.innerHTML='';
+  const tchr=mode==='T',shown=tchr&&st.shown;
+  const head=el(`<h1>${s.head}</h1>`);
+  if(s.t==='cloze'){
+    M.append(head);
+    const sel=st.sel,fill=st.fill||{};
+    const c=el(`<div class="cloze"></div>`);
+    s.parts.forEach(p=>{
+      if(typeof p==='string'){c.append(p);return}
+      const v=shown?s.ans[p]:fill[p];
+      const b=el(`<button class="blank ${v&&v===s.ans[p]&&st.ok?'ok':''} ${sel===p?'sel':''}">${v||'&nbsp;'}</button>`);
+      b.disabled=tchr;
+      b.onclick=()=>{if(fill[p]&&sel==null){delete fill[p];st.fill=fill}else st.sel=p;render()};
+      c.append(b);
+    });
+    M.append(c);
+    const used=Object.values(fill);
+    const bank=el(`<div class="row"></div>`);
+    s.bank.forEach(w=>{const b=el(`<button class="btn" style="font-size:18px">${w}</button>`);b.disabled=tchr||used.includes(w)||st.ok;
+      b.onclick=()=>{let t=st.sel;if(t==null){t=[0,1,2,3].find(k=>fill[k]==null);if(t==null)return}
+        fill[t]=w;st.fill=fill;st.sel=[0,1,2,3].find(k=>fill[k]==null);st.ok=false;render()};bank.append(b)});
+    M.append(el(`<div class="sub">Word Bank</div>`),bank,el(`<div class="cap">${st.msg||''}</div>`));
+    foot({show:1,check:()=>{const good=s.ans.every((a,k)=>fill[k]===a);if(good){st.msg='';win()}else{st.msg='Not quite. Tap a blank to try again.';[0,1,2,3].forEach(k=>{if(fill[k]!==s.ans[k])delete fill[k]});st.sel=null;render()}},checkDis:Object.keys(fill).length<4});
+  }else if(s.t==='yn'){
+    M.append(head,el(`<div class="big">${s.pic}</div>`));
+    const r=el(`<div class="row"></div>`);
+    [['yes',true],['no',false]].forEach(([t,v])=>{
+      const right=shown&&s.yes===v;
+      const b=el(`<button class="btn ${right||(st.ok&&st.pick===v)?'ok':''} ${st.bad===v?'bad':''}">${t}</button>`);
+      b.disabled=tchr||st.ok;
+      b.onclick=()=>{st.pick=v;if(v===s.yes){win()}else{st.bad=v;st.msg='Say the picture word slowly. Listen for /u/.';render();st.bad=null}};
+      r.append(b)});
+    M.append(r,el(`<div class="cap">${shown||st.ok?s.cap:(st.msg||'')}</div>`));
+    if(st.ok&&!tchr)M.append(el(`<div class="celebrate">Yes!</div>`));
+    foot({show:1});
+  }else if(s.t==='mark'){
+    M.append(head);
+    const on=new Set(st.on||[]);
+    const L=el(`<div class="letters"></div>`);
+    [...s.w].forEach((ch,k)=>{
+      const lit=shown?s.on.includes(k):on.has(k);
+      const b=el(`<button class="ltr ${lit?'on':''}">${ch}</button>`);
+      b.disabled=tchr||st.ok;
+      b.onclick=()=>{on.has(k)?on.delete(k):on.add(k);st.on=[...on];st.msg='';render()};
+      L.append(b)});
+    M.append(L,el(`<div class="cap">${st.ok?'':(st.msg||'')}</div>`));
+    if(st.ok&&!tchr)M.append(el(`<div class="celebrate">Yes!</div>`));
+    foot({show:1,check:()=>{const g=[...on].sort().join()===s.on.join();if(g)win();else{st.msg='Not quite. Which letters make the sound in /u/ like up?';render()}},checkDis:!on.size});
+  }else if(s.t==='count'){
+    M.append(head,el(`<div class="word">${s.w}</div>`));
+    const r=el(`<div class="row"></div>`);
+    [0,1,2].forEach(n=>{
+      const b=el(`<button class="btn ${(shown&&s.n===n)||(st.ok&&st.pick===n)?'ok':''} ${st.bad===n?'bad':''}">${n}</button>`);
+      b.disabled=tchr||st.ok;
+      b.onclick=()=>{st.pick=n;if(n===s.n)win();else{st.bad=n;st.msg='Tap out the sounds and listen for /u/.';render();st.bad=null}};
+      r.append(b)});
+    M.append(r,el(`<div class="cap">${shown||st.ok?s.cap:(st.msg||'')}</div>`));
+    if(st.ok&&!tchr)M.append(el(`<div class="celebrate">Yes!</div>`));
+    foot({show:1});
+  }else if(s.t==='split'){
+    M.append(head,el(`<div class="word">${s.w}</div>`));
+    const fill=st.fill||[];const sel=st.sel==null?0:st.sel;
+    const B=el(`<div class="boxes"></div>`);
+    s.ph.forEach((p,k)=>{
+      const v=shown?p:fill[k];
+      const b=el(`<button class="box ${sel===k&&!tchr&&!st.ok?'sel':''} ${st.ok?'ok':''}">${v||''}</button>`);
+      b.disabled=tchr||st.ok;
+      b.onclick=()=>{if(fill[k]){fill[k]=null;st.fill=fill}st.sel=k;render()};
+      B.append(b)});
+    M.append(B,el(`<div class="sub">Phoneme Bank</div>`));
+    const bank=el(`<div class="row"></div>`);
+    s.bank.forEach(p=>{const b=el(`<button class="btn" style="font-size:18px">${BANKLBL[p]}</button>`);b.disabled=tchr||st.ok;
+      b.onclick=()=>{fill[sel]=p;st.fill=fill;let nx=s.ph.findIndex((_,k)=>!fill[k]);st.sel=nx<0?sel:nx;st.msg='';render()};bank.append(b)});
+    M.append(bank,el(`<div class="cap">${st.ok?'':(st.msg||'')}</div>`));
+    if(st.ok&&!tchr)M.append(el(`<div class="celebrate">Yes!</div>`));
+    foot({show:1,check:()=>{const g=s.ph.every((p,k)=>fill[k]===p);if(g)win();else{st.msg='Not quite. Say the word slowly, one sound at a time.';s.ph.forEach((p,k)=>{if(fill[k]!==p)fill[k]=null});st.sel=s.ph.findIndex((_,k)=>!fill[k]);render()}},checkDis:s.ph.some((_,k)=>!fill[k])});
+  }
+}
+render();
+</script>
+</body>
+</html>
