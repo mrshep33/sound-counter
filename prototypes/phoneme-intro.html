@@ -79,7 +79,7 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;padding:8
 /* Phoneme Intro prototype: /ŭ/ like up. Content mirrors the "Short u Warmup - Basic" worksheet. */
 const STEPS=[
  {sec:'Notes',t:'cloze',head:'Notes',
-  parts:['We call this sound ',0,'. /ŭ/ is a ',1,' sound; we let the air ',2,' from our ',3,' when we say it.'],
+  parts:['We call this sound ',0,'.','\n','/ŭ/ is a ',1,' sound; we let the air ',2,' from our ',3,' when we say it.'],
   ans:['Short u','vowel','flow','mouths'],bank:['flow','vowel','consonant','mouths','Short u']},
  {sec:'Reps',t:'sort',head:'Does the picture have /ŭ/?',pics:[
    {pic:'🌜',yes:false,cap:'moon: no /ŭ/ (it has /oo/)'},
@@ -148,6 +148,7 @@ function render(){
     const place=(k,w)=>{Object.keys(fill).forEach(q=>{if(fill[q]===w)delete fill[q]});fill[k]=w;st.wrong=new Set();st.sel=null;render()};
     const c=el(`<div class="cloze"></div>`);
     s.parts.forEach(p=>{
+      if(p==='\n'){c.append(document.createElement('br'));return}
       if(typeof p==='string'){c.append(p);return}
       const v=shown?s.ans[p]:fill[p];
       const b=el(`<button class="blank ${st.ok?'ok':''} ${st.sel===p?'sel':''} ${W(p)}" data-drop="${p}">${v||'&nbsp;'}</button>`);
