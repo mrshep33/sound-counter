@@ -76,29 +76,29 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;padding:8
 <main id="m"></main>
 <footer id="f"></footer>
 <script>
-/* Phoneme Intro prototype: /u/ like up. Content mirrors the "Short u Warmup - Basic" worksheet. */
+/* Phoneme Intro prototype: /ŭ/ like up. Content mirrors the "Short u Warmup - Basic" worksheet. */
 const STEPS=[
  {sec:'Notes',t:'cloze',head:'Notes',
-  parts:['We call this sound ',0,'. /u/ is a ',1,' sound; we let the air ',2,' from our ',3,' when we say it.'],
+  parts:['We call this sound ',0,'. /ŭ/ is a ',1,' sound; we let the air ',2,' from our ',3,' when we say it.'],
   ans:['Short u','vowel','flow','mouths'],bank:['flow','vowel','consonant','mouths','Short u']},
- {sec:'Reps',t:'sort',head:'Does the picture have /u/?',pics:[
-   {pic:'🌜',yes:false,cap:'moon: no /u/ (it has /oo/)'},
-   {pic:'🪥',yes:true,cap:'toothbrush: /u/ in brush'},
-   {pic:'🌞',yes:true,cap:'sun: /u/'},
-   {pic:'🦄',yes:false,cap:'unicorn: starts with /yoo/, no /u/'}]},
- {sec:'Reps',t:'mark',head:'Mark the letters that say /u/.',w:'sun',on:[1]},
- {sec:'Reps',t:'mark',head:'Mark the letters that say /u/.',w:'son',on:[1]},
- {sec:'Reps',t:'mark',head:'Mark the letters that say /u/.',w:'some',on:[1]},
- {sec:'Reps',t:'mark',head:'Mark the letters that say /u/.',w:'what',on:[2]},
- {sec:'Reps',t:'mark',head:'Mark the letters that say /u/.',w:'under',on:[0]},
- {sec:'Reps',t:'count',head:'How many /u/ sounds in the word?',w:'music',n:0,cap:'mu-sic: /yoo/ and /i/, no /u/'},
- {sec:'Reps',t:'count',head:'How many /u/ sounds in the word?',w:'undue',n:1,cap:'un-due: /u/ then /oo/'},
- {sec:'Reps',t:'count',head:'How many /u/ sounds in the word?',w:'undone',n:2,cap:'un-done: /u/ twice'},
+ {sec:'Reps',t:'sort',head:'Does the picture have /ŭ/?',pics:[
+   {pic:'🌜',yes:false,cap:'moon: no /ŭ/ (it has /oo/)'},
+   {pic:'🪥',yes:true,cap:'toothbrush: /ŭ/ in brush'},
+   {pic:'🌞',yes:true,cap:'sun: /ŭ/'},
+   {pic:'🦄',yes:false,cap:'unicorn: starts with /yoo/, no /ŭ/'}]},
+ {sec:'Reps',t:'mark',head:'Mark the letters that say /ŭ/.',w:'sun',on:[1]},
+ {sec:'Reps',t:'mark',head:'Mark the letters that say /ŭ/.',w:'son',on:[1]},
+ {sec:'Reps',t:'mark',head:'Mark the letters that say /ŭ/.',w:'some',on:[1]},
+ {sec:'Reps',t:'mark',head:'Mark the letters that say /ŭ/.',w:'what',on:[2]},
+ {sec:'Reps',t:'mark',head:'Mark the letters that say /ŭ/.',w:'under',on:[0]},
+ {sec:'Reps',t:'count',head:'How many /ŭ/ sounds in the word?',w:'music',n:0,cap:'mu-sic: /yoo/ and /i/, no /ŭ/'},
+ {sec:'Reps',t:'count',head:'How many /ŭ/ sounds in the word?',w:'undue',n:1,cap:'un-due: /ŭ/ then /oo/'},
+ {sec:'Reps',t:'count',head:'How many /ŭ/ sounds in the word?',w:'undone',n:2,cap:'un-done: /ŭ/ twice'},
  {sec:'Word Attack',t:'split',head:'Split the word into sounds.',w:'none',ph:['n','u','n'],bank:['u','n','m','ē','b']},
  {sec:'Word Attack',t:'split',head:'Split the word into sounds.',w:'numb',ph:['n','u','m'],bank:['u','n','m','ē','b']},
  {sec:'Word Attack',t:'split',head:'Split the word into sounds.',w:'money',ph:['m','u','n','ē'],bank:['u','n','m','ē','b']}
 ];
-const BANKLBL={u:'/u/ up',n:'/n/ net',m:'/m/ map','ē':'/ē/ bee',b:'/b/ ball'};
+const BANKLBL={u:'/ŭ/ up',n:'/n/ net',m:'/m/ map','ē':'/ē/ bee',b:'/b/ ball'};
 let mode='T',i=0,st={},done=new Set(),DRAGGED=false;
 const $=id=>document.getElementById(id);
 const M=$('m'),F=$('f');
@@ -173,7 +173,7 @@ function render(){
     const pool=el(`<div class="row pool" data-drop="pool"></div>`);
     const bins=el(`<div class="bins"></div>`);
     const B={};
-    [['y','Has /u/'],['n','No /u/']].forEach(([id,lab])=>{
+    [['y','Has /ŭ/'],['n','No /ŭ/']].forEach(([id,lab])=>{
       const b=el(`<div class="bin" data-drop="${id}"><h2>${lab}</h2><div class="row"></div></div>`);
       b.onclick=e=>{if(e.target.closest('.tile')||st.sel==null)return;mv(st.sel,id)};
       B[id]=b.querySelector('.row');bins.append(b)});
