@@ -479,7 +479,7 @@ body.pxon footer{display:none}
 </style>
 </head>
 <body>
-<nav id="gnav" aria-label="Main"><div class="bxseg" role="group"><button type="button" id="gsc" aria-pressed="true" aria-haspopup="menu" aria-expanded="false">Sound Charts <span aria-hidden="true">▾</span></button><button type="button" id="gpr" aria-pressed="false" aria-haspopup="menu" aria-expanded="false">Practice <span aria-hidden="true">▾</span></button></div><button type="button" class="bxchip gpics" id="bxpics" aria-pressed="true">Pictures</button><div class="gmenu" id="gscm" role="menu" aria-label="Sound Charts" hidden></div><div class="gmenu" id="gprm" role="menu" aria-label="Practice" hidden></div></nav>
+<nav id="gnav" aria-label="Main"><div class="bxseg" role="group"><button type="button" id="gsc" aria-pressed="true" aria-haspopup="menu" aria-expanded="false">Sound Charts <span aria-hidden="true">▾</span></button><button type="button" id="gpr" aria-pressed="false" aria-haspopup="menu" aria-expanded="false">Practice <span aria-hidden="true">▾</span></button></div><button type="button" class="bxchip gpics" id="bxpics" aria-pressed="true">Pictures On</button><div class="gmenu" id="gscm" role="menu" aria-label="Sound Charts" hidden></div><div class="gmenu" id="gprm" role="menu" aria-label="Practice" hidden></div></nav>
 <header>
 <h1>American English Vowel Sounds</h1>
 <div class="hd"><button id="boxbtn" type="button">Boxes</button><button id="sbtn" aria-label="Back to the Sound Chart"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="mbtn" aria-pressed="false" hidden>Mastery</button>
@@ -1414,7 +1414,7 @@ function bxOpen(k){const d=SP[k],s=[...d.s].sort((a,b)=>(pctOf(d,b)??-1)-(pctOf(
   $('bxpbtn').onclick=()=>{bxPct=!bxPct;P.classList.toggle('pct',bxPct);$('bxpbtn').setAttribute('aria-pressed',bxPct)};
   $('bxclose').onclick=()=>$('bxpop').close();
   if(!$('bxpop').open)$('bxpop').showModal()}
-function bxPics(on){document.body.classList.toggle('nopics',!on);$('bxpics').setAttribute('aria-pressed',on);try{localStorage.setItem('soundcounter.chartpics',on?'on':'off')}catch(_){}}
+function bxPics(on){document.body.classList.toggle('nopics',!on);$('bxpics').setAttribute('aria-pressed',on);$('bxpics').textContent=on?'Pictures On':'Pictures Off';try{localStorage.setItem('soundcounter.chartpics',on?'on':'off')}catch(_){}}
 $('bxpics').addEventListener('click',()=>bxPics($('bxpics').getAttribute('aria-pressed')!=='true'));
 {let v='on';try{v=localStorage.getItem('soundcounter.chartpics')||'on'}catch(_){}bxPics(v==='on')}
 {const T=$('bxtable');T.querySelectorAll('img[data-k]').forEach(i=>i.src=IMG[i.dataset.k]);
