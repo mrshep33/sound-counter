@@ -18,7 +18,7 @@ Rules
 import csv, json, os, re, sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import syllable_types, os
-SYM={'ə':'schwa','ă':'short_a','ĕ':'short_e','ĭ':'short_i','ŏ':'short_o','ŭ':'short_u','ā':'long_a','ē':'long_e','ī':'long_i','ō':'long_o','yū':'long_u','ū':'oolong','o͝o':'ooshort','ou':'ow','aw':'aw','oi':'oi','ar':'ar','er':'er','or':'or'}
+SYM={'ə':'schwa','ă':'short_a','ĕ':'short_e','ĭ':'short_i','ŏ':'short_o','ŭ':'short_u','ā':'long_a','ē':'long_e','ī':'long_i','ō':'long_o','yū':'long_u','ū':'oolong','o͝o':'ooshort','ou':'ow','t\u0332h\u0332':'thv','aw':'aw','oi':'oi','ar':'ar','er':'er','or':'or'}
 TYPE_KEY={'closed':'closed','open':'open','silent e':'vce','vowel + consonant + e':'vce','vowel team':'team','r-controlled':'r','consonant-le':'cle','consonant + le':'cle','rule breaker':'rule','rule-breaker':'rule'}
 NO_TYPES={'none','skip'}   # a word marked none is left out of the syllable game
 KEYS=set(TYPE_KEY.values())
