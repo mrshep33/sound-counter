@@ -1430,7 +1430,7 @@ function bxTView(on){document.body.classList.toggle('tview',on);$('bxtable').hid
 $('bxtp').addEventListener('click',()=>{const on=!document.body.classList.contains('tpct');document.body.classList.toggle('tpct',on);$('bxtp').setAttribute('aria-pressed',on)});
 {let v='off';try{v=localStorage.getItem('soundcounter.charttable')||'off'}catch(_){}bxTView(v==='on')}
 const PRACTICE_MODES=[['vowels','Vowels'],['syl','Syllables'],['sounds','Sounds']];
-const CHART_VIEWS=[['boxes','Boxes'],['table','Table'],['bubbles','Bubbles']];
+const CHART_VIEWS=[['boxes','Vowel Chart'],['bubbles','Vowel Bubbles!'],['table','Vowel Table']];
 $('gscm').innerHTML=CHART_VIEWS.map(([k,t])=>`<button type="button" role="menuitem" data-v="${k}">${t}</button>`).join('');
 $('gprm').innerHTML=PRACTICE_MODES.map(([k,t])=>`<button type="button" role="menuitem" data-mode="${k}">${t}</button>`).join('');
 const GNV={gsc:'gscm',gpr:'gprm'};
