@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Decoding Routine (prototype)</title>
+<style>
+:root{color-scheme:light dark;--gp:100%;--gv0:#C4EEEA;--gv1:#EDD6CF;--gv2:#F8D1AA;--gv3:#FFF5B2;--gv4:#E6E2E0;--bg:#FFFEF0;--ink:#3A2424;--soft:#7A5252;--line:#E6D3D3;--btn:#F6E7E7;--acc:#2A7F7F;--ok:#66CCCC;--no:#C2692B;--card:#FFFFFF;--cel:#FFE45C}
+@media(prefers-color-scheme:dark){:root{--gp:62%;--bg:#2B1B1B;--ink:#FFF8D6;--soft:#D9B8B8;--line:#4A3333;--btn:#3A2626;--acc:#66CCCC;--no:#E59A63;--card:#3A2626}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+#app{max-width:760px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+.tag{position:fixed;left:8px;bottom:6px;font-size:11px;color:var(--soft);opacity:.7;pointer-events:none}
+/* top bar: progress dots + level */
+#top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
+#dots{display:flex;gap:6px}
+#dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+#dots i.on{background:var(--acc);transform:scale(1.25)}
+#dots i.done{background:var(--ok)}
+#lvl{font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+#stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;overflow:auto;padding:6px 0}
+.q{margin:0;font-size:clamp(17px,4.6vw,22px);color:var(--soft)}
+.word{font-size:clamp(38px,12.5vw,76px);font-weight:600;letter-spacing:.01em;line-height:1.05;word-break:keep-all}
+.note{margin:0;font-size:clamp(14px,3.8vw,17px);max-width:30em;color:var(--soft)}
+.note b{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:flex-start}
+/* chips: morpheme parts and syllables */
+.chip{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:6px 14px;font-size:clamp(26px,8vw,44px);font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;--c:transparent}
+.chip small{font-size:12px;font-weight:500;color:var(--soft);min-height:1.2em;max-width:9em;line-height:1.15}
+.chip.cur{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.chip.done{background:color-mix(in srgb,var(--c) 55%,var(--bg));border-color:color-mix(in srgb,var(--c) 80%,#000 10%)}
+.chip.lit{background:var(--cel);color:#3A2424;border-color:#E0BF1A}
+/* syllable type colors: the settled color guide */
+[data-t=closed]{--c:#6ECFC5}[data-t=open]{--c:#DBA094}[data-t=vce]{--c:#CE7F73}[data-t=team]{--c:#F19B50}[data-t=r]{--c:#EED263}[data-t=cle]{--c:#C9B6E6}[data-t=rule]{--c:#C9B6E6}
+[data-r=prefix]{--c:#C4EEEA}[data-r=base]{--c:#FFF5B2}[data-r=suffix]{--c:#F8D1AA}
+.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.opts button.n{width:clamp(54px,16vw,72px);aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:var(--btn);font-size:clamp(24px,7vw,32px);font-weight:600}
+.opts button.t{border:2px solid var(--line);border-radius:999px;background:var(--btn);padding:8px 14px;font-size:clamp(14px,3.8vw,17px);border-left:12px solid var(--c)}
+.opts button.t[data-t=rule]{border-style:dashed}
+/* vowel bubbles */
+.bi{position:relative;display:block;width:var(--d,84px);height:var(--d,84px);border-radius:50%;overflow:hidden;border:1px solid var(--line);background:var(--btn);flex:none}
+.bi[data-g="0"]{background:color-mix(in srgb,var(--gv0) var(--gp),var(--bg))}
+.bi[data-g="1"]{background:color-mix(in srgb,var(--gv1) var(--gp),var(--bg))}
+.bi[data-g="2"]{background:color-mix(in srgb,var(--gv2) var(--gp),var(--bg))}
+.bi[data-g="3"]{background:color-mix(in srgb,var(--gv3) var(--gp),var(--bg))}
+.bi[data-g="4"]{background:color-mix(in srgb,var(--gv4) var(--gp),var(--bg));border:2px solid #996666}
+.bi img{clip-path:inset(0 round 50%);position:absolute;left:50%;top:42%;width:78%;height:78%;object-fit:contain;transform:translate(-50%,-50%)}
+.bi b{position:absolute;left:50%;bottom:4%;translate:-50% 0;font-size:clamp(11px,calc(var(--d,84px)*.17),20px);font-weight:700;line-height:1.15;padding:1px .4em;border-radius:999px;background:color-mix(in srgb,var(--btn) 80%,transparent);white-space:nowrap}
+.pk{border:0;background:none;padding:3px;border-radius:50%;--d:clamp(70px,22vw,92px)}
+.pk.ok{box-shadow:0 0 0 4px var(--ok);animation:pulse .6s}
+.pk.no{box-shadow:0 0 0 3px var(--no);animation:wig .4s}
+.pk.no .bi{opacity:.55}
+.pk:disabled{cursor:default}
+.sylsound{display:inline-block;margin-top:2px;font-size:14px;font-weight:600;color:var(--ink)}
+@keyframes pulse{50%{scale:1.12}}
+@keyframes wig{25%{translate:-5px}75%{translate:5px}}
+@media(prefers-reduced-motion:reduce){.pk.ok,.pk.no,.chip.shake,.word.cel{animation:none}}
+.chip.shake{animation:wig .4s;border-color:var(--no);border-style:dashed}
+.word.cel{animation:pulse .8s}
+.word.cel,.cel .word{background:var(--cel);color:#3A2424;border-radius:16px;padding:0 .25em}
+/* tables and sentences */
+table{border-collapse:collapse;font-size:clamp(14px,3.8vw,17px);text-align:left;max-width:100%}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+th{background:var(--btn);font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+td:first-child{font-weight:600}
+.sent{margin:0;font-size:clamp(15px,4vw,18px);text-align:left;max-width:30em}
+.sent mark{background:var(--cel);color:#3A2424;border-radius:4px;padding:0 .15em}
+.stem{font-weight:600;font-size:clamp(16px,4.2vw,20px)}
+textarea,input.in{width:100%;max-width:30em;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:8px 12px}
+input.in{font-size:clamp(24px,7vw,36px);text-align:center;font-weight:600;letter-spacing:.03em}
+textarea{min-height:64px;resize:none}
+/* bottom bar */
+#bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px}
+#show{border:0;background:none;color:var(--soft);text-decoration:underline;font-size:14px;padding:8px}
+#next{border:0;border-radius:999px;padding:12px 28px;font-weight:700;font-size:18px;background:radial-gradient(circle at 32% 26%,#d6fafa,#66cccc 58%,#3fa3a3);color:#06403f;box-shadow:inset -2px -3px 6px #0003,0 3px 8px #0003}
+#next[hidden],#show[hidden]{display:none}
+#bar:has(#show[hidden]) {justify-content:flex-end}
+/* start */
+.start{display:flex;flex-direction:column;gap:14px;align-items:center}
+.start h1{margin:0;font-size:clamp(26px,8vw,40px)}
+.lv{border:0;width:min(78vw,300px);padding:18px;border-radius:24px;font-size:clamp(20px,6vw,26px);font-weight:700;background:var(--btn);border:2px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.lv small{font-size:13px;font-weight:400;color:var(--soft)}
+.lv:hover{border-color:var(--acc)}
+</style></head>
+<body>
+<div id="app">
+  <div id="top"><div id="dots" aria-hidden="true"></div><div id="lvl"></div></div>
+  <div id="stage" aria-live="polite"></div>
+  <div id="bar"><button id="show" hidden>Show me</button><button id="next" hidden>Next</button></div>
+</div>
+<div class="tag">Decoding Routine · prototype · not in the game</div>
+<script>
+const IMG=/*IMG*/null, AUD=/*AUD*/null, LAB=/*LAB*/null;
+/* vowel groups give each bubble its color (same as the Sound Chart) */
+const GRP=[['short_a','short_e','short_i','short_o','short_u'],['long_a','long_e','long_i','long_o','long_u'],['ooshort','oolong','aw','ow','oi'],['ar','er','or'],['schwa']];
+const KEYS=GRP.flat();
+const bub=k=>`<span class="bi" data-g="${GRP.findIndex(g=>g.includes(k))}"><img src="${IMG[k]}" alt=""><b>${LAB[k]}</b></span>`;
+/* ---- sounds on tap: the same recordings as the game ---- */
+let AC=null;const BUF={};
+try{AC=new(window.AudioContext||window.webkitAudioContext)();Object.keys(AUD).forEach(k=>fetch(AUD[k]).then(r=>r.arrayBuffer()).then(ab=>new Promise((ok,no)=>{const q=AC.decodeAudioData(ab,ok,no);q&&q.catch&&q.catch(no)})).then(b=>{BUF[k]=b}).catch(()=>{}))}catch(_){AC=null}
+let cur=null;
+const hear=k=>{try{if(AC&&BUF[k]){if(AC.state==='suspended')AC.resume();const s=AC.createBufferSource();s.buffer=BUF[k];s.connect(AC.destination);s.start();return}
+  if(cur)cur.pause();cur=new Audio(AUD[k]);cur.play().catch(()=>{})}catch(_){}};
+
+/* ---- word data (prototype only; the "g" lines are Claude's guesses for Shep to check) ----
+   p: morphemes [text, role, meaning]; s: syllables [text, vowel sound, [also accepted], type, optional note];
+   f: word family [word, part of speech, meaning]; e: example sentences; st: sentence stem.
+   Lines come from Shep's Decoding Routine decks unless marked in g. */
+const TYPEINFO={closed:['closed','Ends in a consonant letter. Short vowel sound.'],open:['open','Ends in a vowel letter. Long vowel sound.'],vce:['vowel + consonant + e','Vowel, consonant, silent e. The e makes the vowel say its name.'],team:['vowel team','Two or more vowel letters work together.'],r:['r-controlled','The letter r changes the vowel sound.'],cle:['consonant + le','A consonant plus -le at the end. The vowel is a schwa.'],rule:['rule breaker','Doesn\u2019t follow the usual pattern.']};
+const W=[
+{w:'abducted',lv:0,p:[['ab','prefix','away from'],['duct','base','from Latin ducere, to lead'],['ed','suffix','verb or adjective ending: an action in the past, or describes something']],
+ s:[['ab','short_a',['schwa'],'closed'],['duct','short_u',[],'closed'],['ed','short_i',['schwa','short_e'],'closed','The -ed after t or d adds a syllable.']],
+ f:[['abduct','verb','to take someone against their will'],['abduction','noun','the event of someone being taken against their will'],['abductor','noun','a person who abducts someone']],
+ e:['He never actually abducted them, but just the evidence of his plans to abduct them got him charged with a felony.','Their abductor had a deep voice and drove like a maniac.'],st:'It is wrong to\u2026',
+ g:['-ed vowel coded as short i (the game\u2019s -ed rule); the deck says short e / schwa and accepts either']},
+{w:'reduction',lv:0,p:[['re','prefix','back, back to, again'],['duct','base','from Latin ducere, to lead'],['tion','suffix','noun ending: a thing or event']],
+ s:[['re','long_e',['schwa','short_i'],'open'],['duc','short_u',[],'closed'],['tion','schwa',[],'rule','The letters ti say /sh/ here.']],
+ f:[['reduce','verb','to make something less than it was before'],['reduction','noun','an act or event where something is made less than it was before']],
+ e:['The reduction in Labubu prices means that more people will stand in line to buy them.','One store owner refused to reduce Labubu prices; he sold fewer, but made more money.'],st:'If I were in charge,\u2026',
+ g:['syllables split re-duc-tion (the deck shows re / duct / tion)','-tion typed as rule breaker (the deck says vowel team; the game\u2019s -tion rule says rule breaker)']},
+{w:'producer',lv:0,p:[['pro','prefix','forward, out of'],['duce','base','from Latin ducere, to lead'],['er','suffix','noun ending: a person or thing that does something']],
+ s:[['pro','long_o',['schwa'],'open'],['duce','oolong',['long_u'],'vce','Some people say /yū/ like music.'],['er','er',[],'r']],
+ f:[['produce','verb','to make something'],['production','noun','the process of something being made'],['producer','noun','a person or thing that makes something or guides its production'],['produce','noun','fruits and vegetables (stress goes on the first syllable: PRO-duce)']],
+ e:['Hawaii is our nation\u2019s largest producer of pineapples. Probably.','Your brother couldn\u2019t even find the produce section!'],st:'Schools\u2026',g:[]},
+{w:'educate',lv:0,p:[['e','prefix','out of'],['duc','base','from Latin ducere, to lead'],['ate','suffix','verb ending: makes it an action']],
+ s:[['ed','short_e',[],'closed'],['u','long_u',['schwa'],'open'],['cate','long_a',[],'vce']],
+ f:[['educate','verb','to teach'],['education','noun','the event of teaching and learning'],['educator','noun','a person who teaches']],
+ e:['I don\u2019t know how I can educate them if they are fast asleep. Midnight School is a bad idea.','When you get done with the late shift, go to Midnight School and get your education.'],st:'It is important to\u2026',
+ g:['first syllable coded short e (the deck\u2019s slide says \u201cShort a\u201d, which looks like a typo)','split ed-u-cate (the deck\u2019s header says ed-du-cate)','educator meaning rewritten (the deck has \u201ctraces (or attempts to teach?)\u201d)']},
+{w:'monetize',lv:0,p:[['monet','base','money (the y drops off)'],['ize','suffix','verb ending: turns a noun into a verb']],
+ s:[['mon','short_o',['short_u'],'closed'],['e','schwa',[],'rule','Money\u2019s vowel team shrinks to a schwa here.'],['tize','long_i',[],'vce']],
+ f:[['money','noun','what you buy things with'],['monetize','verb','to turn something into a money-maker'],['monetization','noun','the idea of making money off of something']],
+ e:['Pokemon Go is your job? How did you monetize it?','I play live on YouTube. I earn enough to buy one Cup Ramen every day.'],st:'Ebay\u2026',
+ g:['mon coded short o as in the deck; money itself is short u, so I accept both','the schwa syllable is typed rule breaker, as in the deck']},
+{w:'hypnotize',lv:0,p:[['hypnot','base','from hypnos, sleep in Ancient Greek'],['ize','suffix','verb ending: makes it an action']],
+ s:[['hyp','short_i',[],'closed'],['no','long_o',['schwa'],'open','Should be a long vowel, but it gets no respect: schwa.'],['tize','long_i',[],'vce']],
+ f:[['hypnotic','adjective','puts you in a trance'],['hypnotize','verb','to put someone in a trance'],['hypnotism','noun','putting someone in a trance'],['hypnotist','noun','the person who does it']],
+ e:['The spinning wheel had a hypnotic effect.','When my grandma plays Candy Crush, she seems hypnotized.'],st:'Some people\u2026',g:[]},
+{w:'commodity',lv:0,p:[['com','prefix','with, together (Latin)'],['mod','base','profit or benefit (Old French)'],['ity','suffix','noun ending: makes it a thing']],
+ s:[['com','schwa',['short_o'],'closed'],['mod','short_o',[],'closed'],['it','short_i',[],'closed'],['y','long_e',['short_i'],'open']],
+ f:[['commodity','noun','a thing that has value and can be bought and sold'],['commoditize','verb','to turn something into a product'],['commoditization','noun','the event of turning something into a product']],
+ e:['It was clear that the most popular commodity at the mall was Labubus.','Your plan to commoditize playing FIFA is not going to work.'],st:'TikTok\u2026',
+ g:['split com-mod-it-y as in the deck (many dictionaries say com-mod-i-ty)']},
+{w:'rebuffed',lv:0,p:[['re','prefix','again, back to'],['buff','base','from Italian buffo, a puff of air'],['ed','suffix','adjective ending or past tense verb']],
+ s:[['re','long_e',['schwa','short_i'],'open'],['buffed','short_u',[],'closed','The -ed is just /t/ here. No extra vowel.']],
+ f:[['rebuff','verb','to reject someone, usually rudely'],['rebuffed','adjective','rejected']],
+ e:['I asked her to marry me, but I was rebuffed.','They rebuff every suggestion, even when I make changes.'],st:'Working for her is difficult because\u2026',
+ g:['\u201cmarry be\u201d in the deck is fixed to \u201cmarry me\u201d here','family meanings written by me from the deck\u2019s short notes']},
+{w:'resilience',lv:0,p:[['re','prefix','again, back to'],['sil','base','from Latin salire, to jump'],['ience','suffix','noun ending']],
+ s:[['re','long_e',['schwa','short_i'],'open'],['sil','short_i',[],'closed','The s says /z/ here.'],['ience','schwa',[],'team']],
+ f:[['resilience','noun','a thing that you have'],['resilient','adjective','someone who \u201cjumps back up\u201d when knocked down'],['resiliently','adverb','done in a tough, not-giving-up way']],
+ e:['Frida\u2019s resilience was inspiring: she suffered a lot, but always came back stronger.','My cat fell from the roof, but resiliently climbed back up.'],st:'When I got the date wrong on my assignment, I started crying. My teacher said\u2026',g:[]},
+{w:'incessantly',lv:1,p:[['in','prefix','not'],['cess','base','stop (like cease)'],['ant','suffix','adjective ending'],['ly','suffix','adverb ending: describes how something is done']],
+ s:[['in','short_i',[],'closed'],['ces','short_e',[],'closed'],['sant','schwa',['short_a'],'closed'],['ly','long_e',['short_i'],'open']],
+ f:[['cease','verb','to stop'],['incessant','adjective','never stopping'],['cessation','noun','the act of stopping'],['incessantly','adverb','without stopping']],
+ e:['My oldest child talks incessantly; she has literally never stopped talking.','Your incessant whistling is going to make my brain implode.'],st:'I was having a good day, but\u2026',
+ g:['split in-ces-sant-ly (the deck splits in / cess / ant / ly); the third vowel is coded schwa and the deck\u2019s short a is accepted']},
+{w:'insatiable',lv:1,p:[['in','prefix','not, opposite of'],['sati','base','from satiate: to satisfy'],['able','suffix','adjective ending']],
+ s:[['in','short_i',[],'closed'],['sa','long_a',[],'open'],['tia','schwa',[],'team'],['ble','schwa',[],'cle']],
+ f:[['satiate','verb','to satisfy someone or something'],['insatiable','adjective','can\u2019t get enough'],['insatiably','adverb','done without ever being satisfied'],['insatiability','noun','being insatiable']],
+ e:['He was insatiable: he went back to the buffet at least 15 times.','He watched TikTok insatiably.'],st:'When it comes to Hot Cheetos, I\u2026',
+ g:['the base is shown as \u201csati\u201d to match the syllables; the deck shows the whole word satiate']}
+];
+const LEVELS=[['Intermediate','Most words'],['Stretch','Spicier words']];
+const STEPS=['say','morph','count','vowels','types','blend','copy','family','use'];
+const $=id=>document.getElementById(id);
+let wd=null,lv=0,step=0,order=[],oi=0;
+/* each step renders into the stage, sets done() when the learner can move on, and has a "Show me" for teacher-led use */
+let doneNow=false,showFn=null;
+const setDone=()=>{doneNow=true;$('next').hidden=false;$('show').hidden=true;$('next').focus({preventScroll:true})};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){
+  $('dots').innerHTML='';$('lvl').textContent='';$('next').hidden=true;$('show').hidden=true;
+  $('stage').innerHTML=`<div class="start"><h1>Decoding Routine</h1>${LEVELS.map((l,i)=>`<button class="lv" data-l="${i}">${l[0]}<small>${l[1]}</small></button>`).join('')}</div>`}
+$('stage').addEventListener('click',e=>{const b=e.target.closest('.lv[data-l]');if(b){lv=+b.dataset.l;order=shuffle(W.map((x,i)=>i).filter(i=>W[i].lv===lv));oi=0;nextWord()}});
+function nextWord(){if(oi>=order.length){order=shuffle(order);oi=0}wd=W[order[oi++]];step=0;go()}
+function go(){
+  doneNow=false;showFn=null;$('next').hidden=true;$('show').hidden=false;
+  $('dots').innerHTML=STEPS.map((_,i)=>`<i class="${i<step?'done':i===step?'on':''}"></i>`).join('');
+  $('lvl').textContent=LEVELS[lv][0];
+  const R=STEPS[step];$('next').textContent=step===STEPS.length-1?'Finish':'Next';
+  ({say:stepSay,morph,count,vowels,types,blend,copy,family,use})[R]();
+  $('show').onclick=()=>{if(showFn)showFn();setDone()}}
+$('next').addEventListener('click',()=>{if(!doneNow)return;if(step===STEPS.length-1)finish();else{step++;go()}});
+function finish(){
+  doneNow=false;$('next').hidden=true;$('show').hidden=true;$('dots').innerHTML=STEPS.map(()=>'<i class="done"></i>').join('');
+  $('stage').innerHTML=`<div class="cel"><div class="word">${esc(wd.w)}</div></div><p class="note">You decoded it.</p><div class="row"><button class="lv alt" id="again" style="width:auto;padding:14px 28px">Another word</button><button class="lv alt" id="menu" style="width:auto;padding:14px 28px">Change level</button></div>`;
+  $('again').onclick=nextWord;$('menu').onclick=start}
+/* 1. say it */
+function stepSay(){
+  $('stage').innerHTML=`<p class="q">Today\u2019s word</p><div class="word">${esc(wd.w)}</div><p class="note">Say it together.</p>`;setDone()}
+/* 2. morphemes: tap the prefix, then the suffix, then the base */
+function morph(){
+  const P=wd.p,roles=['prefix','suffix','base'].filter(r=>P.some(p=>p[1]===r));let ri=0,idx=P.map((p,i)=>i);
+  const found=new Set();
+  const draw=()=>{
+    const r=roles[ri];
+    $('stage').innerHTML=`<p class="q">${r==='base'?'What\u2019s the base word that\u2019s left?':'Which part is the '+r+(P.filter(p=>p[1]===r).length>1?'es':'')+'?'}</p>
+    <div class="row" id="mr">${P.map((p,i)=>`<button class="chip${found.has(i)?' done':''}" data-i="${i}" ${found.has(i)?`data-r="${p[1]}"`:''}>${esc(p[0])}<small>${found.has(i)?esc(p[1]+': '+p[2]):''}</small></button>`).join('')}</div>
+    <p class="note">Words have morphemes: word parts that create meaning.</p>`};
+  draw();
+  showFn=()=>{P.forEach((_,i)=>found.add(i));ri=roles.length;$('stage').innerHTML=`<p class="q">Words have morphemes: word parts that create meaning.</p><div class="row">${P.map(p=>`<div class="chip done" data-r="${p[1]}">${esc(p[0])}<small>${esc(p[1]+': '+p[2])}</small></div>`).join('')}</div>`};
+  $('stage').onclick=e=>{const c=e.target.closest('.chip');if(!c||!c.dataset.i||doneNow)return;const i=+c.dataset.i,r=roles[ri];
+    if(P[i][1]===r&&!found.has(i)){found.add(i);const left=P.filter((p,j)=>p[1]===r&&!found.has(j));
+      if(!left.length)ri++;
+      if(ri>=roles.length){$('stage').onclick=null;
+        $('stage').innerHTML=`<p class="q">Words have morphemes: word parts that create meaning.</p><div class="row">${P.map(p=>`<div class="chip done" data-r="${p[1]}">${esc(p[0])}<small>${esc(p[1]+': '+p[2])}</small></div>`).join('')}</div>`;setDone()}
+      else draw()}
+    else if(!found.has(i)){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}}}
+/* 3. count the vowel sounds */
+function count(){
+  const n=wd.s.length;
+  $('stage').innerHTML=`<div class="word">${esc(wd.w)}</div><p class="q">How many vowel sounds?</p><div class="opts" id="co">${[1,2,3,4,5].map(k=>`<button class="n" data-n="${k}">${k}</button>`).join('')}</div><p class="note">One vowel sound per syllable.</p>`;
+  showFn=()=>{$('co').querySelectorAll('button').forEach(b=>{b.disabled=true;if(+b.dataset.n===n)b.style.background='var(--ok)'})};
+  $('co').onclick=e=>{const b=e.target.closest('button');if(!b||doneNow)return;
+    if(+b.dataset.n===n){b.style.background='var(--ok)';b.style.animation='pulse .6s';$('co').querySelectorAll('button').forEach(x=>x.disabled=true);setDone()}
+    else{b.style.borderStyle='dashed';b.style.borderColor='var(--no)';b.style.animation='wig .4s';b.disabled=true}}}
+/* 4. name each syllable's vowel sound */
+function vowels(){
+  const S=wd.s;let i=0;
+  const chips=()=>`<div class="row">${S.map((s,j)=>`<div class="chip${j<i?' done':''}${j===i?' cur':''}" ${j<i?`data-t="${s[3]}"`:''}>${esc(s[0])}<small>${j<i?LAB[s[1]]:''}</small></div>`).join('')}</div>`;
+  const draw=()=>{
+    const s=S[i],opts=shuffle([s[1],...shuffle(KEYS.filter(k=>k!==s[1]&&!s[2].includes(k))).slice(0,5)]);
+    $('stage').innerHTML=`${chips()}<p class="q">What\u2019s the vowel sound in <b>${esc(s[0])}</b>?</p><div class="opts" id="vo">${opts.map(k=>`<button class="pk" data-k="${k}" aria-label="${LAB[k]}">${bub(k)}</button>`).join('')}</div>`};
+  const fin=()=>{$('stage').innerHTML=`${chips()}<p class="note">${S.filter(s=>s[4]).map(s=>`<b>${esc(s[0])}</b>: ${esc(s[4])}`).join('<br>')||'Words have vowel sounds: one per syllable.'}</p>`};
+  draw();
+  showFn=()=>{i=S.length;fin()};
+  $('stage').onclick=e=>{const b=e.target.closest('.pk');if(!b||b.disabled||doneNow)return;const k=b.dataset.k,s=S[i];
+    if(k===s[1]||s[2].includes(k)){hear(k);b.classList.add('ok');b.disabled=true;i++;
+      setTimeout(()=>{if(i>=S.length){$('stage').onclick=null;fin();setDone()}else draw()},650)}
+    else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');b.disabled=true}}}
+/* 5. name each syllable's type */
+function types(){
+  const S=wd.s;let i=0;
+  const chips=()=>`<div class="row">${S.map((s,j)=>`<div class="chip${j<i?' done':''}${j===i?' cur':''}" ${j<i?`data-t="${s[3]}"`:''}>${esc(s[0])}<small>${j<i?TYPEINFO[s[3]][0]:''}</small></div>`).join('')}</div>`;
+  const draw=()=>{$('stage').innerHTML=`${chips()}<p class="q">What type of syllable is <b>${esc(S[i][0])}</b>?</p><div class="opts" id="to">${Object.keys(TYPEINFO).map(k=>`<button class="t" data-t="${k}">${TYPEINFO[k][0]}</button>`).join('')}</div>`};
+  const fin=()=>{const used=[...new Set(S.map(s=>s[3]))];$('stage').innerHTML=`${chips()}<p class="note">${used.map(k=>`<b>${TYPEINFO[k][0]}</b>: ${esc(TYPEINFO[k][1])}`).join('<br>')}</p>`};
+  draw();
+  showFn=()=>{i=S.length;fin()};
+  $('stage').onclick=e=>{const b=e.target.closest('.t');if(!b||doneNow)return;
+    if(b.dataset.t===S[i][3]){i++;if(i>=S.length){$('stage').onclick=null;fin();setDone()}else draw()}
+    else{b.style.animation='none';void b.offsetWidth;b.style.animation='wig .4s';b.style.borderStyle='dashed';b.style.borderColor='var(--no)'}}}
+/* 6. read the parts, then blend */
+function blend(){
+  const S=wd.s;let i=0;
+  const draw=()=>{$('stage').innerHTML=`<p class="q">${i<S.length?'Read each part.':'Now blend them together.'}</p><div class="row" id="bl">${S.map((s,j)=>`<button class="chip${j<i?' lit':''}${j===i?' cur':''}">${esc(s[0])}</button>`).join('')}</div><div class="word${i>S.length?' cel':''}" style="visibility:${i>=S.length?'visible':'hidden'}">${esc(wd.w)}</div>${i>=S.length&&i<=S.length?'<button class="lv alt" id="bb" style="width:auto;padding:10px 26px">Blend</button>':''}`};
+  draw();
+  showFn=()=>{i=S.length+1;draw()};
+  $('stage').onclick=e=>{if(doneNow)return;
+    if(e.target.closest('.chip.cur')&&i<S.length){i++;draw()}
+    else if(e.target.closest('#bb')){i=S.length+1;draw();setDone()}}}
+/* 7. copy and recall */
+function copy(){
+  const w=wd.w;let phase=0;
+  const draw=()=>{
+    $('stage').innerHTML=phase===0
+     ?`<p class="q">Copy it.</p><div class="word">${esc(w)}</div><input class="in" id="ci" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Copy the word">`
+     :`<p class="q">Now remember it.</p><div class="word" id="hid" style="visibility:hidden">${esc(w)}</div><input class="in" id="ci" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Type the word from memory"><button id="peek" style="border:0;background:none;color:var(--soft);text-decoration:underline">Peek</button>`;
+    const inp=$('ci');inp.focus({preventScroll:true});
+    inp.oninput=()=>{if(inp.value.trim().toLowerCase()===w){inp.blur();if(phase===0){phase=1;draw()}else{inp.disabled=true;$('stage').insertAdjacentHTML('afterbegin','');$('stage').querySelector('.q').textContent='You remembered it.';$('hid').style.visibility='visible';$('hid').classList.add('cel');setDone()}}};
+    if($('peek'))$('peek').onclick=()=>{$('hid').style.visibility='visible';setTimeout(()=>{if($('hid')&&!doneNow)$('hid').style.visibility='hidden'},1800)}};
+  draw();
+  showFn=()=>{$('stage').innerHTML=`<p class="q">Copy it. Then remember it.</p><div class="word">${esc(w)}</div>`}}
+/* 8. word family */
+function family(){
+  $('stage').innerHTML=`<p class="q">Words have families.</p><table><tr><th>Word</th><th>Part of speech</th><th>Meaning</th></tr>${wd.f.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table>`;setDone()}
+/* 9. meaning and use */
+function use(){
+  $('stage').innerHTML=`<p class="q">How do we use <b>${esc(wd.w)}</b>?</p>${wd.e.map(s=>`<p class="sent">${esc(s)}</p>`).join('')}<p class="stem">${esc(wd.st)}</p><textarea aria-label="Finish the sentence with a form of the word" placeholder="Finish it with a form of the word."></textarea>`;
+  setDone()}
+start();
+</script>
+</body></html>
