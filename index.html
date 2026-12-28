@@ -480,14 +480,14 @@ body.pxon footer{display:none}
 @media(prefers-reduced-motion:reduce){.pt.ok,.pn.ok,.pt.no,.pn.no{animation:none}}
 /* Sort practice: boxy (Shep 2026-12-28). Sort words by the vowel sound heard; tiles take the settled color guide. */
 body.srton main{padding-top:64px;gap:8px}
-#srt{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(calc(680px*var(--f,1)),100%)}
+#srt{--edge:color-mix(in srgb,var(--ink) 52%,var(--bg));display:flex;flex-direction:column;align-items:center;gap:10px;width:min(calc(680px*var(--f,1)),100%)}
 #srt[hidden],#srsetup[hidden],#srplay[hidden]{display:none}
 #srplay{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
 #srhow{margin:0;font-size:18px;font-weight:700;min-height:30px;padding:0 14px;border:3px solid transparent;border-radius:10px}
-#srhow.score{font-size:28px;border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+#srhow.score{font-size:28px;border-color:var(--edge);box-shadow:0 4px 0 var(--edge)}
 #srhow.cele{background:#FFD21F;color:#3A2424;border-color:#3A2424;box-shadow:0 4px 0 #3A2424}
 #srpool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:min(100%,calc(460px*var(--f,1)));min-height:50px;touch-action:none}
-.sw{font:inherit;font-size:calc(20px*var(--f,1));font-weight:600;color:var(--ink);background:var(--t,var(--btn));border:2px solid var(--ink);border-radius:8px;padding:5px 12px 6px;box-shadow:0 3px 0 var(--ink);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;line-height:1.15}
+.sw{font:inherit;font-size:calc(20px*var(--f,1));font-weight:600;color:var(--ink);background:var(--t,var(--btn));border:2px solid var(--edge);border-radius:8px;padding:5px 12px 6px;box-shadow:0 3px 0 var(--edge);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;line-height:1.15}
 .sw[aria-pressed=true]{outline:4px solid var(--acc);outline-offset:2px}
 .sw.miss{border:2px dashed var(--no);box-shadow:none;color:var(--no);background:none}
 .sw.drag{position:fixed;z-index:20;pointer-events:none;box-shadow:0 8px 20px #0005;scale:1.06}
@@ -496,7 +496,7 @@ body.srton main{padding-top:64px;gap:8px}
 .sbin{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:2px;border-radius:12px}
 .sbin.over{outline:4px solid var(--ok);outline-offset:2px}
 .armed .sbin .pt{outline:3px dashed var(--acc);outline-offset:3px}
-#srbins .pt{width:100%;max-width:calc(210px*var(--f,1));min-height:var(--sh,90px);flex:none}
+#srbins .pt{border-color:var(--edge);box-shadow:0 4px 0 var(--edge);width:100%;max-width:calc(210px*var(--f,1));min-height:var(--sh,90px);flex:none}
 #srbins .pt img{width:var(--pic,56px);height:var(--pic,56px)}
 #srbins .pt b{font-size:calc(20px*var(--f,1))}
 .splaced{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%;align-content:flex-start}
@@ -505,18 +505,20 @@ body.srton main{padding-top:64px;gap:8px}
 .sctl button{font:inherit;font-size:17px;font-weight:600;border:2px solid var(--ink);border-radius:10px;background:var(--ink);color:var(--bg);padding:8px 24px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 45%,transparent)}
 .sctl button.sec{background:none;color:var(--ink);padding:8px 16px}
 .sctl button:disabled{opacity:.35;cursor:default}
-#srchg{font:inherit;font-size:14px;font-weight:600;border:2px solid var(--line);border-radius:8px;background:none;color:var(--soft);padding:4px 12px;min-height:36px;cursor:pointer}
+#srchg{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));z-index:5;font:inherit;font-size:13px;font-weight:600;line-height:1.15;border:2px solid var(--edge);border-radius:10px;background:var(--btn);color:var(--ink);box-shadow:0 3px 0 var(--edge);padding:4px 10px;min-height:44px;cursor:pointer}
+#srt[hidden] #srchg,#srplay[hidden] #srchg{display:none}
 .sh2{margin:4px 0 2px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft)}
 #srpre{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-#srpre button{font:inherit;display:flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:10px;padding:6px 10px;background:var(--btn);color:var(--soft);box-shadow:0 3px 0 var(--ink);cursor:pointer;font-size:14px}
+#srpre button{font:inherit;display:flex;align-items:center;gap:6px;border:2px solid var(--edge);border-radius:10px;padding:6px 10px;background:var(--btn);color:var(--ink);box-shadow:0 3px 0 var(--edge);cursor:pointer;font-size:14px}
 .spm{display:flex;align-items:center;gap:4px;font-weight:600;color:var(--ink)}
 .spm img{width:30px;height:30px;object-fit:contain;background:#fff;border-radius:5px}
 #srgrid{display:flex;flex-direction:column;gap:6px;align-items:center}
 .srg{display:flex;gap:6px;justify-content:center}
-.srg .pick{font:inherit;position:relative;width:clamp(52px,15vw,74px);border:2px solid var(--ink);border-radius:8px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;background:var(--t,var(--btn));color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+.srg .pick{font:inherit;position:relative;width:clamp(52px,15vw,74px);border:2px solid var(--edge);border-radius:8px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;background:var(--t,var(--btn));color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--edge)}
 .srg .pick img{width:62%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:5px}
 .srg .pick b{font-size:13px;font-weight:600}
 .srg .pick[aria-pressed=true]{outline:4px solid var(--ok);outline-offset:2px}
+.srg .pick:active:not(:disabled),#srbins .pt:active{transform:translateY(2px)}
 @media(max-height:760px){#srt{gap:6px}}
 </style>
 </head>
@@ -604,7 +606,7 @@ body.srton main{padding-top:64px;gap:8px}
 <div id="srpool"></div>
 <div id="srbins"></div>
 <div class="sctl" id="srctl"></div>
-<button id="srchg">Change sounds</button>
+<button id="srchg">Change<br>sounds</button>
 </div>
 </section>
 <section id="snd" hidden>
