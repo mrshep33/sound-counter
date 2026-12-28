@@ -478,6 +478,46 @@ body.pxon footer{display:none}
 .pg.sil .pc{border-style:dashed;opacity:.35}
 #pxnext{font:inherit;font-size:17px;font-weight:600;border:2px solid var(--ink);border-radius:10px;background:var(--ink);color:var(--bg);padding:10px 28px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 45%,transparent)}
 @media(prefers-reduced-motion:reduce){.pt.ok,.pn.ok,.pt.no,.pn.no{animation:none}}
+/* Sort practice: boxy (Shep 2026-12-28). Sort words by the vowel sound heard; tiles take the settled color guide. */
+body.srton main{padding-top:64px;gap:8px}
+#srt{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(calc(680px*var(--f,1)),100%)}
+#srt[hidden],#srsetup[hidden],#srplay[hidden]{display:none}
+#srplay{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+#srhow{margin:0;font-size:18px;font-weight:700;min-height:30px;padding:0 14px;border:3px solid transparent;border-radius:10px}
+#srhow.score{font-size:28px;border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+#srhow.cele{background:#FFD21F;color:#3A2424;border-color:#3A2424;box-shadow:0 4px 0 #3A2424}
+#srpool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:min(100%,calc(460px*var(--f,1)));min-height:50px;touch-action:none}
+.sw{font:inherit;font-size:calc(20px*var(--f,1));font-weight:600;color:var(--ink);background:var(--t,var(--btn));border:2px solid var(--ink);border-radius:8px;padding:5px 12px 6px;box-shadow:0 3px 0 var(--ink);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;line-height:1.15}
+.sw[aria-pressed=true]{outline:4px solid var(--acc);outline-offset:2px}
+.sw.miss{border:2px dashed var(--no);box-shadow:none;color:var(--no);background:none}
+.sw.drag{position:fixed;z-index:20;pointer-events:none;box-shadow:0 8px 20px #0005;scale:1.06}
+#srbins{display:flex;align-items:flex-start;justify-content:center;gap:4px;width:100%}
+.sor{align-self:flex-start;margin-top:calc(var(--sh,90px)/2 - 14px);font-size:18px;font-weight:600;color:var(--soft);flex:none}
+.sbin{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:2px;border-radius:12px}
+.sbin.over{outline:4px solid var(--ok);outline-offset:2px}
+.armed .sbin .pt{outline:3px dashed var(--acc);outline-offset:3px}
+#srbins .pt{width:100%;max-width:calc(210px*var(--f,1));min-height:var(--sh,90px);flex:none}
+#srbins .pt img{width:var(--pic,56px);height:var(--pic,56px)}
+#srbins .pt b{font-size:calc(20px*var(--f,1))}
+.splaced{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%;align-content:flex-start}
+.splaced .sw{font-size:calc(16px*var(--f,1));padding:3px 9px 4px}
+.sctl{display:flex;gap:12px;align-items:center;justify-content:center;min-height:52px}
+.sctl button{font:inherit;font-size:17px;font-weight:600;border:2px solid var(--ink);border-radius:10px;background:var(--ink);color:var(--bg);padding:8px 24px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 45%,transparent)}
+.sctl button.sec{background:none;color:var(--ink);padding:8px 16px}
+.sctl button:disabled{opacity:.35;cursor:default}
+#srchg{font:inherit;font-size:14px;font-weight:600;border:2px solid var(--line);border-radius:8px;background:none;color:var(--soft);padding:4px 12px;min-height:36px;cursor:pointer}
+.sh2{margin:4px 0 2px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft)}
+#srpre{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#srpre button{font:inherit;display:flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:10px;padding:6px 10px;background:var(--btn);color:var(--soft);box-shadow:0 3px 0 var(--ink);cursor:pointer;font-size:14px}
+.spm{display:flex;align-items:center;gap:4px;font-weight:600;color:var(--ink)}
+.spm img{width:30px;height:30px;object-fit:contain;background:#fff;border-radius:5px}
+#srgrid{display:flex;flex-direction:column;gap:6px;align-items:center}
+.srg{display:flex;gap:6px;justify-content:center}
+.srg .pick{font:inherit;position:relative;width:clamp(52px,15vw,74px);border:2px solid var(--ink);border-radius:8px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;background:var(--t,var(--btn));color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+.srg .pick img{width:62%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:5px}
+.srg .pick b{font-size:13px;font-weight:600}
+.srg .pick[aria-pressed=true]{outline:4px solid var(--ok);outline-offset:2px}
+@media(max-height:760px){#srt{gap:6px}}
 </style>
 </head>
 <body>
@@ -553,6 +593,19 @@ body.pxon footer{display:none}
 <div id="pxrows" style="display:contents"></div>
 <div id="pxrev" aria-live="polite"></div>
 <div class="act"><button id="pxnext" style="visibility:hidden">Next</button></div>
+</section>
+<section id="srt" hidden>
+<div id="srsetup" hidden>
+<p class="sh2">Hard Mode</p><div id="srpre"></div>
+<p class="sh2" id="srchead">Choose Your Own</p><div id="srgrid"></div>
+</div>
+<div id="srplay" hidden>
+<p id="srhow" aria-live="polite">Connect the word to its vowel sound.</p>
+<div id="srpool"></div>
+<div id="srbins"></div>
+<div class="sctl" id="srctl"></div>
+<button id="srchg">Change sounds</button>
+</div>
 </section>
 <section id="snd" hidden>
 <h2>Vowel sounds</h2>
@@ -772,8 +825,8 @@ const pxAcc=(x,t,k)=>k===t||(x.W.alt[t]||[]).includes(k);
 const pxOK=(x,m)=>m==='count'?x.seq.length<=5:m==='nth'?x.seq.length>=2&&x.seq.length<=5:x.seq.length>=2;
 function pxDeal(){const ex=new Set(P.seen),all=PXW.map((_,i)=>i).filter(i=>pxOK(PXW[i],P.mode));let o=shuffle(all.filter(i=>!ex.has(i)));if(o.length<20)o=shuffle(all);P.order=o;P.i=0}
 function pxStart(){hideBx();clearTimeout(timer);stopAdv();sview=false;document.body.classList.remove('chart');document.body.classList.add('pxon');if(mview)setView(false,false,true);
-  $('snd').hidden=true;$('play').style.display='none';$('end').style.display='none';$('px').hidden=false;P.seen=[];pxDeal();pxDraw()}
-function pxLeave(){$('px').hidden=true;document.body.classList.remove('pxon')}
+  $('snd').hidden=true;$('play').style.display='none';$('end').style.display='none';srLeave();$('px').hidden=false;P.seen=[];pxDeal();pxDraw()}
+function pxLeave(){$('px').hidden=true;document.body.classList.remove('pxon');srLeave()}
 function pxDraw(){
   if(P.i>=P.order.length){P.seen=P.seen.concat(P.order).slice(-70);pxDeal()}
   const x=PXW[P.order[P.i]],N=x.seq.length;P.x=x;
@@ -837,10 +890,92 @@ $('pxrows').addEventListener('click',e=>{
 function pxNext(){if(P.done<P.need)return;P.i++;pxDraw()}
 $('pxnext').addEventListener('click',pxNext);
 $('pxmodes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.t===P.mode)return;P.mode=b.dataset.t;P.seen=[];pxDeal();pxDraw()});
-addEventListener('keydown',e=>{if(!document.body.classList.contains('pxon'))return;if((e.key==='Enter'||e.key===' ')&&P.done>=P.need&&!(e.target.closest&&e.target.closest('button:not(#pxnext)'))){e.preventDefault();pxNext()}});
+addEventListener('keydown',e=>{if(!document.body.classList.contains('pxon')||document.body.classList.contains('srton'))return;if((e.key==='Enter'||e.key===' ')&&P.done>=P.need&&!(e.target.closest&&e.target.closest('button:not(#pxnext)'))){e.preventDefault();pxNext()}});
 addEventListener('keydown',e=>{if(S.done||mview||sview||document.body.classList.contains('pxon'))return;
   if((S.mode==='count'||(S.mode==='combo'&&stage===1))&&/^[1-4]$/.test(e.key))pick(+e.key);
   else if(e.key==='Enter'){if(e.target.closest&&e.target.closest('#sw,#pick,#opts'))return;e.preventDefault();if(answered)next();else if(S.mode==='split'||S.mode==='id')check()}});
+/* ---- Sort practice (boxy): sort words by the vowel sound heard. Later: roots, affixes, hard/soft sounds. ---- */
+const SRN=7,SRPRE=[['short_a','short_o'],['short_i','short_e'],['short_u','short_o'],['long_a','long_e','long_i']],SRORD=['short_a','short_e','short_i','short_o','short_u','long_a','long_e','long_i','long_o','long_u','aw','oi','oolong','ooshort','ow','schwa','ar','er','or'];
+let SR={bins:[],cards:[],placed:{},phase:'sort',scored:false,hinted:false,sel:null,total:SRN,right:0},srDrag=null,srMoved=false;
+const srSpk='<i class="pl" role="button" tabindex="0" data-k="K" aria-label="Hear it"><svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><path d="M6 18h8l10-8v28l-10-8H6z"/><path d="M31 17a10 10 0 010 14M36 11a18 18 0 010 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></i>';
+const SRW=WORDS.filter(W=>W.w!=='very').map(W=>{const pos=[];W.segs.forEach((s,si)=>s.ph.forEach(k=>{if(k in LAB)pos.push({k,si,opts:[k,...(W.alt[k]||[])]})}));return{W,pos}});
+function srFit(x,bins){const m=x.pos.map(p=>({p,acc:p.opts.filter(k=>bins.includes(k))})).filter(y=>y.acc.length);
+  if(!m.length||x.pos.length>2)return null;const key=y=>y.acc.slice().sort().join();if(m.some(y=>key(y)!==key(m[0])))return null;return{W:x.W,acc:m[0].acc}}
+const srPool=bins=>SRW.map(x=>srFit(x,bins)).filter(Boolean);
+const srTile=k=>`<button class="pt" data-k="${k}" style="${pxTint(k)}" aria-label="${lab(k)}: tap to place the selected word, or to hear the sound">${pxPic(k)?`<img src="${pxPic(k)}" alt="">`:''}<b>${lab(k)}</b>${HAVE.has(k)?srSpk.replace('K',k):''}</button>`;
+function srStart(){hideBx();clearTimeout(timer);stopAdv();sview=false;document.body.classList.remove('chart');document.body.classList.add('pxon','srton');if(mview)setView(false,false,true);
+  $('snd').hidden=true;$('play').style.display='none';$('end').style.display='none';$('px').hidden=true;$('srt').hidden=false;srGame(SRPRE[1])}
+function srLeave(){$('srt').hidden=true;document.body.classList.remove('srton')}
+function srGame(bins){
+  const by={};bins.forEach(b=>by[b]=[]);srPool(bins).forEach(f=>by[f.acc[0]].push(f));bins.forEach(b=>shuffle(by[b]));
+  const take=[],per=Math.ceil(SRN/bins.length);bins.forEach(b=>take.push(...by[b].splice(0,per)));
+  const rest=shuffle(bins.flatMap(b=>by[b]));while(take.length<SRN&&rest.length)take.push(rest.pop());
+  SR={bins:bins.slice(),cards:shuffle(take.slice(0,SRN)).map((f,i)=>({...f,id:i,wrong:false})),placed:{},phase:'sort',scored:false,hinted:false,sel:null,total:0,right:0};
+  SR.total=SR.cards.length;bins.forEach(b=>SR.placed[b]=[]);
+  $('srsetup').hidden=true;$('srplay').hidden=false;srHow();
+  srBinsDraw();srSize();srPoolDraw();srCtl()}
+function srSize(){const f=Math.max(1,Math.min(innerWidth/390,innerHeight/600,1.6)),h=innerHeight,H=Math.max(64,Math.min(Math.round(120*f),Math.floor((h-430*f)/1.3)));
+  const pic=Math.max(30,Math.min(Math.round(70*f),H-34));$('srt').style.setProperty('--f',f.toFixed(2));$('srbins').style.setProperty('--sh',H+'px');$('srbins').style.setProperty('--pic',pic+'px')}
+const srHow=()=>{const e=$('srhow');e.textContent='Connect the word to its vowel sound.';e.classList.remove('score','cele')};
+const srWordBtn=(c,cls)=>`<button class="sw${c.wrong?' miss':''}${cls||''}" data-id="${c.id}" ${cls?'':`aria-pressed="${SR.sel===c.id}"`}>${show(c.W.w)}</button>`;
+function srPoolDraw(){$('srpool').innerHTML=SR.cards.map(c=>srWordBtn(c)).join('');document.body.classList.toggle('armed',SR.sel!==null)}
+function srBinsDraw(){
+  $('srbins').innerHTML=SR.bins.map(k=>`<div class="sbin" data-k="${k}">${srTile(k)}<div class="splaced">${SR.placed[k].map(c=>srWordBtn(c,'')).join('')}</div></div>`).join('<span class="sor">or</span>');
+  $('srbins').querySelectorAll('.sw').forEach(b=>b.removeAttribute('aria-pressed'))}
+function srCtl(){
+  $('srctl').innerHTML=SR.phase==='done'?'<button id="sragain">Sort again</button>':`${SR.scored&&!SR.hinted?'<button class="sec" id="srhint">Hint</button>':''}<button id="srchk" ${SR.cards.length?'disabled':''}>Check</button>`}
+function srReset(){if(!SR.scored&&!SR.hinted)return;SR.scored=false;SR.hinted=false;for(const k of SR.bins)for(const c of SR.placed[k])c.wrong=false;srHow()}
+function srRender(){srBinsDraw();srPoolDraw();srCtl()}
+function srPlace(id,k){const c=SR.cards.find(x=>x.id===id);if(!c||SR.phase!=='sort')return;srReset();SR.cards=SR.cards.filter(x=>x!==c);SR.placed[k].push(c);SR.sel=null;srRender();sayIt(k)}
+function srMove(id,k){for(const j of SR.bins){const i=SR.placed[j].findIndex(c=>c.id===id);if(i<0)continue;srReset();const[c]=SR.placed[j].splice(i,1);SR.placed[k].push(c);SR.sel=null;srRender();if(j!==k)sayIt(k);return}}
+function srUnplace(id){if(SR.phase!=='sort')return;for(const k of SR.bins){const i=SR.placed[k].findIndex(c=>c.id===id);if(i<0)continue;srReset();const[c]=SR.placed[k].splice(i,1);SR.cards.push(c);SR.sel=null;srRender();return}}
+function srCheck(){if(SR.cards.length||SR.phase!=='sort')return;SR.right=0;SR.scored=true;SR.hinted=false;
+  for(const k of SR.bins)for(const c of SR.placed[k]){c.wrong=false;if(c.acc.includes(k))SR.right++}
+  const e=$('srhow');e.textContent=`${SR.right}/${SR.total}`;e.classList.add('score');
+  if(SR.right===SR.total){SR.phase='done';e.classList.add('cele')}
+  srRender()}
+function srHint(){if(!SR.scored||SR.hinted)return;SR.hinted=true;for(const k of SR.bins)for(const c of SR.placed[k])c.wrong=!c.acc.includes(k);srRender()}
+$('srctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='srchk')srCheck();else if(b.id==='srhint')srHint();else if(b.id==='sragain')srGame(SR.bins)});
+$('srpool').addEventListener('click',e=>{if(srMoved)return;const b=e.target.closest('.sw');if(!b)return;const id=+b.dataset.id;SR.sel=SR.sel===id?null:id;srPoolDraw()});
+$('srbins').addEventListener('click',e=>{if(srMoved)return;
+  const pl=e.target.closest('.pl');if(pl){e.stopPropagation();sayIt(pl.dataset.k);return}
+  const w=e.target.closest('.sw');if(w){srUnplace(+w.dataset.id);return}
+  const t=e.target.closest('.pt');if(!t)return;const k=t.dataset.k;if(SR.sel===null)sayIt(k);else srPlace(SR.sel,k)});
+$('srbins').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.pl')){e.preventDefault();e.stopPropagation();sayIt(e.target.closest('.pl').dataset.k)}},true);
+/* drag a word onto a sound (a tap still selects); a placed word can be dragged to the other sound or back up */
+const srGrab=e=>{const b=e.target.closest('.sw');if(!b||e.button>0||SR.phase!=='sort')return;const r=b.getBoundingClientRect();srDrag={b,placed:!!b.closest('#srbins'),id:+b.dataset.id,x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,w:r.width,h:r.height,on:false,pid:e.pointerId};srMoved=false};
+$('srpool').addEventListener('pointerdown',srGrab);$('srbins').addEventListener('pointerdown',srGrab);
+addEventListener('pointermove',e=>{const d=srDrag;if(!d||e.pointerId!==d.pid)return;
+  if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return;d.on=true;srMoved=true;d.b.classList.add('drag');d.b.style.width=d.w+'px';d.b.style.height=d.h+'px';document.body.classList.add('armed')}
+  d.b.style.left=e.clientX-d.dx+'px';d.b.style.top=e.clientY-d.dy+'px';
+  document.querySelectorAll('.sbin').forEach(n=>n.classList.remove('over'));
+  const t=document.elementFromPoint(e.clientX,e.clientY),bn=t&&t.closest('.sbin');if(bn)bn.classList.add('over')});
+const srEnd=e=>{const d=srDrag;if(!d||e.pointerId!==d.pid)return;srDrag=null;
+  if(d.on){const over=document.querySelector('.sbin.over');document.querySelectorAll('.sbin').forEach(n=>n.classList.remove('over'));
+    d.b.classList.remove('drag');d.b.style.cssText='';SR.sel=null;
+    if(d.placed){if(over)srMove(d.id,over.dataset.k);else srUnplace(d.id)}
+    else if(over)srPlace(d.id,over.dataset.k);else srPoolDraw();
+    document.body.classList.toggle('armed',false);setTimeout(()=>srMoved=false,0)}};
+addEventListener('pointerup',srEnd);addEventListener('pointercancel',srEnd);
+/* change sounds: Hard Mode presets and Choose Your Own (up to 3) */
+let srPick=[];
+function srSetup(){$('srplay').hidden=true;$('srsetup').hidden=false;srPick=[];
+  const pm=k=>`<span class="spm">${pxPic(k)?`<img src="${pxPic(k)}" alt="">`:''}${lab(k)}</span>`;
+  $('srpre').innerHTML=SRPRE.map((ks,i)=>`<button data-p="${i}" aria-label="${ks.map(lab).join(' or ')}">${ks.map(pm).join('<span>or</span>')}</button>`).join('');
+  const grp=[SRORD.slice(0,5),SRORD.slice(5,10),SRORD.slice(10,15),SRORD.slice(15)];
+  $('srgrid').innerHTML=grp.map(g=>`<div class="srg">${g.map(k=>`<button class="pick" data-k="${k}" aria-pressed="false" style="${pxTint(k)}" aria-label="${lab(k)}"><img src="${pxPic(k)}" alt=""><b>${lab(k)}</b></button>`).join('')}</div>`).join('')+'<div class="sctl"><button id="srgo" disabled>Start</button></div>';
+  srSync()}
+function srSync(){document.querySelectorAll('#srgrid .pick').forEach(e=>e.setAttribute('aria-pressed',srPick.includes(e.dataset.k)));
+  let ok=srPick.length>=2,m='Choose Your Own';
+  if(ok&&srPool(srPick).length<6){m='Not enough words for these sounds.';ok=false}
+  $('srchead').textContent=m;$('srgo').disabled=!ok}
+$('srgrid').addEventListener('click',e=>{if(e.target.closest('#srgo')){if(!$('srgo').disabled)srGame(srPick);return}
+  const b=e.target.closest('.pick');if(!b)return;const k=b.dataset.k,i=srPick.indexOf(k);
+  if(i>=0)srPick.splice(i,1);else if(srPick.length<3)srPick.push(k);else{$('srchead').textContent='≤ 3';setTimeout(srSync,1200);return}
+  sayIt(k);srSync()});
+$('srpre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)srGame(SRPRE[b.dataset.p])});
+$('srchg').addEventListener('click',srSetup);
+addEventListener('resize',()=>{if(!$('srt').hidden&&!$('srplay').hidden)srSize()});
 const start=d=>{S=d&&d.order&&d.size===ROUND&&d.mode==='combo'?d:fresh('combo');if(!S.done&&S.i>=S.size)S.done=true;draw();if(!window.__home){window.__home=1;setBoxes(true)}};
 const SP={
 short_a:{n:'apple',s:[["a", "cat, apple", 4192, ""], ["ai", "plaid", 0, "n"], ["au", "laugh", 0, "n"]]},
@@ -1375,7 +1510,7 @@ function openSubs(){
     balls.push({el,menu:'psub',g:0,mass:8,r,x:px+p.r*.4,y:py,vx:0,vy:0,tx:x0+col*(d+gap),ty:py+row*(d+gap)});
     if(!rm&&el.animate)el.animate([{scale:.2},{scale:1.1,offset:.6},{scale:1}],{duration:320,easing:'ease-out'})});
   startPhysics();subT=setTimeout(closeSubs,12000)}
-function startPractice(k){closeSubs();if(k==='sounds'){pxStart();return}S=fresh(k==='syl'?'syl':'combo');setSounds(false)}
+function startPractice(k){closeSubs();if(k==='sounds'){pxStart();return}if(k==='sort'){srStart();return}S=fresh(k==='syl'?'syl':'combo');setSounds(false)}
 function menuAct(b){const m=b.dataset.menu;
   if(LP){LP=0;return}
   if(m==='theme'){const o=['auto','light','dark'];setTheme(o[(o.indexOf(themeNow())+1)%3]);b.firstChild.textContent=THL[themeNow()];if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&b.animate)b.animate([{scale:1},{scale:.85,offset:.25},{scale:1.2,offset:.55},{scale:1}],{duration:340,easing:'ease-out'});return}
@@ -1429,7 +1564,7 @@ $('bxtable').addEventListener('click',e=>{const td=e.target.closest('td');if(!td
 function bxTView(on){document.body.classList.toggle('tview',on);$('bxtable').hidden=!on;$('bxtp').hidden=!on;try{localStorage.setItem('soundcounter.charttable',on?'on':'off')}catch(_){}gSync()}
 $('bxtp').addEventListener('click',()=>{const on=!document.body.classList.contains('tpct');document.body.classList.toggle('tpct',on);$('bxtp').setAttribute('aria-pressed',on)});
 {let v='off';try{v=localStorage.getItem('soundcounter.charttable')||'off'}catch(_){}bxTView(v==='on')}
-const PRACTICE_MODES=[['vowels','Vowels'],['syl','Syllables'],['sounds','Sounds']];
+const PRACTICE_MODES=[['vowels','Vowels'],['syl','Syllables'],['sounds','Sounds'],['sort','Sort']];
 const CHART_VIEWS=[['boxes','Vowel Chart'],['bubbles','Vowel Bubbles!'],['table','Vowel Table']];
 $('gscm').innerHTML=CHART_VIEWS.map(([k,t])=>`<button type="button" role="menuitem" data-v="${k}">${t}</button>`).join('');
 $('gprm').innerHTML=PRACTICE_MODES.map(([k,t])=>`<button type="button" role="menuitem" data-mode="${k}">${t}</button>`).join('');
