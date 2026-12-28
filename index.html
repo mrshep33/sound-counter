@@ -1265,11 +1265,11 @@ function setTheme(t){try{localStorage.setItem('soundcounter.theme',t)}catch(_){}
 /* Dark only for now: the Light/Auto theme code and the theme menu bubble are kept but switched off. */
 document.documentElement.dataset.theme='dark';
 /* Screensaver: hides the menus, goes fullscreen where the device allows, asks the screen to stay awake.
-   The back bubble (bottom left) or Esc leaves it; the bubbles stay playable. Easter eggs keep their own slow schedule; nothing speeds up. */
+   The back bubble (bottom left) or Esc leaves it; the bubbles stay playable, and the by Mr. Shep bubble stays in the chart. Easter eggs keep their own slow schedule; nothing speeds up. */
 let saver=false,saverAt=0,eatUntil=0,fsOn=false,wl=null,hintT=0;
 const hint=()=>$('saverhint');
 function showHint(ms){const h=hint();if(!h)return;h.textContent=matchMedia('(hover:none) and (pointer:coarse)').matches?'Tap the arrow to leave':'Tap the arrow or press Esc to leave';h.classList.add('show');clearTimeout(hintT);hintT=setTimeout(()=>h.classList.remove('show'),ms)}
-function applySaver(){balls.forEach(b=>{if(b.menu){b.out=true;b.el.style.display='none'}})}
+function applySaver(){balls.forEach(b=>{if(b.menu&&b.menu!=='by'){b.out=true;b.el.style.display='none'}})}
 async function wakeOn(){try{if(saver&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(_){wl=null}}
 function startSaver(){
   if(saver||!sview||cur)return;
