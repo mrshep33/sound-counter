@@ -1701,13 +1701,13 @@ const mpDiff=(a,b)=>{const x=mpSeq(a),y=mpSeq(b),i=x.findIndex((k,j)=>k!==y[j]);
 function mpStart(){hideBx();clearTimeout(timer);stopAdv();sview=false;document.body.classList.remove('chart');document.body.classList.add('pxon','mpton');if(mview)setView(false,false,true);
   $('snd').hidden=true;$('play').style.display='none';$('end').style.display='none';$('px').hidden=true;$('srt').hidden=true;$('mpt').hidden=false;mpGame()}
 function mpLeave(){$('mpt').hidden=true;document.body.classList.remove('mpton')}
-function mpGame(){const pairs=mpPick();if(!pairs)return;const runs=mpRuns();try{localStorage.setItem('mpruns',runs+1)}catch(_){}
+function mpGame(){const pairs=mpPick();if(!pairs)return;const runs=mpRuns();
   MP={pairs,cards:shuffle([...pairs.flatMap((p,i)=>p.map(w=>({w,pair:i,on:false}))),...mpDist2(pairs.flat()).map(w=>({w,pair:-1,on:false}))]),sel:null,tries:0,done:0,shown:runs<3,open:false};
   mpDraw()}
 function mpHow(msg){const e=$('mphow');
   if(msg!==undefined){e.textContent=msg;e.className=msg&&MP.done===4?'cele':'';return}
   if(MP.done===4){e.textContent=MP.tries===4?'4/4 on the first try!':'All 4 pairs!';e.className='cele';return}
-  e.className='';e.textContent=(MP.shown||MP.open)?'Find pairs of words with all the same sounds except one. Example: fish & fit.':''}
+  e.className='';e.textContent=(MP.shown||MP.open)?'Find pairs of words with all the same sounds except one. Example: fish & fit. Two of these words won\'t pair with any of the others.':''}
 function mpDraw(){const g=$('mpgrid'),order=MP.cards.slice().sort((a,b)=>(b.on?1:0)-(a.on?1:0)||(a.on?a.pair-b.pair:0));
   g.innerHTML=order.map(c=>`<button class="mpw${c.on?' on':''}${MP.done===4&&!c.on?' left':''}" data-w="${c.w}" ${c.on?`style="--h:${MP_HUE[c.pair]}" disabled`:`aria-pressed="${MP.sel===c.w}"`}>${show(c.w)}</button>`).join('');
   $('mpq').hidden=MP.shown;$('mpctl').innerHTML=MP.done===4?'<button id="mpagain">New words</button>':'';mpHow()}
@@ -1715,7 +1715,7 @@ $('mpgrid').addEventListener('click',e=>{const b=e.target.closest('.mpw');if(!b|
   if(MP.sel===null){MP.sel=w;mpDraw();return}
   if(MP.sel===w){MP.sel=null;mpDraw();return}
   const a=MP.cards.find(c=>c.w===MP.sel),c=MP.cards.find(x=>x.w===w);MP.tries++;
-  if(a.pair===c.pair&&a.pair>=0){a.on=c.on=true;MP.done++;MP.sel=null;mpDraw();mpHow(MP.done===4?undefined:show(a.w)+' & '+show(c.w)+':  '+mpDiff(a.w,c.w));if(MP.done===4)mpHow()}
+  if(a.pair===c.pair&&a.pair>=0){a.on=c.on=true;MP.done++;MP.sel=null;mpDraw();mpHow(MP.done===4?undefined:show(a.w)+' & '+show(c.w)+':  '+mpDiff(a.w,c.w));if(MP.done===4){try{localStorage.setItem('mpruns',mpRuns()+1)}catch(_){}mpHow()}}
   else{const ael=[...$('mpgrid').children].find(x=>x.dataset.w===MP.sel),bel=b;MP.sel=null;mpDraw();[...$('mpgrid').children].filter(x=>x.dataset.w===a.w||x.dataset.w===w).forEach(x=>{x.classList.add('miss');setTimeout(()=>x.classList.remove('miss'),700)})}});
 $('mpctl').addEventListener('click',e=>{if(e.target.id==='mpagain')mpGame()});
 $('mpq').addEventListener('click',()=>{MP.open=!MP.open;mpHow()});
