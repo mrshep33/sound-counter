@@ -477,6 +477,13 @@ body.pxon footer{display:none}
 .pt:active:not(:disabled),.pn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .pt img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:6px}
 .pt b{font-size:19px;font-weight:600}
+/* Sounds practice: pictures grow with the screen (phone stays 48px) */
+#px{width:min(720px,100%)}
+#px .pt{--pp:clamp(48px,min(9vw,17vh),132px);min-height:calc(var(--pp) + 40px);gap:6px}
+#px .pt img{width:var(--pp);height:var(--pp)}
+#px .pt b{font-size:clamp(19px,2.2vw,26px)}
+#px:has(.pxl) .pt b{font-size:19px}
+#px:has(.pxl) .pt{min-height:calc(var(--pp) + 32px);gap:2px;--pp:clamp(40px,calc((100vh - 640px)/2.2),96px)}
 .pn{font-size:32px;font-weight:600}
 .pt:disabled,.pn:disabled{cursor:default}
 .pt.ok,.pn.ok{background:var(--ok);color:var(--okink);animation:pulse .5s ease-in-out 3}
