@@ -1689,8 +1689,8 @@ const MPW={};WORDS.forEach(W=>MPW[W.w]=W);
 const mpSeq=w=>MPW[w].segs.flatMap(s=>s.ph);
 function mpDist(a,b){const x=mpSeq(a),y=mpSeq(b);if(x.length!==y.length)return 9;let d=0;for(let i=0;i<x.length;i++)if(x[i]!==y[i])d++;return d}
 const mpAll=MPAIRS.filter(p=>MPW[p[0]]&&MPW[p[1]]&&mpDist(p[0],p[1])===1);
-/* a round is 5 pairs where no word could also match a word from another pair (and no word repeats) */
-function mpPick(){for(let t=0;t<400;t++){const pick=[],ws=[];for(const p of shuffle(mpAll.slice())){if(p.some(w=>ws.includes(w)))continue;if(p.some(w=>ws.some(v=>mpDist(w,v)<2)))continue;pick.push(p);ws.push(...p);if(pick.length===5)return pick}}return null}
+/* a round is 4 pairs where no word could also match a word from another pair (and no word repeats) */
+function mpPick(){for(let t=0;t<400;t++){const pick=[],ws=[];for(const p of shuffle(mpAll.slice())){if(p.some(w=>ws.includes(w)))continue;if(p.some(w=>ws.some(v=>mpDist(w,v)<2)))continue;pick.push(p);ws.push(...p);if(pick.length===4)return pick}}return null}
 const MP_HUE=[190,35,300,120,10];
 function mpLev(a,b){const x=mpSeq(a),y=mpSeq(b);let r=x.map((_,i)=>i+1);r.unshift(0);let prev=Array.from({length:y.length+1},(_,j)=>j);for(let i=1;i<=x.length;i++){const cur=[i];for(let j=1;j<=y.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(x[i-1]===y[j-1]?0:1));prev=cur}return prev[y.length]}
 /* 2 distractors: short words that are not even a sound away from any word on screen */
@@ -1705,17 +1705,17 @@ function mpGame(){const pairs=mpPick();if(!pairs)return;const runs=mpRuns();try{
   MP={pairs,cards:shuffle([...pairs.flatMap((p,i)=>p.map(w=>({w,pair:i,on:false}))),...mpDist2(pairs.flat()).map(w=>({w,pair:-1,on:false}))]),sel:null,tries:0,done:0,shown:runs<3,open:false};
   mpDraw()}
 function mpHow(msg){const e=$('mphow');
-  if(msg!==undefined){e.textContent=msg;e.className=msg&&MP.done===5?'cele':'';return}
-  if(MP.done===5){e.textContent=MP.tries===5?'5/5 on the first try!':'All 5 pairs!';e.className='cele';return}
+  if(msg!==undefined){e.textContent=msg;e.className=msg&&MP.done===4?'cele':'';return}
+  if(MP.done===4){e.textContent=MP.tries===4?'4/4 on the first try!':'All 4 pairs!';e.className='cele';return}
   e.className='';e.textContent=(MP.shown||MP.open)?'Find pairs of words with all the same sounds except one. Example: fish & fit.':''}
 function mpDraw(){const g=$('mpgrid'),order=MP.cards.slice().sort((a,b)=>(b.on?1:0)-(a.on?1:0)||(a.on?a.pair-b.pair:0));
-  g.innerHTML=order.map(c=>`<button class="mpw${c.on?' on':''}${MP.done===5&&!c.on?' left':''}" data-w="${c.w}" ${c.on?`style="--h:${MP_HUE[c.pair]}" disabled`:`aria-pressed="${MP.sel===c.w}"`}>${show(c.w)}</button>`).join('');
-  $('mpq').hidden=MP.shown;$('mpctl').innerHTML=MP.done===5?'<button id="mpagain">New words</button>':'';mpHow()}
-$('mpgrid').addEventListener('click',e=>{const b=e.target.closest('.mpw');if(!b||MP.done===5)return;const w=b.dataset.w;
+  g.innerHTML=order.map(c=>`<button class="mpw${c.on?' on':''}${MP.done===4&&!c.on?' left':''}" data-w="${c.w}" ${c.on?`style="--h:${MP_HUE[c.pair]}" disabled`:`aria-pressed="${MP.sel===c.w}"`}>${show(c.w)}</button>`).join('');
+  $('mpq').hidden=MP.shown;$('mpctl').innerHTML=MP.done===4?'<button id="mpagain">New words</button>':'';mpHow()}
+$('mpgrid').addEventListener('click',e=>{const b=e.target.closest('.mpw');if(!b||MP.done===4)return;const w=b.dataset.w;
   if(MP.sel===null){MP.sel=w;mpDraw();return}
   if(MP.sel===w){MP.sel=null;mpDraw();return}
   const a=MP.cards.find(c=>c.w===MP.sel),c=MP.cards.find(x=>x.w===w);MP.tries++;
-  if(a.pair===c.pair&&a.pair>=0){a.on=c.on=true;MP.done++;MP.sel=null;mpDraw();mpHow(MP.done===5?undefined:show(a.w)+' & '+show(c.w)+':  '+mpDiff(a.w,c.w));if(MP.done===5)mpHow()}
+  if(a.pair===c.pair&&a.pair>=0){a.on=c.on=true;MP.done++;MP.sel=null;mpDraw();mpHow(MP.done===4?undefined:show(a.w)+' & '+show(c.w)+':  '+mpDiff(a.w,c.w));if(MP.done===4)mpHow()}
   else{const ael=[...$('mpgrid').children].find(x=>x.dataset.w===MP.sel),bel=b;MP.sel=null;mpDraw();[...$('mpgrid').children].filter(x=>x.dataset.w===a.w||x.dataset.w===w).forEach(x=>{x.classList.add('miss');setTimeout(()=>x.classList.remove('miss'),700)})}});
 $('mpctl').addEventListener('click',e=>{if(e.target.id==='mpagain')mpGame()});
 $('mpq').addEventListener('click',()=>{MP.open=!MP.open;mpHow()});
