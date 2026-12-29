@@ -385,14 +385,38 @@ body.tview #bxboard,body.cview #bxboard{display:none}
 #cxboard{--g:8px;--tw:calc((min(100cqw,5*var(--th)*1.7 + 4*var(--g)) - 4*var(--g))/5);--th:calc((100cqh - 4*26px - 4*8px - 2*6px - 4*6px)/6);--m:min(var(--tw),var(--th));width:min(100%,calc(5*var(--th)*1.7 + 4*var(--g)));margin:0 auto;height:100%;display:none;flex-direction:column;gap:8px;text-align:center}
 body.cview #cxboard{display:flex}
 #cxboard .cxblk{display:grid;grid-template-columns:repeat(5,1fr);column-gap:var(--g);row-gap:6px}
-#cxboard h2{font-size:clamp(12px,1.7vw,18px);font-weight:600;color:var(--soft);margin:0;height:26px;line-height:26px;text-align:start;white-space:nowrap}
+#cxboard .cxblk>h2{grid-column:var(--pc);grid-row:1}#cxboard .cxblk>div{grid-column:var(--pc);grid-row:var(--pr)}
+/* wide screens: pairs sit side by side, three bands, bigger pictures (like the vowel chart) */
+@media(min-width:720px) and (min-aspect-ratio:1/1){
+#cxboard{--tw:calc((min(100cqw,8*var(--th)*1.05 + 7*var(--g)) - 7*var(--g))/8);--th:calc((100cqh - 3*26px - 2*8px - 3*8px)/3);width:min(100%,calc(8*var(--th)*1.05 + 7*var(--g)));display:none;grid-template-columns:repeat(8,1fr);column-gap:var(--g);align-content:start;row-gap:8px}
+body.cview #cxboard{display:grid}
+#cxboard .cxblk{display:grid;grid-column:span 8;grid-template-columns:repeat(8,1fr)}
+#cxboard .cxblk.b2{grid-column:span 5;grid-template-columns:repeat(5,1fr)}#cxboard .cxblk.b3{grid-column:span 3;grid-template-columns:repeat(3,1fr)}
+#cxboard .cxblk>h2{grid-column:var(--wc);grid-row:1}#cxboard .cxblk>div{grid-column:var(--wc);grid-row:2}
+.cxb .bxt img{width:calc(var(--m)*.6);height:calc(var(--m)*.6)}.cxb .bxt b{font-size:calc(var(--m)*.24)}
+}
+.cxb h2{font-size:clamp(12px,1.7vw,18px);font-weight:600;color:var(--soft);margin:0;height:26px;line-height:26px;text-align:start;white-space:nowrap}
+/* consonants by mouth part / by voice: one grid, boxes placed by --pc/--pr (portrait) or --wc/--wr (wide) */
+.cxg{--g:8px;--tw:calc((min(100cqw,5*var(--th)*1.7 + 4*var(--g)) - 4*var(--g))/5);--m:min(var(--tw),var(--th));width:min(100%,calc(5*var(--th)*1.7 + 4*var(--g)));margin:0 auto;height:100%;display:none;grid-template-columns:repeat(5,1fr);grid-template-rows:var(--rt);column-gap:var(--g);row-gap:6px;align-content:start;text-align:center}
+#cxwhere{--th:calc((100cqh - 5*26px - 10*6px)/6);--rt:26px var(--th) 26px var(--th) 26px var(--th) var(--th) 26px var(--th) 26px var(--th)}
+#cxvoice{--th:calc((100cqh - 3*26px - 8*6px)/6);--rt:26px var(--th) var(--th) 26px var(--th) var(--th) 26px var(--th) var(--th)}
+body.cview #cxseg{display:inline-flex}
+@media(max-width:560px){body.cview #bxtop{min-height:96px;align-items:flex-end;justify-content:flex-start}}
+body.cview.cmouth #cxwhere,body.cview.cvoice #cxvoice{display:grid}body.cview.cmouth #cxboard,body.cview.cvoice #cxboard{display:none}
+.cxg>h2,.cxg>div{grid-column:var(--pc);grid-row:var(--pr)}
+@media(min-width:720px) and (min-aspect-ratio:1/1){
+#cxwhere,#cxvoice{--tw:calc((min(100cqw,9*var(--th)*1.05 + 8*var(--g)) - 8*var(--g))/9);--th:calc((100cqh - 3*26px - 5*6px)/3);--rt:none;width:min(100%,calc(9*var(--th)*1.05 + 8*var(--g)));grid-template-columns:repeat(9,1fr);grid-template-rows:26px var(--th) 26px var(--th) 26px var(--th)}
+.cxg>h2,.cxg>div{grid-column:var(--wc);grid-row:var(--wr)}
+.cxb .bxt img{width:calc(var(--m)*.6);height:calc(var(--m)*.6)}.cxb .bxt b{font-size:calc(var(--m)*.24)}
+}
+.cxb h2{overflow:visible}
 /* consonant colors: one hue per manner family, none shared with the vowel groups; voiced = the stronger shade of the same hue */
-#cxboard .bxt{color:var(--ink);--s:var(--line);--k:var(--line);--c:color-mix(in srgb,var(--s) var(--gp),var(--bg))}
-#cxboard .bxt.cv{--c:color-mix(in srgb,var(--k) var(--gp),var(--bg))}
-#cxboard .m0{--s:#D3DEF7;--k:#9FB7EA}#cxboard .m1{--s:#D4ECC8;--k:#A2D48F}
-#cxboard .m2{background:linear-gradient(135deg,color-mix(in srgb,#D3DEF7 var(--gp),var(--bg)) 50%,color-mix(in srgb,#D4ECC8 var(--gp),var(--bg)) 50%)}
-#cxboard .m2.cv{background:linear-gradient(135deg,color-mix(in srgb,#9FB7EA var(--gp),var(--bg)) 50%,color-mix(in srgb,#A2D48F var(--gp),var(--bg)) 50%)}
-#cxboard .m3{--s:#EAD9B5;--k:#D5B877}#cxboard .m4{--s:#F4CFE3;--k:#E39CC2}
+.cxb .bxt{color:var(--ink);--s:var(--line);--k:var(--line);--c:color-mix(in srgb,var(--s) var(--gp),var(--bg))}
+.cxb .bxt.cv{--c:color-mix(in srgb,var(--k) var(--gp),var(--bg))}
+.cxb .m0{--s:#D3DEF7;--k:#9FB7EA}.cxb .m1{--s:#D4ECC8;--k:#A2D48F}
+.cxb .m2{background:linear-gradient(135deg,color-mix(in srgb,#D3DEF7 var(--gp),var(--bg)) 50%,color-mix(in srgb,#D4ECC8 var(--gp),var(--bg)) 50%)}
+.cxb .m2.cv{background:linear-gradient(135deg,color-mix(in srgb,#9FB7EA var(--gp),var(--bg)) 50%,color-mix(in srgb,#A2D48F var(--gp),var(--bg)) 50%)}
+.cxb .m3{--s:#EAD9B5;--k:#D5B877}.cxb .m4{--s:#F4CFE3;--k:#E39CC2}
 
 body.cview #bxtp{display:none}
 body.tview #bxwrap{overflow:auto}
@@ -582,8 +606,8 @@ body.srton main{padding-top:64px;gap:8px}
 <div class="act"><button id="mback">Back to the game</button><button id="mdemo">Preview with example data</button></div>
 </section>
 <section id="bx" hidden>
-<div id="bxtop"><div class="bxtools"><button type="button" class="bxchip" id="bxtp" aria-pressed="false" aria-label="Show how often each spelling is used" hidden>%</button></div></div>
-<div id="bxwrap"><div id="bxboard"></div><div id="cxboard" aria-label="Consonant sounds"></div>
+<div id="bxtop"><div class="bxtools"><div class="bxseg" id="cxseg" role="group" aria-label="Group the consonants" hidden><button type="button" data-v="cons" aria-pressed="true">Chart</button><button type="button" data-v="consm" aria-pressed="false">Mouth</button><button type="button" data-v="consv" aria-pressed="false">Voice</button></div><button type="button" class="bxchip" id="bxtp" aria-pressed="false" aria-label="Show how often each spelling is used" hidden>%</button></div></div>
+<div id="bxwrap"><div id="bxboard"></div><div id="cxboard" class="cxb" aria-label="Consonant sounds"></div><div id="cxwhere" class="cxb cxg" aria-label="Consonant sounds by mouth part"></div><div id="cxvoice" class="cxb cxg" aria-label="Consonant sounds by voice"></div>
 <!--TBL-->
 <div id="bxtable" hidden><table><colgroup><col style="width:7.81%"><col style="width:7.71%"><col style="width:9.79%"><col style="width:8.44%"><col style="width:10.73%"><col style="width:12.40%"><col style="width:9.58%"><col style="width:11.46%"><col style="width:8.96%"><col style="width:13.12%"></colgroup><tbody>
 <tr class="tbh"><td class="tbhd" colspan="3" style="border-top:6.00px solid #7A6A62;border-bottom:4.00px solid #7A6A62;border-left:6.00px solid #7A6A62;border-right:2.00px solid #B8AEA6;background:#C4EEEA"><b>Short Vowel Sounds</b></td><td class="tbhd" colspan="2" style="border-top:6.00px solid #7A6A62;border-bottom:4.00px solid #7A6A62;border-left:3.00px solid #7A6A62;border-right:2.00px solid #B8AEA6;background:#6ECFC5"><b>Closed Syllables</b></td><td class="tbhd" colspan="2" style="border-top:6.00px solid #7A6A62;border-bottom:4.00px solid #7A6A62;border-left:3.00px solid #7A6A62;border-right:2.00px solid #B8AEA6;background:#F19B50"><b>Vowel Teams</b></td><td class="tbhd" colspan="1" style="border-top:6.00px solid #7A6A62;border-bottom:4.00px solid #7A6A62;border-left:3.00px solid #7A6A62;border-right:3.00px solid #7A6A62;background:#EFEFEF"><b>Other</b></td><td class="tbhd" colspan="2" style="border-top:6.00px solid #7A6A62;border-bottom:4.00px solid #7A6A62;border-left:3.00px solid #7A6A62;border-right:6.00px solid #7A6A62;background:#EFEFEF"></td></tr>
@@ -1615,8 +1639,24 @@ const CX=[
 const VOICELESS=new Set(['p','t','k','ch','f','th','s','sh','h']);
 const CXM={};[['p','b','t','d','k','g'],['f','v','th','thv','s','z','sh','zh'],['ch','j'],['m','n','ng'],['l','r','w','y','h']].forEach((g,i)=>g.forEach(k=>CXM[k]=i));
 const cxTile=t=>{const v=!VOICELESS.has(t[0]);const mf=CXM[t[0]];return`<button type="button" class="bxt m${mf}${v?' cv':''}" data-k="${t[0]}" aria-label="${lab(t[0])}, ${t[1]}, ${v?'voiced':'voiceless'}"><img src="${pxPic(t[0])}" alt=""><b>${lab(t[0])}</b></button>`};
-$('cxboard').innerHTML=CX.map(([rows,...grps])=>`<div class="cxblk">`+grps.map(([nm,c0,cols])=>`<h2 style="grid-column:${c0}/span ${cols.length};grid-row:1">${nm}</h2>`+cols.map((c,i)=>c.map((t,j)=>`<div style="grid-column:${c0+i};grid-row:${2+(rows===2?j:0)}">${cxTile(t)}</div>`).join('')).join('')).join('')+`</div>`).join('');
+/* every heading and box carries two positions: --pc/--pr (portrait, pairs stacked) and --wc/--wr (wide, pairs side by side) */
+$('cxboard').innerHTML=CX.map(([rows,...grps],bi)=>`<div class="cxblk b${bi}">`+grps.map(([nm,c0,cols])=>{const w0=rows===2&&c0>1?7:c0,k=rows===2?2:1;
+  return`<h2 style="--pc:${c0}/span ${cols.length};--wc:${w0}/span ${cols.length*k}">${nm}</h2>`+cols.map((c,i)=>c.map((t,j)=>`<div style="--pc:${c0+i};--pr:${2+(rows===2?j:0)};--wc:${rows===2?w0+2*i+j:c0+i}">${cxTile(t)}</div>`).join('')).join('')}).join('')+`</div>`).join('');
 $('cxboard').addEventListener('click',e=>{const b=e.target.closest('.bxt');if(!b)return;sayIt(b.dataset.k);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),450)});
+
+/* by mouth part: [name, sounds, portrait col, portrait heading row, per row, wide col, wide band] (names from Moats Table 2.1, in plain words) */
+const CXW=[['Lips',['p','b','m'],1,1,3,1,1],['Lips and teeth',['f','v'],4,1,2,4,1],['Tongue between teeth',['th','thv'],1,3,2,6,1],['Throat',['h'],3,3,1,8,1],
+ ['Tongue behind teeth',['t','d','s','z','n','l','r'],1,5,5,1,2],['Roof of mouth',['sh','zh','ch','j','y'],1,8,5,1,3],['Back of mouth',['k','g','ng','w'],1,10,5,6,3]];
+const CXNAME={};CX.forEach(b=>b.slice(1).forEach(g=>g[2].forEach(c=>c.forEach(t=>CXNAME[t[0]]=t[1]))));
+const cxGrid=(id,G)=>{$(id).innerHTML=G.map(([nm,ks,pc,hr,per,wc,band])=>{const wr=band*2-1;
+  return`<h2 style="--pc:${pc}/span ${Math.min(ks.length,per)};--pr:${hr};--wc:${wc}/span ${ks.length};--wr:${wr}">${nm}</h2>`+ks.map((k,i)=>`<div style="--pc:${pc+i%per};--pr:${hr+1+Math.floor(i/per)};--wc:${wc+i};--wr:${wr+1}">${cxTile([k,CXNAME[k]])}</div>`).join('')}).join('');
+  $(id).addEventListener('click',e=>{const b=e.target.closest('.bxt');if(!b)return;sayIt(b.dataset.k);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),450)})};
+cxGrid('cxwhere',CXW);
+/* by voice: voiceless on top, each voiced partner right below it, then the voiced sounds with no voiceless partner */
+cxGrid('cxvoice',[['Voiceless',['p','t','k','ch','f','th','s','sh','h'],1,1,5,1,1],['Voiced',['b','d','g','j','v','thv','z','zh'],1,4,5,1,2],['More voiced sounds',['m','n','ng','l','r','w','y'],1,7,5,1,3]]);
+const CXVIEWS={cons:[0,0],consm:[1,0],consv:[0,1]};
+function cxMode(v){const[m,vo]=CXVIEWS[v]||[0,0];$('cxseg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));document.body.classList.toggle('cmouth',!!m);document.body.classList.toggle('cvoice',!!vo)}
+$('cxseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cxMode(b.dataset.v)});
 function consView(on){document.body.classList.toggle('cview',on);$('cxboard').style.display='';if(on)document.body.classList.remove('tview'),$('bxtable').hidden=true;gSync()}
 const PRACTICE_MODES=[['vowels','Vowels'],['syl','Syllables'],['sounds','Sounds'],['sort','Sort']];
 const CHART_VIEWS=[['boxes','Vowel Chart'],['bubbles','Vowel Bubbles!'],['table','Vowel Table'],['cons','Consonant Chart']];
@@ -1629,7 +1669,7 @@ function gSync(){const b=document.body.classList,ch=b.contains('boxes')||b.conta
 new MutationObserver(gSync).observe(document.body,{attributes:true,attributeFilter:['class']});gSync();
 $('gscm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gMenu('',false);const v=b.dataset.v;closeSubs&&closeSubs();
   if(v==='bubbles'){setSounds(true);return}
-  setBoxes(true);consView(v==='cons');if(v!=='cons')bxTView(v==='table')});
+  setBoxes(true);consView(v==='cons');cxMode(v);if(v!=='cons')bxTView(v==='table')});
 $('gprm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gMenu('',false);startPractice(b.dataset.mode)});
 for(const id in GNV)$(id).addEventListener('click',e=>{e.stopPropagation();gMenu(id,$(GNV[id]).hidden)});
 document.addEventListener('click',e=>{if(!e.target.closest('.gmenu'))gMenu('',false)});
