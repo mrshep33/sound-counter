@@ -380,7 +380,22 @@ body.nopics .bxt b{font-size:calc(var(--m)*.34)}
 .bxg0{--c:var(--gv0)}.bxg1{--c:var(--gv1)}.bxg2{--c:var(--gv2)}.bxg3{--c:var(--gv3)}.bxg4{--c:var(--gv4);border-color:#8A8280;border-style:dashed}
 @media(prefers-reduced-motion:no-preference){.bxt{transition:box-shadow .12s}}
 /* Table view */
-body.tview #bxboard{display:none}
+body.tview #bxboard,body.cview #bxboard{display:none}
+/* consonant chart: place/manner order from Moats Table 2.1, as plain boxes; voiced sounds sit under their voiceless partner */
+#cxboard{--g:8px;--tw:calc((min(100cqw,5*var(--th)*1.7 + 4*var(--g)) - 4*var(--g))/5);--th:calc((100cqh - 18px - 4*26px - 4*8px - 2*6px - 4*6px)/6);--m:min(var(--tw),var(--th));width:min(100%,calc(5*var(--th)*1.7 + 4*var(--g)));margin:0 auto;height:100%;display:none;flex-direction:column;gap:8px;text-align:center}
+body.cview #cxboard{display:flex}
+#cxboard .cxl{font-size:12px;color:var(--soft);height:18px;line-height:18px;text-align:start}
+#cxboard .cxblk{display:grid;grid-template-columns:repeat(5,1fr);column-gap:var(--g);row-gap:6px}
+#cxboard h2{font-size:clamp(12px,1.7vw,18px);font-weight:600;color:var(--soft);margin:0;height:26px;line-height:26px;text-align:start;white-space:nowrap}
+/* consonant colors: one hue per manner family, none shared with the vowel groups; voiced = the stronger shade of the same hue */
+#cxboard .bxt{color:var(--ink);--s:var(--line);--k:var(--line);--c:color-mix(in srgb,var(--s) var(--gp),var(--bg))}
+#cxboard .bxt.cv{--c:color-mix(in srgb,var(--k) var(--gp),var(--bg))}
+#cxboard .m0{--s:#D3DEF7;--k:#9FB7EA}#cxboard .m1{--s:#D4ECC8;--k:#A2D48F}
+#cxboard .m2{background:linear-gradient(135deg,color-mix(in srgb,#D3DEF7 var(--gp),var(--bg)) 50%,color-mix(in srgb,#D4ECC8 var(--gp),var(--bg)) 50%)}
+#cxboard .m2.cv{background:linear-gradient(135deg,color-mix(in srgb,#9FB7EA var(--gp),var(--bg)) 50%,color-mix(in srgb,#A2D48F var(--gp),var(--bg)) 50%)}
+#cxboard .m3{--s:#EAD9B5;--k:#D5B877}#cxboard .m4{--s:#F4CFE3;--k:#E39CC2}
+
+body.cview #bxtp{display:none}
 body.tview #bxwrap{overflow:auto}
 #bxtable{height:100%;font-size:clamp(8px,min(1.12cqw,1.18cqh),16px);color:#3A2424}
 #bxtable[hidden]{display:none}
@@ -562,7 +577,7 @@ body.srton main{padding-top:64px;gap:8px}
 </section>
 <section id="bx" hidden>
 <div id="bxtop"><div class="bxtools"><button type="button" class="bxchip" id="bxtp" aria-pressed="false" aria-label="Show how often each spelling is used" hidden>%</button></div></div>
-<div id="bxwrap"><div id="bxboard"></div>
+<div id="bxwrap"><div id="bxboard"></div><div id="cxboard" aria-label="Consonant sounds"></div>
 <!--TBL-->
 <div id="bxtable" hidden><table><colgroup><col style="width:7.81%"><col style="width:7.71%"><col style="width:9.79%"><col style="width:8.44%"><col style="width:10.73%"><col style="width:12.40%"><col style="width:9.58%"><col style="width:11.46%"><col style="width:8.96%"><col style="width:13.12%"></colgroup><tbody>
 <tr class="tbh"><td class="tbhd" colspan="3" style="border-top:6.00px solid #7A6A62;border-bottom:4.00px solid #7A6A62;border-left:6.00px solid #7A6A62;border-right:2.00px solid #B8AEA6;background:#C4EEEA"><b>Short Vowel Sounds</b></td><td class="tbhd" colspan="2" style="border-top:6.00px solid #7A6A62;border-bottom:4.00px solid #7A6A62;border-left:3.00px solid #7A6A62;border-right:2.00px solid #B8AEA6;background:#6ECFC5"><b>Closed Syllables</b></td><td class="tbhd" colspan="2" style="border-top:6.00px solid #7A6A62;border-bottom:4.00px solid #7A6A62;border-left:3.00px solid #7A6A62;border-right:2.00px solid #B8AEA6;background:#F19B50"><b>Vowel Teams</b></td><td class="tbhd" colspan="1" style="border-top:6.00px solid #7A6A62;border-bottom:4.00px solid #7A6A62;border-left:3.00px solid #7A6A62;border-right:3.00px solid #7A6A62;background:#EFEFEF"><b>Other</b></td><td class="tbhd" colspan="2" style="border-top:6.00px solid #7A6A62;border-bottom:4.00px solid #7A6A62;border-left:3.00px solid #7A6A62;border-right:6.00px solid #7A6A62;background:#EFEFEF"></td></tr>
@@ -1577,24 +1592,39 @@ $('bxtable').addEventListener('click',e=>{const td=e.target.closest('td');if(!td
 function bxTView(on){document.body.classList.toggle('tview',on);$('bxtable').hidden=!on;$('bxtp').hidden=!on;try{localStorage.setItem('soundcounter.charttable',on?'on':'off')}catch(_){}gSync()}
 $('bxtp').addEventListener('click',()=>{const on=!document.body.classList.contains('tpct');document.body.classList.toggle('tpct',on);$('bxtp').setAttribute('aria-pressed',on)});
 {let v='off';try{v=localStorage.getItem('soundcounter.charttable')||'off'}catch(_){}bxTView(v==='on')}
+
+/* Consonant chart. [key, anchor word]; rows go voiceless, then voiced; columns follow place of articulation (Moats Table 2.1). /wh/ has no anchor picture yet. */
+const CX=[
+ [2,['Stops',1,[[['p','pen'],['b','baseball']],[['t','turtle'],['d','dog']],[['k','cat'],['g','ghost']]]],['Affricates',4,[[['ch','cheese'],['j','jellyfish']]]]],
+ [2,['Fricatives',1,[[['f','fan'],['v','vest']],[['th','think'],['thv','feather']],[['s','sock'],['z','zipper']],[['sh','sneaker'],['zh','treasure chest']]]]],
+ [1,['Nasals',1,[[['m','map']],[['n','nose']],[['ng','ring']]]],['Liquids',4,[[['l','lizard']],[['r','rat']]]]],
+ [1,['Glides',1,[[['w','web']],[['y','yo-yo']],[['h','cowboy hat']]]]]
+];
+/* a column is [voiceless, voiced]; in one-row blocks every sound is a single box */
+const VOICELESS=new Set(['p','t','k','ch','f','th','s','sh','h']);
+const CXM={};[['p','b','t','d','k','g'],['f','v','th','thv','s','z','sh','zh'],['ch','j'],['m','n','ng'],['l','r','w','y','h']].forEach((g,i)=>g.forEach(k=>CXM[k]=i));
+const cxTile=t=>{const v=!VOICELESS.has(t[0]);const mf=CXM[t[0]];return`<button type="button" class="bxt m${mf}${v?' cv':''}" data-k="${t[0]}" aria-label="${lab(t[0])}, ${t[1]}, ${v?'voiced':'voiceless'}"><img src="${pxPic(t[0])}" alt=""><b>${lab(t[0])}</b></button>`};
+$('cxboard').innerHTML='<div class="cxl">Top box: no voice. Bottom box: voice on.</div>'+CX.map(([rows,...grps])=>`<div class="cxblk">`+grps.map(([nm,c0,cols])=>`<h2 style="grid-column:${c0}/span ${cols.length};grid-row:1">${nm}</h2>`+cols.map((c,i)=>c.map((t,j)=>`<div style="grid-column:${c0+i};grid-row:${2+(rows===2?j:0)}">${cxTile(t)}</div>`).join('')).join('')).join('')+`</div>`).join('');
+$('cxboard').addEventListener('click',e=>{const b=e.target.closest('.bxt');if(!b)return;sayIt(b.dataset.k);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),450)});
+function consView(on){document.body.classList.toggle('cview',on);$('cxboard').style.display='';if(on)document.body.classList.remove('tview'),$('bxtable').hidden=true;gSync()}
 const PRACTICE_MODES=[['vowels','Vowels'],['syl','Syllables'],['sounds','Sounds'],['sort','Sort']];
-const CHART_VIEWS=[['boxes','Vowel Chart'],['bubbles','Vowel Bubbles!'],['table','Vowel Table']];
+const CHART_VIEWS=[['boxes','Vowel Chart'],['bubbles','Vowel Bubbles!'],['table','Vowel Table'],['cons','Consonant Chart']];
 $('gscm').innerHTML=CHART_VIEWS.map(([k,t])=>`<button type="button" role="menuitem" data-v="${k}">${t}</button>`).join('');
 $('gprm').innerHTML=PRACTICE_MODES.map(([k,t])=>`<button type="button" role="menuitem" data-mode="${k}">${t}</button>`).join('');
 const GNV={gsc:'gscm',gpr:'gprm'};
 const gMenu=(id,on)=>{for(const b in GNV){const o=b===id&&on;$(GNV[b]).hidden=!o;$(b).setAttribute('aria-expanded',o);if(o){const m=$(GNV[b]);m.style.left=($(b).getBoundingClientRect().left-$('gnav').getBoundingClientRect().left)+'px';m.querySelector('button').focus({preventScroll:true})}}};
 function gSync(){const b=document.body.classList,ch=b.contains('boxes')||b.contains('chart');$('gsc').setAttribute('aria-pressed',ch);$('gpr').setAttribute('aria-pressed',!ch);
-  const v=!ch?null:b.contains('chart')?'bubbles':b.contains('tview')?'table':'boxes';$('gscm').querySelectorAll('button').forEach(x=>x.toggleAttribute('aria-current',x.dataset.v===v))}
+  const v=!ch?null:b.contains('chart')?'bubbles':b.contains('cview')?'cons':b.contains('tview')?'table':'boxes';$('gscm').querySelectorAll('button').forEach(x=>x.toggleAttribute('aria-current',x.dataset.v===v))}
 new MutationObserver(gSync).observe(document.body,{attributes:true,attributeFilter:['class']});gSync();
 $('gscm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gMenu('',false);const v=b.dataset.v;closeSubs&&closeSubs();
   if(v==='bubbles'){setSounds(true);return}
-  setBoxes(true);bxTView(v==='table')});
+  setBoxes(true);consView(v==='cons');if(v!=='cons')bxTView(v==='table')});
 $('gprm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gMenu('',false);startPractice(b.dataset.mode)});
 for(const id in GNV)$(id).addEventListener('click',e=>{e.stopPropagation();gMenu(id,$(GNV[id]).hidden)});
 document.addEventListener('click',e=>{if(!e.target.closest('.gmenu'))gMenu('',false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=Object.keys(GNV).find(b=>!$(GNV[b]).hidden);if(o){gMenu('',false);$(o).focus()}}});
 $('boxbtn').addEventListener('click',()=>setBoxes(true));
-function hideBx(){gMenu('',false);$('bx').hidden=true;document.body.classList.remove('boxes')}
+function hideBx(){gMenu('',false);document.body.classList.remove('cview');$('bx').hidden=true;document.body.classList.remove('boxes')}
 function setBoxes(on){if(!on){hideBx();return}
   pxLeave();closeSubs&&closeSubs();if(mview)setView(false,false,true);
   sview=false;document.body.classList.remove('chart');$('snd').hidden=true;$('play').style.display='none';$('end').style.display='none';
