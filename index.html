@@ -387,8 +387,14 @@ body.cview #cxboard{display:flex}
 #cxboard .cxl{font-size:12px;color:var(--soft);height:18px;line-height:18px;text-align:start}
 #cxboard .cxblk{display:grid;grid-template-columns:repeat(5,1fr);column-gap:var(--g);row-gap:6px}
 #cxboard h2{font-size:clamp(12px,1.7vw,18px);font-weight:600;color:var(--soft);margin:0;height:26px;line-height:26px;text-align:start;white-space:nowrap}
-#cxboard .bxt{color:var(--ink);--c:color-mix(in srgb,var(--line) 45%,var(--bg));border-color:var(--line)}
-#cxboard .bxt.cv{--c:color-mix(in srgb,var(--ink) 16%,var(--bg));border-color:color-mix(in srgb,var(--ink) 30%,var(--bg))}
+/* consonant colors: one hue per manner family, none shared with the vowel groups; voiced = the stronger shade of the same hue */
+#cxboard .bxt{color:var(--ink);--s:var(--line);--k:var(--line);--c:color-mix(in srgb,var(--s) var(--gp),var(--bg))}
+#cxboard .bxt.cv{--c:color-mix(in srgb,var(--k) var(--gp),var(--bg))}
+#cxboard .m0{--s:#D3DEF7;--k:#9FB7EA}#cxboard .m1{--s:#D4ECC8;--k:#A2D48F}
+#cxboard .m2{background:linear-gradient(135deg,color-mix(in srgb,#D3DEF7 var(--gp),var(--bg)) 50%,color-mix(in srgb,#D4ECC8 var(--gp),var(--bg)) 50%)}
+#cxboard .m2.cv{background:linear-gradient(135deg,color-mix(in srgb,#9FB7EA var(--gp),var(--bg)) 50%,color-mix(in srgb,#A2D48F var(--gp),var(--bg)) 50%)}
+#cxboard .m3{--s:#EAD9B5;--k:#D5B877}#cxboard .m4{--s:#F4CFE3;--k:#E39CC2}
+
 body.cview #bxtp{display:none}
 body.tview #bxwrap{overflow:auto}
 #bxtable{height:100%;font-size:clamp(8px,min(1.12cqw,1.18cqh),16px);color:#3A2424}
@@ -1596,7 +1602,8 @@ const CX=[
 ];
 /* a column is [voiceless, voiced]; in one-row blocks every sound is a single box */
 const VOICELESS=new Set(['p','t','k','ch','f','th','s','sh','h']);
-const cxTile=t=>{const v=!VOICELESS.has(t[0]);return`<button type="button" class="bxt${v?' cv':''}" data-k="${t[0]}" aria-label="${lab(t[0])}, ${t[1]}, ${v?'voiced':'voiceless'}"><img src="${pxPic(t[0])}" alt=""><b>${lab(t[0])}</b></button>`};
+const CXM={};[['p','b','t','d','k','g'],['f','v','th','thv','s','z','sh','zh'],['ch','j'],['m','n','ng'],['l','r','w','y','h']].forEach((g,i)=>g.forEach(k=>CXM[k]=i));
+const cxTile=t=>{const v=!VOICELESS.has(t[0]);const mf=CXM[t[0]];return`<button type="button" class="bxt m${mf}${v?' cv':''}" data-k="${t[0]}" aria-label="${lab(t[0])}, ${t[1]}, ${v?'voiced':'voiceless'}"><img src="${pxPic(t[0])}" alt=""><b>${lab(t[0])}</b></button>`};
 $('cxboard').innerHTML='<div class="cxl">Top box: no voice. Bottom box: voice on.</div>'+CX.map(([rows,...grps])=>`<div class="cxblk">`+grps.map(([nm,c0,cols])=>`<h2 style="grid-column:${c0}/span ${cols.length};grid-row:1">${nm}</h2>`+cols.map((c,i)=>c.map((t,j)=>`<div style="grid-column:${c0+i};grid-row:${2+(rows===2?j:0)}">${cxTile(t)}</div>`).join('')).join('')).join('')+`</div>`).join('');
 $('cxboard').addEventListener('click',e=>{const b=e.target.closest('.bxt');if(!b)return;sayIt(b.dataset.k);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),450)});
 function consView(on){document.body.classList.toggle('cview',on);$('cxboard').style.display='';if(on)document.body.classList.remove('tview'),$('bxtable').hidden=true;gSync()}
