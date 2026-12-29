@@ -543,6 +543,7 @@ body.mpton main{padding-top:64px;gap:8px}
 .mpw.miss{border:2px dashed var(--no);box-shadow:none;animation:mpwig .4s}
 @keyframes mpwig{25%{translate:-5px}75%{translate:5px}}
 @media(prefers-reduced-motion:reduce){.mpw.miss{animation:none}}
+#mpgrid .mpw.left{opacity:.4;cursor:default}
 #mpq{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));z-index:5;font:inherit;font-size:20px;font-weight:700;width:44px;min-height:44px;border:2px solid var(--edge);border-radius:10px;background:var(--btn);color:var(--ink);box-shadow:0 3px 0 var(--edge);cursor:pointer}
 #mpt[hidden] #mpq{display:none}
 /* Sort practice: boxy (Shep 2026-12-28). Sort words by the vowel sound heard; tiles take the settled color guide. */
@@ -1691,6 +1692,9 @@ const mpAll=MPAIRS.filter(p=>MPW[p[0]]&&MPW[p[1]]&&mpDist(p[0],p[1])===1);
 /* a round is 5 pairs where no word could also match a word from another pair (and no word repeats) */
 function mpPick(){for(let t=0;t<400;t++){const pick=[],ws=[];for(const p of shuffle(mpAll.slice())){if(p.some(w=>ws.includes(w)))continue;if(p.some(w=>ws.some(v=>mpDist(w,v)<2)))continue;pick.push(p);ws.push(...p);if(pick.length===5)return pick}}return null}
 const MP_HUE=[190,35,300,120,10];
+function mpLev(a,b){const x=mpSeq(a),y=mpSeq(b);let r=x.map((_,i)=>i+1);r.unshift(0);let prev=Array.from({length:y.length+1},(_,j)=>j);for(let i=1;i<=x.length;i++){const cur=[i];for(let j=1;j<=y.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(x[i-1]===y[j-1]?0:1));prev=cur}return prev[y.length]}
+/* 2 distractors: short words that are not even a sound away from any word on screen */
+const mpDist2=ws=>{const out=[];for(const W of shuffle(WORDS.slice())){const w=W.w;if(w==='very'||W.n>2||W.segs.length>6||ws.includes(w)||out.includes(w))continue;if([...ws,...out].some(v=>mpLev(w,v)<2))continue;out.push(w);if(out.length===2)break}return out};
 let MP={cards:[],sel:null,tries:0,done:0,pairs:[]};
 const mpRuns=()=>{try{return +localStorage.getItem('mpruns')||0}catch(_){return 0}};
 const mpDiff=(a,b)=>{const x=mpSeq(a),y=mpSeq(b),i=x.findIndex((k,j)=>k!==y[j]);return lab(x[i])+'  /  '+lab(y[i])};
@@ -1698,20 +1702,20 @@ function mpStart(){hideBx();clearTimeout(timer);stopAdv();sview=false;document.b
   $('snd').hidden=true;$('play').style.display='none';$('end').style.display='none';$('px').hidden=true;$('srt').hidden=true;$('mpt').hidden=false;mpGame()}
 function mpLeave(){$('mpt').hidden=true;document.body.classList.remove('mpton')}
 function mpGame(){const pairs=mpPick();if(!pairs)return;const runs=mpRuns();try{localStorage.setItem('mpruns',runs+1)}catch(_){}
-  MP={pairs,cards:shuffle(pairs.flatMap((p,i)=>p.map(w=>({w,pair:i,on:false})))),sel:null,tries:0,done:0,shown:runs<3,open:false};
+  MP={pairs,cards:shuffle([...pairs.flatMap((p,i)=>p.map(w=>({w,pair:i,on:false}))),...mpDist2(pairs.flat()).map(w=>({w,pair:-1,on:false}))]),sel:null,tries:0,done:0,shown:runs<3,open:false};
   mpDraw()}
 function mpHow(msg){const e=$('mphow');
   if(msg!==undefined){e.textContent=msg;e.className=msg&&MP.done===5?'cele':'';return}
   if(MP.done===5){e.textContent=MP.tries===5?'5/5 on the first try!':'All 5 pairs!';e.className='cele';return}
   e.className='';e.textContent=(MP.shown||MP.open)?'Find pairs of words with all the same sounds except one. Example: fish & fit.':''}
 function mpDraw(){const g=$('mpgrid'),order=MP.cards.slice().sort((a,b)=>(b.on?1:0)-(a.on?1:0)||(a.on?a.pair-b.pair:0));
-  g.innerHTML=order.map(c=>`<button class="mpw${c.on?' on':''}" data-w="${c.w}" ${c.on?`style="--h:${MP_HUE[c.pair]}" disabled`:`aria-pressed="${MP.sel===c.w}"`}>${show(c.w)}</button>`).join('');
+  g.innerHTML=order.map(c=>`<button class="mpw${c.on?' on':''}${MP.done===5&&!c.on?' left':''}" data-w="${c.w}" ${c.on?`style="--h:${MP_HUE[c.pair]}" disabled`:`aria-pressed="${MP.sel===c.w}"`}>${show(c.w)}</button>`).join('');
   $('mpq').hidden=MP.shown;$('mpctl').innerHTML=MP.done===5?'<button id="mpagain">New words</button>':'';mpHow()}
 $('mpgrid').addEventListener('click',e=>{const b=e.target.closest('.mpw');if(!b||MP.done===5)return;const w=b.dataset.w;
   if(MP.sel===null){MP.sel=w;mpDraw();return}
   if(MP.sel===w){MP.sel=null;mpDraw();return}
   const a=MP.cards.find(c=>c.w===MP.sel),c=MP.cards.find(x=>x.w===w);MP.tries++;
-  if(a.pair===c.pair){a.on=c.on=true;MP.done++;MP.sel=null;mpDraw();mpHow(MP.done===5?undefined:show(a.w)+' & '+show(c.w)+':  '+mpDiff(a.w,c.w));if(MP.done===5)mpHow()}
+  if(a.pair===c.pair&&a.pair>=0){a.on=c.on=true;MP.done++;MP.sel=null;mpDraw();mpHow(MP.done===5?undefined:show(a.w)+' & '+show(c.w)+':  '+mpDiff(a.w,c.w));if(MP.done===5)mpHow()}
   else{const ael=[...$('mpgrid').children].find(x=>x.dataset.w===MP.sel),bel=b;MP.sel=null;mpDraw();[...$('mpgrid').children].filter(x=>x.dataset.w===a.w||x.dataset.w===w).forEach(x=>{x.classList.add('miss');setTimeout(()=>x.classList.remove('miss'),700)})}});
 $('mpctl').addEventListener('click',e=>{if(e.target.id==='mpagain')mpGame()});
 $('mpq').addEventListener('click',()=>{MP.open=!MP.open;mpHow()});
