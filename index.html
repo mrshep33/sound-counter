@@ -400,6 +400,8 @@ body.cview #cxboard{display:grid}
 .cxg{--g:8px;--tw:calc((min(100cqw,5*var(--th)*1.7 + 4*var(--g)) - 4*var(--g))/5);--m:min(var(--tw),var(--th));width:min(100%,calc(5*var(--th)*1.7 + 4*var(--g)));margin:0 auto;height:100%;display:none;grid-template-columns:repeat(5,1fr);grid-template-rows:var(--rt);column-gap:var(--g);row-gap:6px;align-content:start;text-align:center}
 #cxwhere{--th:calc((100cqh - 5*26px - 10*6px)/6);--rt:26px var(--th) 26px var(--th) 26px var(--th) var(--th) 26px var(--th) 26px var(--th)}
 #cxvoice{--th:calc((100cqh - 3*26px - 8*6px)/6);--rt:26px var(--th) var(--th) 26px var(--th) var(--th) 26px var(--th) var(--th)}
+body.cview #cxseg{display:inline-flex}
+@media(max-width:560px){body.cview #bxtop{min-height:96px;align-items:flex-end;justify-content:flex-start}}
 body.cview.cmouth #cxwhere,body.cview.cvoice #cxvoice{display:grid}body.cview.cmouth #cxboard,body.cview.cvoice #cxboard{display:none}
 .cxg>h2,.cxg>div{grid-column:var(--pc);grid-row:var(--pr)}
 @media(min-width:720px) and (min-aspect-ratio:1/1){
@@ -604,7 +606,7 @@ body.srton main{padding-top:64px;gap:8px}
 <div class="act"><button id="mback">Back to the game</button><button id="mdemo">Preview with example data</button></div>
 </section>
 <section id="bx" hidden>
-<div id="bxtop"><div class="bxtools"><button type="button" class="bxchip" id="bxtp" aria-pressed="false" aria-label="Show how often each spelling is used" hidden>%</button></div></div>
+<div id="bxtop"><div class="bxtools"><div class="bxseg" id="cxseg" role="group" aria-label="Group the consonants" hidden><button type="button" data-v="cons" aria-pressed="true">Chart</button><button type="button" data-v="consm" aria-pressed="false">Mouth</button><button type="button" data-v="consv" aria-pressed="false">Voice</button></div><button type="button" class="bxchip" id="bxtp" aria-pressed="false" aria-label="Show how often each spelling is used" hidden>%</button></div></div>
 <div id="bxwrap"><div id="bxboard"></div><div id="cxboard" class="cxb" aria-label="Consonant sounds"></div><div id="cxwhere" class="cxb cxg" aria-label="Consonant sounds by mouth part"></div><div id="cxvoice" class="cxb cxg" aria-label="Consonant sounds by voice"></div>
 <!--TBL-->
 <div id="bxtable" hidden><table><colgroup><col style="width:7.81%"><col style="width:7.71%"><col style="width:9.79%"><col style="width:8.44%"><col style="width:10.73%"><col style="width:12.40%"><col style="width:9.58%"><col style="width:11.46%"><col style="width:8.96%"><col style="width:13.12%"></colgroup><tbody>
@@ -1653,20 +1655,21 @@ cxGrid('cxwhere',CXW);
 /* by voice: voiceless on top, each voiced partner right below it, then the voiced sounds with no voiceless partner */
 cxGrid('cxvoice',[['Voiceless',['p','t','k','ch','f','th','s','sh','h'],1,1,5,1,1],['Voiced',['b','d','g','j','v','thv','z','zh'],1,4,5,1,2],['More voiced sounds',['m','n','ng','l','r','w','y'],1,7,5,1,3]]);
 const CXVIEWS={cons:[0,0],consm:[1,0],consv:[0,1]};
-function cxMode(v){const[m,vo]=CXVIEWS[v]||[0,0];document.body.classList.toggle('cmouth',!!m);document.body.classList.toggle('cvoice',!!vo)}
+function cxMode(v){const[m,vo]=CXVIEWS[v]||[0,0];$('cxseg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));document.body.classList.toggle('cmouth',!!m);document.body.classList.toggle('cvoice',!!vo)}
+$('cxseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cxMode(b.dataset.v)});
 function consView(on){document.body.classList.toggle('cview',on);$('cxboard').style.display='';if(on)document.body.classList.remove('tview'),$('bxtable').hidden=true;gSync()}
 const PRACTICE_MODES=[['vowels','Vowels'],['syl','Syllables'],['sounds','Sounds'],['sort','Sort']];
-const CHART_VIEWS=[['boxes','Vowel Chart'],['bubbles','Vowel Bubbles!'],['table','Vowel Table'],['cons','Consonant Chart'],['consm','Consonants by Mouth Part'],['consv','Consonants by Voice']];
+const CHART_VIEWS=[['boxes','Vowel Chart'],['bubbles','Vowel Bubbles!'],['table','Vowel Table'],['cons','Consonant Chart']];
 $('gscm').innerHTML=CHART_VIEWS.map(([k,t])=>`<button type="button" role="menuitem" data-v="${k}">${t}</button>`).join('');
 $('gprm').innerHTML=PRACTICE_MODES.map(([k,t])=>`<button type="button" role="menuitem" data-mode="${k}">${t}</button>`).join('');
 const GNV={gsc:'gscm',gpr:'gprm'};
 const gMenu=(id,on)=>{for(const b in GNV){const o=b===id&&on;$(GNV[b]).hidden=!o;$(b).setAttribute('aria-expanded',o);if(o){const m=$(GNV[b]);m.style.left=($(b).getBoundingClientRect().left-$('gnav').getBoundingClientRect().left)+'px';m.querySelector('button').focus({preventScroll:true})}}};
 function gSync(){const b=document.body.classList,ch=b.contains('boxes')||b.contains('chart');$('gsc').setAttribute('aria-pressed',ch);$('gpr').setAttribute('aria-pressed',!ch);
-  const v=!ch?null:b.contains('chart')?'bubbles':b.contains('cview')?(b.contains('cmouth')?'consm':b.contains('cvoice')?'consv':'cons'):b.contains('tview')?'table':'boxes';$('gscm').querySelectorAll('button').forEach(x=>x.toggleAttribute('aria-current',x.dataset.v===v))}
+  const v=!ch?null:b.contains('chart')?'bubbles':b.contains('cview')?'cons':b.contains('tview')?'table':'boxes';$('gscm').querySelectorAll('button').forEach(x=>x.toggleAttribute('aria-current',x.dataset.v===v))}
 new MutationObserver(gSync).observe(document.body,{attributes:true,attributeFilter:['class']});gSync();
 $('gscm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gMenu('',false);const v=b.dataset.v;closeSubs&&closeSubs();
   if(v==='bubbles'){setSounds(true);return}
-  setBoxes(true);consView(v in CXVIEWS);cxMode(v);if(v!=='cons')bxTView(v==='table')});
+  setBoxes(true);consView(v==='cons');cxMode(v);if(v!=='cons')bxTView(v==='table')});
 $('gprm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gMenu('',false);startPractice(b.dataset.mode)});
 for(const id in GNV)$(id).addEventListener('click',e=>{e.stopPropagation();gMenu(id,$(GNV[id]).hidden)});
 document.addEventListener('click',e=>{if(!e.target.closest('.gmenu'))gMenu('',false)});
