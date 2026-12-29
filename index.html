@@ -1694,7 +1694,11 @@ function mpPick(){for(let t=0;t<400;t++){const pick=[],ws=[];for(const p of shuf
 const MP_HUE=[190,35,300,120,10];
 function mpLev(a,b){const x=mpSeq(a),y=mpSeq(b);let r=x.map((_,i)=>i+1);r.unshift(0);let prev=Array.from({length:y.length+1},(_,j)=>j);for(let i=1;i<=x.length;i++){const cur=[i];for(let j=1;j<=y.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(x[i-1]===y[j-1]?0:1));prev=cur}return prev[y.length]}
 /* 2 distractors: short words that are not even a sound away from any word on screen */
-const mpDist2=ws=>{const out=[];for(const W of shuffle(WORDS.slice())){const w=W.w;if(w==='very'||W.n>2||W.segs.length>6||ws.includes(w)||out.includes(w))continue;if([...ws,...out].some(v=>mpLev(w,v)<2))continue;out.push(w);if(out.length===2)break}return out};
+const mpInPair=new Set(mpAll.flat());
+const mpDist2=ws=>{const L=ws.map(w=>mpSeq(w).length),lo=Math.min(...L),hi=Math.max(...L),sy=Math.max(...ws.map(w=>MPW[w].n)),out=[];
+  /* look like the pair words: common (early in the list), same length and syllables, and preferably words that do pair elsewhere */
+  const pool=WORDS.slice(0,200).filter(W=>{const q=mpSeq(W.w).length;return W.w!=='very'&&W.n<=sy&&q>=lo&&q<=hi&&!ws.includes(W.w)});
+  for(const W of shuffle(pool).sort((x,y)=>mpInPair.has(y.w)-mpInPair.has(x.w))){const w=W.w;if([...ws,...out].some(v=>mpLev(w,v)<2))continue;out.push(w);if(out.length===2)break}return out};
 let MP={cards:[],sel:null,tries:0,done:0,pairs:[]};
 const mpRuns=()=>{try{return +localStorage.getItem('mpruns')||0}catch(_){return 0}};
 const mpDiff=(a,b)=>{const x=mpSeq(a),y=mpSeq(b),i=x.findIndex((k,j)=>k!==y[j]);return lab(x[i])+'  /  '+lab(y[i])};
