@@ -528,6 +528,23 @@ body.pxon footer{display:none}
 .pg.sil .pc{border-style:dashed;opacity:.35}
 #pxnext{font:inherit;font-size:17px;font-weight:600;border:2px solid var(--ink);border-radius:10px;background:var(--ink);color:var(--bg);padding:10px 28px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 45%,transparent)}
 @media(prefers-reduced-motion:reduce){.pt.ok,.pn.ok,.pt.no,.pn.no{animation:none}}
+
+/* Minimal Pairs practice: boxy word tiles, each found pair takes its own hue */
+body.mpton main{padding-top:64px;gap:8px}
+#mpt{--edge:color-mix(in srgb,var(--ink) 52%,var(--bg));display:flex;flex-direction:column;align-items:center;gap:12px;width:min(calc(520px*var(--f,1)),100%)}
+#mpt[hidden]{display:none}
+#mphow{margin:0;font-size:18px;font-weight:700;min-height:48px;padding:0 14px;text-align:center;border:3px solid transparent;border-radius:10px;white-space:pre}
+#mphow{white-space:normal}
+#mphow.cele{background:#FFD21F;color:#3A2424;border-color:#3A2424;box-shadow:0 4px 0 #3A2424;font-size:24px}
+#mpgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.mpw{font:inherit;font-size:clamp(20px,6vw,28px);font-weight:600;color:var(--ink);background:var(--btn);border:2px solid var(--edge);border-radius:10px;box-shadow:0 4px 0 var(--edge);min-height:clamp(48px,8.5vh,72px);cursor:pointer}
+.mpw[aria-pressed=true]{outline:4px solid var(--acc);outline-offset:2px}
+.mpw.on{background:hsl(var(--h) 55% 62%);color:#2B1B1B;border-color:#2B1B1B;box-shadow:0 4px 0 #2B1B1B;opacity:1}
+.mpw.miss{border:2px dashed var(--no);box-shadow:none;animation:mpwig .4s}
+@keyframes mpwig{25%{translate:-5px}75%{translate:5px}}
+@media(prefers-reduced-motion:reduce){.mpw.miss{animation:none}}
+#mpq{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));z-index:5;font:inherit;font-size:20px;font-weight:700;width:44px;min-height:44px;border:2px solid var(--edge);border-radius:10px;background:var(--btn);color:var(--ink);box-shadow:0 3px 0 var(--edge);cursor:pointer}
+#mpt[hidden] #mpq{display:none}
 /* Sort practice: boxy (Shep 2026-12-28). Sort words by the vowel sound heard; tiles take the settled color guide. */
 body.srton main{padding-top:64px;gap:8px}
 #srt{--edge:color-mix(in srgb,var(--ink) 52%,var(--bg));display:flex;flex-direction:column;align-items:center;gap:10px;width:min(calc(680px*var(--f,1)),100%)}
@@ -658,6 +675,12 @@ body.srton main{padding-top:64px;gap:8px}
 <div class="sctl" id="srctl"></div>
 <button id="srchg">Change<br>sounds</button>
 </div>
+</section>
+<section id="mpt" hidden>
+<p id="mphow" aria-live="polite"></p>
+<div id="mpgrid"></div>
+<div class="sctl" id="mpctl"></div>
+<button id="mpq" aria-label="Show the instructions" hidden>?</button>
 </section>
 <section id="snd" hidden>
 <h2>Vowel sounds</h2>
@@ -884,7 +907,7 @@ const pxOK=(x,m)=>m==='count'?x.seq.length<=5:m==='nth'?x.seq.length>=2&&x.seq.l
 function pxDeal(){const ex=new Set(P.seen),all=PXW.map((_,i)=>i).filter(i=>pxOK(PXW[i],P.mode));let o=shuffle(all.filter(i=>!ex.has(i)));if(o.length<20)o=shuffle(all);P.order=o;P.i=0}
 function pxStart(){hideBx();clearTimeout(timer);stopAdv();sview=false;document.body.classList.remove('chart');document.body.classList.add('pxon');if(mview)setView(false,false,true);
   $('snd').hidden=true;$('play').style.display='none';$('end').style.display='none';srLeave();$('px').hidden=false;P.seen=[];pxDeal();pxDraw()}
-function pxLeave(){$('px').hidden=true;document.body.classList.remove('pxon');srLeave()}
+function pxLeave(){$('px').hidden=true;document.body.classList.remove('pxon');srLeave();mpLeave()}
 function pxDraw(){
   if(P.i>=P.order.length){P.seen=P.seen.concat(P.order).slice(-70);pxDeal()}
   const x=PXW[P.order[P.i]],N=x.seq.length;P.x=x;
@@ -948,7 +971,7 @@ $('pxrows').addEventListener('click',e=>{
 function pxNext(){if(P.done<P.need)return;P.i++;pxDraw()}
 $('pxnext').addEventListener('click',pxNext);
 $('pxmodes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.t===P.mode)return;P.mode=b.dataset.t;P.seen=[];pxDeal();pxDraw()});
-addEventListener('keydown',e=>{if(!document.body.classList.contains('pxon')||document.body.classList.contains('srton'))return;if((e.key==='Enter'||e.key===' ')&&P.done>=P.need&&!(e.target.closest&&e.target.closest('button:not(#pxnext)'))){e.preventDefault();pxNext()}});
+addEventListener('keydown',e=>{if(!document.body.classList.contains('pxon')||document.body.classList.contains('srton')||document.body.classList.contains('mpton'))return;if((e.key==='Enter'||e.key===' ')&&P.done>=P.need&&!(e.target.closest&&e.target.closest('button:not(#pxnext)'))){e.preventDefault();pxNext()}});
 addEventListener('keydown',e=>{if(S.done||mview||sview||document.body.classList.contains('pxon'))return;
   if((S.mode==='count'||(S.mode==='combo'&&stage===1))&&/^[1-4]$/.test(e.key))pick(+e.key);
   else if(e.key==='Enter'){if(e.target.closest&&e.target.closest('#sw,#pick,#opts'))return;e.preventDefault();if(answered)next();else if(S.mode==='split'||S.mode==='id')check()}});
@@ -1568,7 +1591,7 @@ function openSubs(){
     balls.push({el,menu:'psub',g:0,mass:8,r,x:px+p.r*.4,y:py,vx:0,vy:0,tx:x0+col*(d+gap),ty:py+row*(d+gap)});
     if(!rm&&el.animate)el.animate([{scale:.2},{scale:1.1,offset:.6},{scale:1}],{duration:320,easing:'ease-out'})});
   startPhysics();subT=setTimeout(closeSubs,12000)}
-function startPractice(k){closeSubs();if(k==='sounds'){pxStart();return}if(k==='sort'){srStart();return}S=fresh(k==='syl'?'syl':'combo');setSounds(false)}
+function startPractice(k){closeSubs();if(k==='sounds'){pxStart();return}if(k==='sort'){srStart();return}if(k==='pairs'){mpStart();return}S=fresh(k==='syl'?'syl':'combo');setSounds(false)}
 function menuAct(b){const m=b.dataset.menu;
   if(LP){LP=0;return}
   if(m==='theme'){const o=['auto','light','dark'];setTheme(o[(o.indexOf(themeNow())+1)%3]);b.firstChild.textContent=THL[themeNow()];if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&b.animate)b.animate([{scale:1},{scale:.85,offset:.25},{scale:1.2,offset:.55},{scale:1}],{duration:340,easing:'ease-out'});return}
@@ -1658,7 +1681,41 @@ const CXVIEWS={cons:[0,0],consm:[1,0],consv:[0,1]};
 function cxMode(v){const[m,vo]=CXVIEWS[v]||[0,0];$('cxseg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));document.body.classList.toggle('cmouth',!!m);document.body.classList.toggle('cvoice',!!vo)}
 $('cxseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cxMode(b.dataset.v)});
 function consView(on){document.body.classList.toggle('cview',on);$('cxboard').style.display='';if(on)document.body.classList.remove('tview'),$('bxtable').hidden=true;gSync()}
-const PRACTICE_MODES=[['vowels','Vowels'],['syl','Syllables'],['sounds','Sounds'],['sort','Sort']];
+
+/* ---- Minimal Pairs practice (boxy): find pairs of words whose sounds match except one. Pairs come from the Minimal Pairs tab of the words sheet. ---- */
+const MPAIRS='than>then an>in as>is at>it has>his an>on at>out became>become as>use part>put saw>see saw>so talk>took he>her we>were well>will be>by he>high me>my we>why get>got ever>over see>so be>boy me>more he>how many>money he>who her>high were>why early>oily her>how her>who in>on night>not like>look it>out find>found high>how high>who is>use know>now no>now know>new boy>by toy>two more>my how>who new>no to>toy you>your new>now few>for be>he by>high be>me by>my be>see be>she be>we but>what by>why which>will which>with do>who do>new do>to do>two down>town had>have do>you had>has find>kind for>more if>in foot>put found>round found>sound for>your if>it if>is go>know go>no got>not go>so good>should good>would he>me high>my how>now he>see he>she he>we her>were high>why hotter>water who>you could>good could>should can>than could>would well>when look>took will>with them>then me>see me>she me>we my>why more>your him>his new>who night>right know>so no>so an>at in>it new>to new>two than>that new>you an>as in>is up>us round>sound office>often see>she see>we she>we should>would to>who two>who talk>walk to>you two>you then>when of>up of>us because>become as>at is>it was>what has>have'.split(' ').map(x=>x.split('>'));
+const MPW={};WORDS.forEach(W=>MPW[W.w]=W);
+const mpSeq=w=>MPW[w].segs.flatMap(s=>s.ph);
+function mpDist(a,b){const x=mpSeq(a),y=mpSeq(b);if(x.length!==y.length)return 9;let d=0;for(let i=0;i<x.length;i++)if(x[i]!==y[i])d++;return d}
+const mpAll=MPAIRS.filter(p=>MPW[p[0]]&&MPW[p[1]]&&mpDist(p[0],p[1])===1);
+/* a round is 5 pairs where no word could also match a word from another pair (and no word repeats) */
+function mpPick(){for(let t=0;t<400;t++){const pick=[],ws=[];for(const p of shuffle(mpAll.slice())){if(p.some(w=>ws.includes(w)))continue;if(p.some(w=>ws.some(v=>mpDist(w,v)<2)))continue;pick.push(p);ws.push(...p);if(pick.length===5)return pick}}return null}
+const MP_HUE=[190,35,300,120,10];
+let MP={cards:[],sel:null,tries:0,done:0,pairs:[]};
+const mpRuns=()=>{try{return +localStorage.getItem('mpruns')||0}catch(_){return 0}};
+const mpDiff=(a,b)=>{const x=mpSeq(a),y=mpSeq(b),i=x.findIndex((k,j)=>k!==y[j]);return lab(x[i])+'  /  '+lab(y[i])};
+function mpStart(){hideBx();clearTimeout(timer);stopAdv();sview=false;document.body.classList.remove('chart');document.body.classList.add('pxon','mpton');if(mview)setView(false,false,true);
+  $('snd').hidden=true;$('play').style.display='none';$('end').style.display='none';$('px').hidden=true;$('srt').hidden=true;$('mpt').hidden=false;mpGame()}
+function mpLeave(){$('mpt').hidden=true;document.body.classList.remove('mpton')}
+function mpGame(){const pairs=mpPick();if(!pairs)return;const runs=mpRuns();try{localStorage.setItem('mpruns',runs+1)}catch(_){}
+  MP={pairs,cards:shuffle(pairs.flatMap((p,i)=>p.map(w=>({w,pair:i,on:false})))),sel:null,tries:0,done:0,shown:runs<3,open:false};
+  mpDraw()}
+function mpHow(msg){const e=$('mphow');
+  if(msg!==undefined){e.textContent=msg;e.className=msg&&MP.done===5?'cele':'';return}
+  if(MP.done===5){e.textContent=MP.tries===5?'5/5 on the first try!':'All 5 pairs!';e.className='cele';return}
+  e.className='';e.textContent=(MP.shown||MP.open)?'Find pairs of words with all the same sounds except one. Example: fish & fit.':''}
+function mpDraw(){const g=$('mpgrid'),order=MP.cards.slice().sort((a,b)=>(b.on?1:0)-(a.on?1:0)||(a.on?a.pair-b.pair:0));
+  g.innerHTML=order.map(c=>`<button class="mpw${c.on?' on':''}" data-w="${c.w}" ${c.on?`style="--h:${MP_HUE[c.pair]}" disabled`:`aria-pressed="${MP.sel===c.w}"`}>${show(c.w)}</button>`).join('');
+  $('mpq').hidden=MP.shown;$('mpctl').innerHTML=MP.done===5?'<button id="mpagain">New words</button>':'';mpHow()}
+$('mpgrid').addEventListener('click',e=>{const b=e.target.closest('.mpw');if(!b||MP.done===5)return;const w=b.dataset.w;
+  if(MP.sel===null){MP.sel=w;mpDraw();return}
+  if(MP.sel===w){MP.sel=null;mpDraw();return}
+  const a=MP.cards.find(c=>c.w===MP.sel),c=MP.cards.find(x=>x.w===w);MP.tries++;
+  if(a.pair===c.pair){a.on=c.on=true;MP.done++;MP.sel=null;mpDraw();mpHow(MP.done===5?undefined:show(a.w)+' & '+show(c.w)+':  '+mpDiff(a.w,c.w));if(MP.done===5)mpHow()}
+  else{const ael=[...$('mpgrid').children].find(x=>x.dataset.w===MP.sel),bel=b;MP.sel=null;mpDraw();[...$('mpgrid').children].filter(x=>x.dataset.w===a.w||x.dataset.w===w).forEach(x=>{x.classList.add('miss');setTimeout(()=>x.classList.remove('miss'),700)})}});
+$('mpctl').addEventListener('click',e=>{if(e.target.id==='mpagain')mpGame()});
+$('mpq').addEventListener('click',()=>{MP.open=!MP.open;mpHow()});
+const PRACTICE_MODES=[['vowels','Vowels'],['syl','Syllables'],['sounds','Sounds'],['sort','Sort'],['pairs','Minimal Pairs']];
 const CHART_VIEWS=[['boxes','Vowel Chart'],['bubbles','Vowel Bubbles!'],['table','Vowel Table'],['cons','Consonant Chart']];
 $('gscm').innerHTML=CHART_VIEWS.map(([k,t])=>`<button type="button" role="menuitem" data-v="${k}">${t}</button>`).join('');
 $('gprm').innerHTML=PRACTICE_MODES.map(([k,t])=>`<button type="button" role="menuitem" data-mode="${k}">${t}</button>`).join('');
