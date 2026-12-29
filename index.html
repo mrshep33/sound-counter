@@ -382,9 +382,8 @@ body.nopics .bxt b{font-size:calc(var(--m)*.34)}
 /* Table view */
 body.tview #bxboard,body.cview #bxboard{display:none}
 /* consonant chart: place/manner order from Moats Table 2.1, as plain boxes; voiced sounds sit under their voiceless partner */
-#cxboard{--g:8px;--tw:calc((min(100cqw,5*var(--th)*1.7 + 4*var(--g)) - 4*var(--g))/5);--th:calc((100cqh - 18px - 4*26px - 4*8px - 2*6px - 4*6px)/6);--m:min(var(--tw),var(--th));width:min(100%,calc(5*var(--th)*1.7 + 4*var(--g)));margin:0 auto;height:100%;display:none;flex-direction:column;gap:8px;text-align:center}
+#cxboard{--g:8px;--tw:calc((min(100cqw,5*var(--th)*1.7 + 4*var(--g)) - 4*var(--g))/5);--th:calc((100cqh - 4*26px - 4*8px - 2*6px - 4*6px)/6);--m:min(var(--tw),var(--th));width:min(100%,calc(5*var(--th)*1.7 + 4*var(--g)));margin:0 auto;height:100%;display:none;flex-direction:column;gap:8px;text-align:center}
 body.cview #cxboard{display:flex}
-#cxboard .cxl{font-size:12px;color:var(--soft);height:18px;line-height:18px;text-align:start}
 #cxboard .cxblk{display:grid;grid-template-columns:repeat(5,1fr);column-gap:var(--g);row-gap:6px}
 #cxboard h2{font-size:clamp(12px,1.7vw,18px);font-weight:600;color:var(--soft);margin:0;height:26px;line-height:26px;text-align:start;white-space:nowrap}
 /* consonant colors: one hue per manner family, none shared with the vowel groups; voiced = the stronger shade of the same hue */
@@ -1604,7 +1603,7 @@ const CX=[
 const VOICELESS=new Set(['p','t','k','ch','f','th','s','sh','h']);
 const CXM={};[['p','b','t','d','k','g'],['f','v','th','thv','s','z','sh','zh'],['ch','j'],['m','n','ng'],['l','r','w','y','h']].forEach((g,i)=>g.forEach(k=>CXM[k]=i));
 const cxTile=t=>{const v=!VOICELESS.has(t[0]);const mf=CXM[t[0]];return`<button type="button" class="bxt m${mf}${v?' cv':''}" data-k="${t[0]}" aria-label="${lab(t[0])}, ${t[1]}, ${v?'voiced':'voiceless'}"><img src="${pxPic(t[0])}" alt=""><b>${lab(t[0])}</b></button>`};
-$('cxboard').innerHTML='<div class="cxl">Top box: no voice. Bottom box: voice on.</div>'+CX.map(([rows,...grps])=>`<div class="cxblk">`+grps.map(([nm,c0,cols])=>`<h2 style="grid-column:${c0}/span ${cols.length};grid-row:1">${nm}</h2>`+cols.map((c,i)=>c.map((t,j)=>`<div style="grid-column:${c0+i};grid-row:${2+(rows===2?j:0)}">${cxTile(t)}</div>`).join('')).join('')).join('')+`</div>`).join('');
+$('cxboard').innerHTML=CX.map(([rows,...grps])=>`<div class="cxblk">`+grps.map(([nm,c0,cols])=>`<h2 style="grid-column:${c0}/span ${cols.length};grid-row:1">${nm}</h2>`+cols.map((c,i)=>c.map((t,j)=>`<div style="grid-column:${c0+i};grid-row:${2+(rows===2?j:0)}">${cxTile(t)}</div>`).join('')).join('')).join('')+`</div>`).join('');
 $('cxboard').addEventListener('click',e=>{const b=e.target.closest('.bxt');if(!b)return;sayIt(b.dataset.k);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),450)});
 function consView(on){document.body.classList.toggle('cview',on);$('cxboard').style.display='';if(on)document.body.classList.remove('tview'),$('bxtable').hidden=true;gSync()}
 const PRACTICE_MODES=[['vowels','Vowels'],['syl','Syllables'],['sounds','Sounds'],['sort','Sort']];
